@@ -1,5 +1,5 @@
 import { access } from "@/lib/db";
-import { site } from "@/lib/model";
+import { commercialWhatsApp, mask, phone, site } from "@/lib/model";
 export const metadata = { title: "Configurações" };
 export default async function Settings() {
   const { p } = await access(true);
@@ -12,7 +12,9 @@ export default async function Settings() {
         <p>Fuso horário de Brasília</p>
         <p>
           WhatsApp comercial ·{" "}
-          {process.env.NEXT_PUBLIC_COMMERCIAL_WHATSAPP || "Não configurado"}
+          {phone.safeParse(commercialWhatsApp).success
+            ? mask(commercialWhatsApp)
+            : "Número inválido"}
         </p>
         <p>
           Proteção Turnstile ·{" "}

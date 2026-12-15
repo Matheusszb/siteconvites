@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Brand from "./Brand";
 import { motion, useReducedMotion } from "motion/react";
-import { digits, phone } from "@/lib/model";
+import { commercialWhatsApp, phone } from "@/lib/model";
 const items = [
   {
     nav: "Início",
@@ -67,9 +67,6 @@ export default function Home() {
     reduced = useReducedMotion(),
     ref = useRef<HTMLDialogElement>(null);
   const item = items[idx];
-  const number = digits(
-    process.env.NEXT_PUBLIC_COMMERCIAL_WHATSAPP || "",
-  ).replace(/^55(?=\d{10,11}$)/, "");
   const contact = (
     <>
       <WhatsApp />
@@ -118,11 +115,11 @@ export default function Home() {
             <p>{item.text}</p>
           </div>
           <div className="calls">
-            {phone.safeParse(number).success ? (
+            {phone.safeParse(commercialWhatsApp).success ? (
               <a
                 href={
                   "https://wa.me/55" +
-                  number +
+                  commercialWhatsApp +
                   "?text=" +
                   encodeURIComponent(
                     "Olá, MTS Arts! Gostaria de um convite digital personalizado.",

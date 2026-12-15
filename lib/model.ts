@@ -14,6 +14,9 @@ export function local(s: string) {
   return new Date(new Date(s).getTime() - 10800000).toISOString().slice(0, 16);
 }
 export const digits = (s: string) => s.replace(/\D/g, "");
+export const commercialWhatsApp = digits(
+  process.env.NEXT_PUBLIC_COMMERCIAL_WHATSAPP?.trim() || "32984821127",
+).replace(/^55(?=\d{10,11}$)/, "");
 export const mask = (s: string) => {
   const n = digits(s).slice(0, 11);
   return n.length <= 2

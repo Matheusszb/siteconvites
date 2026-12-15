@@ -36,7 +36,7 @@ Sem credenciais é possível abrir a apresentação, o login e a recuperação, 
 | NEXT_PUBLIC_SUPABASE_URL | URL do projeto dedicado. |
 | NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Chave publicável do mesmo projeto. |
 | SUPABASE_SECRET_KEY | Chave secreta de servidor com permissão administrativa. Nunca use o prefixo público. |
-| NEXT_PUBLIC_COMMERCIAL_WHATSAPP | Número da MTS Arts com DDD, com ou sem 55. Enquanto vazio, o botão informa a indisponibilidade. |
+| NEXT_PUBLIC_COMMERCIAL_WHATSAPP | Opcional. O contato comercial padrão é (32) 98482-1127. Para substituí-lo, informe o número com DDD, com ou sem 55. |
 | NEXT_PUBLIC_TURNSTILE_SITE_KEY | Chave pública de um widget Cloudflare Turnstile para o domínio autorizado. |
 | TURNSTILE_SECRET_KEY | Segredo do widget, só no servidor. |
 
