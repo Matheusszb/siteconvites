@@ -1,5 +1,5 @@
 "use server";
-import { eventById } from "@/lib/db";
+import { eventById, service } from "@/lib/db";
 import { name, phone, Result } from "@/lib/model";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -24,4 +24,26 @@ export async function manage(_: Result, f: FormData): Promise<Result> {
     return { error: "Não foi possível atualizar. Recarregue a lista." };
   revalidatePath("/painel", "layout");
   return op === "edit" ? { message: "Dados atualizados." } : {};
+}
+
+export async function removeGroup(_: Result, f: FormData): Promise<Result> {
+  if (f.get("confirmed") !== "yes")
+    return { error: "Confirme a exclusão do grupo." };
+  const id = z.uuid().safeParse(f.get("submission"));
+  if (!id.success) return { error: "Confirmação inválida." };
+  // eventById authorizes the signed-in user through the existing events RLS.
+  // Cascading foreign keys remove guests and notifications in this single statement.
+  const { event } = await eventById(String(f.get("event")));
+  const { error } = await service()
+    .from("rsvp_submissions")
+    .delete()
+    .eq("event_id", event.id)
+    .eq("id", id.data);
+  if (error)
+    return {
+      error: "Não foi possível excluir. Recarregue a lista e tente novamente.",
+    };
+  revalidatePath("/painel", "layout");
+  revalidatePath("/admin", "layout");
+  return {};
 }

@@ -211,9 +211,33 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
     ),
     "Ana,Bia,Caio",
   );
+  const removeId = await scalar(
+    "select id from rsvp_submissions where quantity=3",
+  );
   await as(c);
+  await assert.rejects(
+    sql(`delete from rsvp_submissions where id='${removeId}'`),
+    /permission denied/,
+  );
   for (const table of ["guests", "rsvp_submissions", "notifications"])
     assert.equal(await scalar("select count(*) from " + table), 0);
+  await sql("reset role;set role service_role");
+  await sql(
+    `delete from rsvp_submissions where event_id='${wedding}' and id='${removeId}'`,
+  );
+  assert.equal(await scalar("select count(*) from guests"), 6);
+  assert.equal(await scalar("select count(*) from rsvp_submissions"), 2);
+  assert.equal(await scalar("select count(*) from notifications"), 2);
+  await sql(
+    `delete from rsvp_submissions where event_id='${wedding}' and id='${removeId}'`,
+  );
+  await sql("reset role;set role anon");
+  await assert.rejects(
+    sql(
+      `delete from rsvp_submissions where event_id='${wedding}' and id='${removeId}'`,
+    ),
+    /permission denied/,
+  );
 });
 
 test("Casamento, fuso de Brasília, agenda e WhatsApp opcional", () => {

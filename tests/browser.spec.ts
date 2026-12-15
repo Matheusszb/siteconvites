@@ -48,7 +48,7 @@ test("apresentação, acesso e prévia", async ({ page }) => {
   await page.goto(origin + "/previa/valeria-e-thiago");
   await expect(page.locator("h1")).toContainText("Valéria");
   await page.getByRole("button", { name: "Toque para abrir" }).click();
-  await expect(page.locator("[data-intro]")).toHaveCount(0);
+  await expect(page.locator("[data-intro]")).toHaveCount(0, { timeout: 12000 });
   await shot("cover");
   await page.getByRole("button", { name: "Confirmar Presença" }).click();
   await page.getByLabel("Seu nome completo").fill("Teste Local");
@@ -112,9 +112,12 @@ test("envelope, capa e quadro para o Kling", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(url);
-  await expect(page.locator("audio,video,[data-music]")).toHaveCount(0);
+  await expect(page.locator("audio,[data-music]")).toHaveCount(0);
+  await expect(page.locator("video")).toHaveAttribute("src", /abertura.mp4$/);
+  await expect(page.locator("video")).toHaveJSProperty("loop", false);
+  await expect(page.locator("video")).toHaveJSProperty("playsInline", true);
   await page.getByRole("button", { name: "Toque para abrir" }).press("Enter");
-  await expect(page.locator("[data-intro]")).toHaveCount(0);
+  await expect(page.locator("[data-intro]")).toHaveCount(0, { timeout: 12000 });
   await expect(page.locator("h1")).toBeInViewport();
   for (const [width, height] of [
     [320, 568],

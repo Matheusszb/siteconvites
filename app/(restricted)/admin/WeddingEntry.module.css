@@ -24,6 +24,12 @@
   min-width: 0;
   padding: 22px 22px 22px 0;
 }
+.entry > div > form {
+  margin-top: 14px;
+}
+.entry > div > form .btn {
+  width: 100%;
+}
 .entry > div h2 {
   font: 600 clamp(27px, 3vw, 36px)/1.18 var(--serif);
   margin: 5px 0 16px;

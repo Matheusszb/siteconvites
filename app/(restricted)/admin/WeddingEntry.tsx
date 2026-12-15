@@ -5,6 +5,8 @@ import { folder, proof, slug } from "@/app/c/valeria-e-thiago/details";
 import { reviewOnly } from "@/lib/registry";
 import { ExternalLink } from "lucide-react";
 import s from "./WeddingEntry.module.css";
+import { Form } from "@/app/forms";
+import { connectWedding } from "./wedding";
 
 export default function WeddingEntry({ event }: { event?: EventRow }) {
   const url = event ? "/c/" + slug + "?preview=1" : "/previa/" + slug;
@@ -53,6 +55,13 @@ export default function WeddingEntry({ event }: { event?: EventRow }) {
             </Link>
           )}
         </div>
+        {!reviewOnly(slug) && (
+          <Form
+            action={connectWedding}
+            label="Ativar e vincular Valéria e Thiago"
+            finishOnSuccess
+          />
+        )}
       </div>
     </section>
   );

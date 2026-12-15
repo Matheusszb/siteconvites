@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Guest, Submission, EventRow, mask, date } from "@/lib/model";
 import { Modal, Phone, Form } from "@/app/forms";
 import RSVP from "@/app/invitation/RSVP";
-import { manage } from "./manage";
+import { manage, removeGroup } from "./manage";
 import { Download } from "lucide-react";
 export default function List({
   guests,
@@ -47,6 +47,8 @@ export default function List({
             mask(r?.phone || ""),
             g.status === "confirmed" ? "Confirmado" : "Cancelado",
             g.attended ? "Sim" : "Não",
+            String(r?.quantity ?? ""),
+            r?.created_at ? date(r.created_at, true) : "",
           ];
         }),
       );
@@ -118,51 +120,69 @@ export default function List({
                   </p>
                 )}
               </div>
-              {g.status === "cancelled" ? (
-                <span>Cancelado</span>
-              ) : (
-                <div className="actions">
-                  <Form
-                    action={manage}
-                    label={
-                      g.attended ? "Presente · desfazer" : "Marcar presença"
-                    }
-                  >
-                    {fields}
-                    <input type="hidden" name="op" value="attendance" />
-                    <input
-                      type="hidden"
-                      name="present"
-                      value={String(!g.attended)}
-                    />
-                  </Form>
-                  <Modal title="Editar convidado" button="Editar">
-                    <Form action={manage} label="Salvar alterações">
-                      {fields}
-                      <input type="hidden" name="op" value="edit" />
-                      <label>
-                        Nome completo
-                        <input required name="name" defaultValue={g.name} />
-                      </label>
-                      <Phone label="Telefone do grupo" value={r?.phone} />
-                    </Form>
+              <div className="actions">
+                {g.status === "cancelled" ? (
+                  <span>Cancelado</span>
+                ) : (
+                  <div className="actions">
                     <Form
                       action={manage}
-                      label="Cancelar confirmação do grupo"
-                      warning={
-                        "Cancelar a confirmação de todo o grupo de " +
-                        r?.contact +
-                        " (" +
-                        r?.quantity +
-                        " pessoas)?"
+                      label={
+                        g.attended ? "Presente · desfazer" : "Marcar presença"
                       }
                     >
                       {fields}
-                      <input type="hidden" name="op" value="cancel" />
+                      <input type="hidden" name="op" value="attendance" />
+                      <input
+                        type="hidden"
+                        name="present"
+                        value={String(!g.attended)}
+                      />
                     </Form>
-                  </Modal>
-                </div>
-              )}
+                    <Modal title="Editar convidado" button="Editar">
+                      <Form action={manage} label="Salvar alterações">
+                        {fields}
+                        <input type="hidden" name="op" value="edit" />
+                        <label>
+                          Nome completo
+                          <input required name="name" defaultValue={g.name} />
+                        </label>
+                        <Phone label="Telefone do grupo" value={r?.phone} />
+                      </Form>
+                      <Form
+                        action={manage}
+                        label="Cancelar confirmação do grupo"
+                        warning={
+                          "Cancelar a confirmação de todo o grupo de " +
+                          r?.contact +
+                          " (" +
+                          r?.quantity +
+                          " pessoas)?"
+                        }
+                      >
+                        {fields}
+                        <input type="hidden" name="op" value="cancel" />
+                      </Form>
+                    </Modal>
+                  </div>
+                )}
+                {g.position === 1 && r && (
+                  <Form
+                    action={removeGroup}
+                    label="Excluir confirmação"
+                    warning={
+                      "Excluir permanentemente a confirmação de " +
+                      r.contact +
+                      " e os " +
+                      r.quantity +
+                      " nomes deste grupo? Esta ação não pode ser desfeita."
+                    }
+                  >
+                    <input type="hidden" name="event" value={event.id} />
+                    <input type="hidden" name="submission" value={r.id} />
+                  </Form>
+                )}
+              </div>
             </article>
           );
         })}

@@ -108,7 +108,9 @@ As seis artes fornecidas estão otimizadas em WebP em `public/convites/valeria-e
 
 Localize o registro pelo slug `valeria-e-thiago` em **Convites**. A primeira migração já cria esse rascunho. Confira a data, o endereço, o limite por grupo e os clientes autorizados antes de ativar. A expiração opcional controla o acesso ao convite inteiro e pode ser apagada para reativá-lo. O prazo de confirmação inclui o último segundo escolhido. Deixe o WhatsApp de destino vazio até receber o número dos noivos. A mensagem só é preparada depois da gravação e depende do envio pelo convidado.
 
-O administrador pode abrir a prévia privada no painel de produção. Enquanto o catálogo não incluir `abertura.mp4`, o site bloqueia a ativação, o link dos convidados e as confirmações públicas deste casamento. Mantenha o evento em rascunho até a aprovação visual, inclusão do vídeo e validação da confirmação no Supabase de homologação com Turnstile. Confira o painel e as notificações em outra sessão. Faça esses testes em registros de teste, sem inserir nomes fictícios no casamento.
+O vídeo definitivo de abertura já está incluído em `abertura.mp4`. Em **Convites**, o botão **Ativar e vincular Valéria e Thiago** procura as contas ativas dos noivos e mantém os responsáveis já cadastrados. Quando houver nomes ambíguos, a seleção deve ser feita em **Gerenciar → Clientes responsáveis**. O cadastro usa o slug único para evitar duplicações.
+
+O painel dos responsáveis mostra confirmações, convidados individuais, telefone, quantidade por grupo e data da confirmação. **Lista de convidados → Exportar PDF** exporta o resultado dos filtros aplicados. O XLSX também está disponível. **Excluir confirmação**, na linha do responsável, remove permanentemente todo o grupo e suas notificações após o aviso de confirmação. **Cancelar confirmação do grupo**, dentro de Editar, conserva os dados com status cancelado. A exclusão exige autorização no servidor e usa a cascata transacional existente no banco.
 
 ## Segurança e testes
 
