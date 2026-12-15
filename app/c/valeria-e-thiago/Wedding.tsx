@@ -1,10 +1,23 @@
-import { ChevronDown, MapPin } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronUp,
+  MapPin,
+  CalendarDays,
+  MailCheck,
+} from "lucide-react";
 import Image from "next/image";
 import { date, zone } from "@/lib/model";
 import catalog from "@/lib/catalog.json";
 import Countdown from "@/app/Countdown";
 import Intro from "@/app/invitation/Intro";
-import { CalendarLink, Confirm, Revelations } from "./Interactive";
+import {
+  CalendarLink,
+  CalendarMonth,
+  CopyAddress,
+  Confirm,
+  Revelations,
+  Jump,
+} from "./Interactive";
 import { Details, folder, message, slug, View } from "./details";
 import "@fontsource/great-vibes/latin-400.css";
 import s from "./wedding.module.css";
@@ -46,7 +59,7 @@ function Divider() {
 function Cover({ at, view }: { at: string; view: View }) {
   const still = view === "frame" || view === "share";
   return (
-    <section className={s.first} aria-label="Capa">
+    <section className={s.first} id="capa" aria-label="Capa">
       <div className={s.scene} data-cover>
         <div className={s.frame} />
         <Art part="top" eager />
@@ -56,20 +69,20 @@ function Cover({ at, view }: { at: string; view: View }) {
         <Art part="seal" eager />
         <p className={s.caption}>Nosso casamento</p>
         <h1>
-          Valéria <em>&amp;</em> Thiago
+          <span>Valéria</span> <em>&amp;</em> <span>Thiago</span>
         </h1>
         <div className={s.when}>
           <Divider />
           <time dateTime={at}>{date(at).replaceAll("/", ".")}</time>
         </div>
         {!still && (
-          <a
+          <Jump
             className={s.continue}
             href="#celebracao"
             aria-label="Ver detalhes do casamento"
           >
             <ChevronDown strokeWidth={1.2} />
-          </a>
+          </Jump>
         )}
       </div>
     </section>
@@ -104,7 +117,10 @@ export default function Wedding({
   const still = view === "frame" || view === "share";
   return (
     <main className={s.wedding} data-view={view}>
-      <article className={s.paper}>
+      <article
+        className={s.paper}
+        data-film={(view === "intro" && media("abertura.mp4")) || undefined}
+      >
         {!still && (
           <Intro
             poster={
@@ -118,75 +134,106 @@ export default function Wedding({
         {!still && (
           <>
             <Revelations />
-            <section id="celebracao" className={s.verse}>
-              <Art part="right" />
-              <blockquote data-reveal>
-                “Para que o povo veja e saiba, e todos vejam e saibam, que a mão
-                do SENHOR fez isso.”<cite>Isaías 41:20</cite>
-              </blockquote>
-              <Divider />
-              <p data-reveal>{message}</p>
-              <Art part="left" />
-            </section>
-            <section className={s.occasion}>
-              <Art part="top" />
-              <div data-reveal>
-                <p className={s.caption}>{day}</p>
-                <h2>{long}</h2>
-                <p className={s.hour}>Às {time}</p>
-              </div>
-              <Countdown at={e.starts_at} ended="Chegou o nosso grande dia!" />
-              <div data-reveal className={s.location}>
+            <div className={s.story}>
+              <section id="celebracao" className={s.verse}>
+                <Art part="right" />
+                <blockquote data-reveal>
+                  “Para que o povo veja e saiba, e todos vejam e saibam, que a
+                  mão do SENHOR fez isso.”<cite>Isaías 41:20</cite>
+                </blockquote>
                 <Divider />
-                <h2>{e.venue}</h2>
-                <address>{e.address}</address>
-                <div className={s.buttons}>
-                  <a
-                    href={
-                      "https://www.google.com/maps/search/?api=1&query=" +
-                      encodeURIComponent(e.venue + ", " + e.address)
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                <p data-reveal>{message}</p>
+                <nav
+                  data-reveal
+                  className={s.shortcuts}
+                  aria-label="Atalhos do convite"
+                >
+                  <Jump href="#data">
+                    <CalendarDays />
+                    Data
+                  </Jump>
+                  <Jump href="#local">
                     <MapPin />
-                    Como chegar
-                  </a>
-                  <CalendarLink
+                    Local
+                  </Jump>
+                  <Jump href="#presenca">
+                    <MailCheck />
+                    Presença
+                  </Jump>
+                </nav>
+                <Art part="left" />
+              </section>
+              <section className={s.occasion}>
+                <Art part="top" />
+                <div id="data" data-reveal>
+                  <p className={s.caption}>{day}</p>
+                  <h2>{long}</h2>
+                  <p className={s.hour}>Às {time}</p>
+                  <CalendarMonth at={e.starts_at} />
+                </div>
+                <div data-reveal>
+                  <Countdown
                     at={e.starts_at}
-                    venue={e.venue}
-                    address={e.address}
+                    ended="Chegou o nosso grande dia!"
                   />
                 </div>
-              </div>
-              <Art part="right" />
-            </section>
-            <section className={s.reply}>
-              <Art part="base" />
-              <div data-reveal>
-                <h2>Confirmação de presença</h2>
-                <Confirm e={e} preview={preview} />
-              </div>
-            </section>
-            <footer className={s.farewell}>
-              <Art part="left" />
-              <Art part="right" />
-              <div data-reveal>
-                <Art part="seal" />
-                <p>Esperamos você para celebrar conosco!</p>
-                <strong>Valéria &amp; Thiago</strong>
-                <time dateTime={e.starts_at}>{stamp}</time>
-              </div>
-              <Art part="top" />
-              <Art part="base" />
-              <a
-                href="https://mtsarts.com.br"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Desenvolvido por MTS Arts
-              </a>
-            </footer>
+                <div id="local" data-reveal className={s.location}>
+                  <Divider />
+                  <h2>{e.venue}</h2>
+                  <address>{e.address}</address>
+                  <CopyAddress address={e.address} />
+                  <div className={s.buttons}>
+                    <a
+                      href={
+                        "https://www.google.com/maps/search/?api=1&query=" +
+                        encodeURIComponent(e.venue + ", " + e.address)
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MapPin />
+                      Como chegar
+                    </a>
+                    <CalendarLink
+                      at={e.starts_at}
+                      venue={e.venue}
+                      address={e.address}
+                    />
+                  </div>
+                </div>
+                <Art part="right" />
+              </section>
+              <section id="presenca" className={s.reply}>
+                <Art part="base" />
+                <div data-reveal>
+                  <h2>Confirmação de presença</h2>
+                  <Confirm e={e} preview={preview} />
+                </div>
+              </section>
+              <footer className={s.farewell}>
+                <Art part="left" />
+                <Art part="right" />
+                <div data-reveal>
+                  <Art part="seal" />
+                  <p>Esperamos você para celebrar conosco!</p>
+                  <strong>Valéria &amp; Thiago</strong>
+                  <time dateTime={e.starts_at}>{stamp}</time>
+                </div>
+                <Art part="top" />
+                <Art part="base" />
+                <Jump className={s.back} href="#capa">
+                  <ChevronUp />
+                  Voltar ao início
+                </Jump>
+                <a
+                  href="https://mtsarts.com.br"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Desenvolvido por MTS Arts
+                </a>
+              </footer>
+            </div>
           </>
         )}
       </article>

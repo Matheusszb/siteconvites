@@ -1,0 +1,51 @@
+import Image from "next/image";
+import Link from "next/link";
+import { date, expired, labels, type EventRow } from "@/lib/model";
+import { folder, proof, slug } from "@/app/c/valeria-e-thiago/details";
+import { ExternalLink } from "lucide-react";
+import s from "./WeddingEntry.module.css";
+
+export default function WeddingEntry({ event }: { event?: EventRow }) {
+  const url = event ? "/c/" + slug + "?preview=1" : "/previa/" + slug;
+  const status = event
+    ? event.status === "active" && expired(event)
+      ? "Expirado"
+      : labels[event.status]
+    : "Sem cadastro";
+  return (
+    <section className={s.entry} aria-label="Convite de Valéria e Thiago">
+      <Image
+        src={folder + "compartilhamento.jpg"}
+        width={1200}
+        height={630}
+        unoptimized
+        alt=""
+      />
+      <div>
+        <p>
+          {status} · {date((event || proof).starts_at, true)}
+        </p>
+        <h2>{event?.title || "Valéria & Thiago"}</h2>
+        <div className="actions">
+          <a className="btn" target="_blank" rel="noreferrer" href={url}>
+            Ver convite <ExternalLink />
+          </a>
+          {event ? (
+            <>
+              <Link className="btn light" href={"/admin/convites/" + event.id}>
+                Gerenciar
+              </Link>
+              <Link className={s.detail} href={"/painel/eventos/" + event.id}>
+                Confirmações
+              </Link>
+            </>
+          ) : (
+            <Link className="btn light" href={"/admin/convites?novo=" + slug}>
+              Preparar rascunho
+            </Link>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

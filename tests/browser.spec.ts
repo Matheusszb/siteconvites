@@ -77,6 +77,37 @@ test("apresentação, acesso e prévia", async ({ page }) => {
 });
 
 const url = origin + "/previa/valeria-e-thiago";
+test("atalhos, calendário e endereço no celular", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(url + "?modo=capa");
+  await page.getByRole("link", { name: "Ver detalhes do casamento" }).click();
+  const links = page.getByRole("navigation", { name: "Atalhos do convite" });
+  await links.getByRole("link", { name: "Data" }).click();
+  await expect(page.locator("#data")).toBeFocused();
+  const month = page.getByRole("button", { name: "Ver calendário" });
+  await month.click();
+  const dates = page.getByRole("img", {
+    name: /janeiro de 2027, casamento no dia 16/,
+  });
+  await expect(dates).toBeVisible();
+  await expect(dates.locator("span:has(svg)")).toHaveText("16");
+  await page.getByRole("button", { name: "Fechar calendário" }).click();
+  await expect(month).toHaveAttribute("aria-expanded", "false");
+  await links.getByRole("link", { name: "Local" }).click();
+  await expect(page.locator("#local")).toBeFocused();
+  await page.getByRole("button", { name: "Copiar endereço" }).click();
+  await expect(
+    page.getByRole("button", { name: /Endereço copiado|Selecione e copie/ }),
+  ).toBeVisible();
+  await links.getByRole("link", { name: "Presença" }).click();
+  await expect(page.locator("#presenca")).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Confirmar Presença" }),
+  ).toBeInViewport();
+  await page.getByRole("link", { name: "Voltar ao início" }).click();
+  await expect(page.locator("#capa")).toBeFocused();
+  await expect(page.locator("h1")).toBeInViewport();
+});
 test("envelope, capa e quadro para o Kling", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });

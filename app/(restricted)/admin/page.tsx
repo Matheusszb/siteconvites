@@ -1,3 +1,5 @@
+import WeddingEntry from "./WeddingEntry";
+import { slug } from "@/app/c/valeria-e-thiago/details";
 import { clients, rows } from "@/lib/db";
 import Link from "next/link";
 import { date } from "@/lib/model";
@@ -41,6 +43,7 @@ export default async function Admin() {
           ...totals(rs),
         }}
       />
+      <WeddingEntry event={events.find((e) => e.slug === slug)} />
       <div className="fields">
         <section className="box">
           <h2>Próximos eventos</h2>

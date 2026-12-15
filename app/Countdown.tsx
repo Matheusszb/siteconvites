@@ -17,22 +17,19 @@ export default function Countdown({
     return () => clearInterval(t);
   }, [at]);
   const n = seconds || 0;
+  const units = [
+    Math.floor(n / 86400),
+    Math.floor(n / 3600) % 24,
+    Math.floor(n / 60) % 60,
+    n % 60,
+  ];
   if (ended && seconds === 0) return <p role="status">{ended}</p>;
   return (
     <div className="count" aria-label="Contagem regressiva">
       {["Dias", "Horas", "Minutos", "Segundos"].map((x, i) => (
         <span key={x}>
-          <strong>
-            {seconds === undefined
-              ? "–"
-              : String(
-                  [
-                    Math.floor(n / 86400),
-                    Math.floor(n / 3600) % 24,
-                    Math.floor(n / 60) % 60,
-                    n % 60,
-                  ][i],
-                ).padStart(2, "0")}
+          <strong key={ended ? units[i] : i}>
+            {seconds === undefined ? "–" : String(units[i]).padStart(2, "0")}
           </strong>
           {x}
         </span>

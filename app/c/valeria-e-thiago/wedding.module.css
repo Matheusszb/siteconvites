@@ -18,7 +18,7 @@
     ),
     linear-gradient(#fcf4e6f4, #fcf4e6f4), var(--grain);
   --height: 100vh;
-  --spread: min(100%, max(360px, 56.25vh));
+  --spread: 100%;
   color: var(--ink);
   text-align: center;
   font: 500 22px/1.42 var(--type);
@@ -30,7 +30,6 @@
 @supports (height: 100dvh) {
   .wedding {
     --height: 100dvh;
-    --spread: min(100%, max(360px, 56.25dvh));
   }
 }
 .wedding:before,
@@ -78,8 +77,9 @@
 }
 .wedding[data-view="intro"] .scene,
 .wedding[data-view="cover"] .scene {
-  max-width: 56.25vh;
-  max-width: 56.25dvh;
+  width: min(112%, 56.25vh);
+  width: min(112%, 56.25dvh);
+  max-width: none;
   container-type: inline-size;
 }
 .scene {
@@ -144,7 +144,7 @@
 .scene h1 {
   position: absolute;
   top: 44%;
-  font: 400 20cqw/1.03 var(--script);
+  font: 400 21.5cqw/0.98 var(--script);
   color: #434e25;
   letter-spacing: 0.005em;
   margin: 0;
@@ -360,7 +360,7 @@
   color: #65652e;
   margin-bottom: 1.2cqw;
 }
-.occasion > p[role="status"] {
+.occasion > div > p[role="status"] {
   margin: 10cqw auto;
   font: 400 10cqw var(--script);
 }
@@ -368,7 +368,7 @@
   margin-bottom: 12cqw;
 }
 .location address {
-  margin: 4cqw auto 8cqw;
+  margin: 4cqw auto 1cqw;
   font: 500 max(15px, 4cqw)/1.65 var(--plain);
   max-width: 80%;
   text-wrap: balance;
@@ -498,11 +498,11 @@
   bottom: 1%;
   transform: rotate(24deg);
 }
-.farewell a {
+.farewell a:not(.back) {
   display: inline-block;
   font: 600 max(11px, 2.55cqw)/1.4 var(--plain);
   color: #57563f;
-  margin-top: 38cqw;
+  margin-top: 6cqw;
   padding: 14px 0;
 }
 .wedding [data-intro] {
@@ -522,8 +522,8 @@
 }
 .wedding [data-media] {
   grid-area: 1/1;
-  width: min(100%, 56.25vh);
-  width: min(100%, 56.25dvh);
+  width: min(109%, 58vh);
+  width: min(109%, 58dvh);
   aspect-ratio: 9/16;
   position: relative;
 }
@@ -681,7 +681,7 @@
   }
   .wedding [data-wait] {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(30px) scale(0.97);
   }
   .reply dialog[open] {
     animation: enter 0.33s ease-out;
@@ -704,12 +704,12 @@
 }
 @keyframes drift {
   from {
-    translate: 0 10px;
-    rotate: -2deg;
+    translate: 0 28px;
+    rotate: -5deg;
   }
   to {
-    translate: 0 -9px;
-    rotate: 1deg;
+    translate: 0 -22px;
+    rotate: 4deg;
   }
 }
 @media (max-width: 500px) and (max-aspect-ratio: 9/17) {
@@ -720,5 +720,391 @@
     text-shadow:
       0 0 8px #fff5da,
       0 0 16px #fff5da;
+  }
+}
+
+.story {
+  width: min(100%, 620px);
+  margin: auto;
+  container-type: inline-size;
+}
+.story section,
+.story footer {
+  width: 100vw;
+  left: 50%;
+  margin-left: -50vw;
+  padding-inline: max(7cqw, calc((100vw - 86cqw) / 2));
+}
+.story .verse {
+  padding-inline: max(10cqw, calc((100vw - 80cqw) / 2));
+}
+.story [id] {
+  scroll-margin-top: max(10vh, 40px);
+}
+.story .reply {
+  scroll-margin-top: 0;
+}
+.story .reply .base {
+  left: 50%;
+  width: 39cqw;
+  margin-left: -19.5cqw;
+}
+.first {
+  grid-template-columns: 100%;
+}
+.wedding:is([data-view="intro"], [data-view="cover"]) .scene {
+  height: var(--height);
+  aspect-ratio: auto;
+}
+.wedding:is([data-view="intro"], [data-view="cover"]) .scene .frame {
+  inset: 3.6cqw max(4cqw, calc(50% - 46vw));
+}
+.wedding:is([data-view="intro"], [data-view="cover"]) .continue {
+  bottom: max(4%, env(safe-area-inset-bottom));
+}
+
+.wedding [data-intro] {
+  grid-template-columns: 100%;
+}
+.shortcuts {
+  display: flex;
+  justify-content: center;
+  margin: 12cqw -4cqw 0;
+}
+.shortcuts a {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: 33%;
+  font: 600 clamp(13px, 3.3cqw, 18px) var(--plain);
+  text-decoration: none;
+}
+.shortcuts a + a {
+  border-left: 1px solid #b69a6277;
+}
+.shortcuts svg,
+.back svg {
+  color: #85612e;
+  stroke-width: 1.3;
+  width: clamp(25px, 7cqw, 38px);
+  height: auto;
+}
+.link,
+.back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 2cqw auto 0;
+  min-height: 44px;
+  padding: 4px 12px;
+  color: #66532a;
+  font: 600 clamp(14px, 3.6cqw, 18px) var(--plain);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: #b69a6299;
+}
+.link svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.5;
+}
+.link[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+.location .link {
+  margin: 0 auto 6cqw;
+}
+.back {
+  margin-top: 24cqw;
+  flex-direction: column;
+  text-decoration: none;
+  font-size: clamp(12px, 3cqw, 16px);
+  width: fit-content;
+}
+.month {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.month[aria-hidden="false"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.month > div {
+  overflow: hidden;
+}
+.dates {
+  margin: 5cqw auto 0;
+  max-width: 420px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 5cqw 0 0;
+  border-top: 1px solid #b69a6288;
+  gap: 2cqw 0;
+}
+.dates b {
+  font: 600 clamp(11px, 2.7cqw, 15px) var(--plain);
+  color: #725429;
+  text-transform: uppercase;
+}
+.dates span {
+  position: relative;
+  font-size: clamp(19px, 5.3cqw, 27px);
+  font-variant-numeric: lining-nums;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  min-height: 9cqw;
+}
+.dates span:has(svg) {
+  font-weight: bold;
+}
+.dates svg {
+  width: 100%;
+  height: 110%;
+  position: absolute;
+  top: -1%;
+  color: #9b7133;
+  stroke-width: 1.15;
+  overflow: visible;
+}
+@media (min-aspect-ratio: 63/100) {
+  .wedding:is([data-view="cover"], [data-view="intro"]) .scene {
+    width: 100%;
+    --unit: min(1vw, 1.35vh);
+    --unit: min(1vw, 1.35dvh);
+  }
+  .wedding:is([data-view="cover"], [data-view="intro"]) .scene .frame {
+    inset: calc(3 * var(--unit));
+  }
+  .scene:has(.continue) .top {
+    width: calc(41 * var(--unit));
+    left: calc(-8 * var(--unit));
+    top: calc(-6 * var(--unit));
+  }
+  .scene:has(.continue) .base {
+    width: calc(40 * var(--unit));
+    right: calc(-6 * var(--unit));
+    bottom: calc(-7 * var(--unit));
+  }
+  .scene:has(.continue) .left {
+    width: calc(30 * var(--unit));
+    left: -3%;
+    bottom: -5%;
+  }
+  .scene:has(.continue) .right {
+    width: calc(29 * var(--unit));
+    right: -3%;
+    top: -3%;
+  }
+  .scene:has(.continue) .seal {
+    width: min(23vw, 21.6vh);
+    top: 7%;
+  }
+  .scene:has(.continue) :is(.caption, .when) {
+    font-size: calc(2.35 * var(--unit));
+  }
+  .scene:has(.continue) .caption {
+    top: 35%;
+  }
+  .scene:has(.continue) h1 {
+    font-size: calc(13.5 * var(--unit));
+    top: 44%;
+    padding: 0;
+  }
+  .scene:has(.continue) em {
+    display: inline;
+    font-size: 0.62em;
+    line-height: 1;
+    margin: 0;
+  }
+  .scene:has(.continue) em:before,
+  .scene:has(.continue) em:after {
+    display: none;
+  }
+  .scene:has(.continue) .when {
+    top: 69%;
+  }
+  .scene:has(.continue) .divider {
+    gap: 1.8vh;
+    margin-bottom: 3vh;
+  }
+  .scene:has(.continue) .divider i {
+    width: 1.2vh;
+    height: 1.2vh;
+  }
+  .scene:has(.continue) .divider:before,
+  .scene:has(.continue) .divider:after {
+    width: min(15vw, 12vh);
+  }
+  .scene:has(.continue) time {
+    font-size: calc(4.7 * var(--unit));
+  }
+  .scene .continue {
+    width: 54px;
+    height: 44px;
+  }
+  .scene .continue svg {
+    width: clamp(24px, 4vh, 46px);
+    height: auto;
+  }
+}
+@media (min-width: 720px) {
+  .story .verse {
+    padding-block: 16cqw 19cqw;
+  }
+  .verse .right,
+  .verse .left {
+    width: min(27vw, 430px);
+  }
+  .story .occasion {
+    padding-block: 16cqw;
+  }
+  .occasion .top,
+  .occasion .right {
+    width: min(32vw, 500px);
+    left: -6%;
+    top: -4%;
+  }
+  .occasion .right {
+    left: auto;
+    right: -6%;
+    bottom: -4%;
+    top: auto;
+  }
+  .story .reply {
+    padding-block: 39cqw 18cqw;
+  }
+  .story .reply .base {
+    width: 32cqw;
+    margin-left: -16cqw;
+  }
+  .story .farewell {
+    padding-top: 18cqw;
+  }
+  .farewell .left,
+  .farewell .right {
+    width: min(30%, 400px);
+  }
+  .farewell .base,
+  .farewell .top {
+    width: min(37%, 510px);
+    bottom: -4%;
+  }
+  .farewell .base {
+    right: -5%;
+  }
+  .farewell .top {
+    left: -6%;
+  }
+  .back {
+    margin-top: 10cqw;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .month {
+    transition:
+      grid-template-rows 0.55s ease,
+      opacity 0.45s;
+  }
+  .month[aria-hidden="false"] svg path {
+    stroke-dasharray: 72;
+    animation: trace 0.95s ease-out 0.35s backwards;
+  }
+  .shortcuts svg,
+  .back svg,
+  .link svg {
+    transition:
+      transform 0.35s,
+      rotate 0.4s;
+  }
+  :is(.shortcuts a, .back, .link):is(:hover, :focus-visible) svg {
+    transform: translateY(-4px);
+  }
+  .wedding [data-intro] :global(.touch) span {
+    animation: invite 2.2s ease-in-out 2;
+  }
+  .paper:not([data-film])
+    .scene:has(.continue)
+    :is(.seal, .caption, .when, .top, .base, .left, .right) {
+    animation: bloom 1.05s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+  }
+  .paper:not([data-film]) .scene:has(.continue) .caption {
+    animation-delay: 0.15s;
+  }
+  .paper:not([data-film]) .scene:has(.continue) .when {
+    animation-delay: 1.15s;
+  }
+  .paper:not([data-film]) .scene:has(.continue) h1 {
+    animation: ink 1.35s 0.25s cubic-bezier(0.4, 0, 0.3, 1) backwards;
+  }
+  .paper:has([data-intro]) .scene > * {
+    animation-play-state: paused !important;
+  }
+  .paper:not(:has([data-intro])) .scene .continue svg {
+    animation: nudge 1.75s 1.6s ease-in-out 3;
+  }
+  .story :global(.count) strong {
+    animation: tick 0.4s ease-out;
+  }
+  .story [data-reveal]:not([data-wait]) .divider {
+    animation: unfold 0.85s 0.15s ease-out backwards;
+  }
+  .shortcuts:not([data-wait]) a {
+    animation: bloom 0.8s backwards;
+  }
+  .shortcuts:not([data-wait]) a:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .shortcuts:not([data-wait]) a:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 72;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes tick {
+  from {
+    opacity: 0.45;
+    transform: translateY(-0.12em);
+  }
+}
+@keyframes ink {
+  from {
+    clip-path: inset(-30% 100% -30% -20%);
+    opacity: 0.25;
+  }
+  to {
+    clip-path: inset(-30% -20% -30% -20%);
+    opacity: 1;
+  }
+}
+@keyframes unfold {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes nudge {
+  50% {
+    transform: translateY(6px);
+  }
+}
+@keyframes invite {
+  50% {
+    transform: scale(1.06);
+    opacity: 0.74;
+  }
+}
+@keyframes bloom {
+  from {
+    opacity: 0.05;
+    scale: 0.94;
+    translate: 0 16px;
   }
 }

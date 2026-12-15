@@ -4,13 +4,31 @@ import { Form, Phone } from "@/app/forms";
 import { labels, local, EventRow } from "@/lib/model";
 import { pages } from "@/lib/registry";
 import { save, remove } from "../actions";
-export default async function Edit({ e }: { e?: EventRow }) {
+export default async function Edit({
+  e,
+  defaults,
+}: {
+  e?: EventRow;
+  defaults?: Pick<
+    EventRow,
+    | "title"
+    | "kind"
+    | "slug"
+    | "hosts"
+    | "venue"
+    | "address"
+    | "starts_at"
+    | "deadline"
+    | "per_group"
+  >;
+}) {
+  const values = e ?? defaults;
   const people = await clients(),
     members = e ? await rows("event_members", e.id) : [];
   return (
     <div className="box stack">
       <p>
-        {e && pages.includes(e.slug)
+        {values && pages.includes(values.slug)
           ? "Página personalizada disponível."
           : "O cadastro não cria a página personalizada. A publicação exige código para o slug."}
       </p>
@@ -38,7 +56,7 @@ export default async function Edit({ e }: { e?: EventRow }) {
                 name={k}
                 required
                 minLength={2}
-                defaultValue={e?.[k]}
+                defaultValue={values?.[k]}
                 pattern={k === "slug" ? "[a-z0-9]+(\\-[a-z0-9]+)*" : undefined}
               />
             </label>
@@ -49,7 +67,7 @@ export default async function Edit({ e }: { e?: EventRow }) {
               required
               type="datetime-local"
               name="starts_at"
-              defaultValue={e && local(e.starts_at)}
+              defaultValue={values && local(values.starts_at)}
             />
           </label>
           <label>
@@ -60,7 +78,8 @@ export default async function Edit({ e }: { e?: EventRow }) {
               step={1}
               name="deadline"
               defaultValue={
-                e && local(e.deadline) + ":" + e.deadline.slice(17, 19)
+                values &&
+                local(values.deadline) + ":" + values.deadline.slice(17, 19)
               }
             />
           </label>
@@ -95,7 +114,7 @@ export default async function Edit({ e }: { e?: EventRow }) {
               min="1"
               max="200"
               name="per_group"
-              defaultValue={e?.per_group ?? 20}
+              defaultValue={values?.per_group ?? 20}
             />
           </label>
           <label>
