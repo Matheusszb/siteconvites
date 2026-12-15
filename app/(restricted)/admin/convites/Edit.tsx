@@ -2,7 +2,7 @@ import { accessLabel } from "@/lib/client-login";
 import { clients, rows } from "@/lib/db";
 import { Form, Phone } from "@/app/forms";
 import { labels, local, EventRow } from "@/lib/model";
-import { pages } from "@/lib/registry";
+import { pages, reviewOnly } from "@/lib/registry";
 import { save, remove } from "../actions";
 export default async function Edit({
   e,
@@ -23,14 +23,17 @@ export default async function Edit({
   >;
 }) {
   const values = e ?? defaults;
+  const privateReview = values && reviewOnly(values.slug);
   const people = await clients(),
     members = e ? await rows("event_members", e.id) : [];
   return (
     <div className="box stack">
       <p>
-        {values && pages.includes(values.slug)
-          ? "Página personalizada disponível."
-          : "O cadastro não cria a página personalizada. A publicação exige código para o slug."}
+        {privateReview
+          ? "Prévia privada. Salve o rascunho e vincule os responsáveis. A publicação aguarda o vídeo de abertura."
+          : values && pages.includes(values.slug)
+            ? "Página personalizada disponível."
+            : "O cadastro não cria a página personalizada. A publicação exige código para o slug."}
       </p>
       <Form action={save} label="Salvar convite">
         {e && (
@@ -130,7 +133,13 @@ export default async function Edit({
             Status
             <select name="status" defaultValue={e?.status || "draft"}>
               {Object.entries(labels).map(([v, l]) => (
-                <option value={v} key={v}>
+                <option
+                  value={v}
+                  key={v}
+                  disabled={
+                    v === "active" && privateReview && e?.status !== "active"
+                  }
+                >
                   {l}
                 </option>
               ))}

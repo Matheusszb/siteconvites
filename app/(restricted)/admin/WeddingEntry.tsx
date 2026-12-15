@@ -2,16 +2,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { date, expired, labels, type EventRow } from "@/lib/model";
 import { folder, proof, slug } from "@/app/c/valeria-e-thiago/details";
+import { reviewOnly } from "@/lib/registry";
 import { ExternalLink } from "lucide-react";
 import s from "./WeddingEntry.module.css";
 
 export default function WeddingEntry({ event }: { event?: EventRow }) {
   const url = event ? "/c/" + slug + "?preview=1" : "/previa/" + slug;
   const status = event
-    ? event.status === "active" && expired(event)
-      ? "Expirado"
-      : labels[event.status]
-    : "Sem cadastro";
+    ? event.status === "active" && reviewOnly(slug)
+      ? "Prévia privada"
+      : event.status === "active" && expired(event)
+        ? "Expirado"
+        : labels[event.status]
+    : "Prévia privada";
   return (
     <section className={s.entry} aria-label="Convite de Valéria e Thiago">
       <Image
@@ -26,6 +29,11 @@ export default function WeddingEntry({ event }: { event?: EventRow }) {
           {status} · {date((event || proof).starts_at, true)}
         </p>
         <h2>{event?.title || "Valéria & Thiago"}</h2>
+        {!event && (
+          <p className={s.note}>
+            Salve o rascunho para vincular os noivos ao painel.
+          </p>
+        )}
         <div className="actions">
           <a className="btn" target="_blank" rel="noreferrer" href={url}>
             Ver convite <ExternalLink />

@@ -1,7 +1,7 @@
 "use server";
 import { access, service } from "@/lib/db";
 import { eventInput, phone, Result, site } from "@/lib/model";
-import { pages } from "@/lib/registry";
+import { pages, reviewOnly } from "@/lib/registry";
 import {
   accessLabel,
   contactEmail,
@@ -149,6 +149,11 @@ export async function save(_: Result, f: FormData): Promise<Result> {
   const e = parsed.data;
   if (Date.parse(e.deadline) > Date.parse(e.starts_at))
     return { error: "O prazo deve terminar até o início do evento." };
+  if (e.status === "active" && reviewOnly(e.slug))
+    return {
+      error:
+        "A abertura em vídeo está pendente. Salve como rascunho para revisar o convite no painel.",
+    };
   if (e.status === "active" && !pages.includes(e.slug))
     return {
       error:

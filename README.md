@@ -108,7 +108,7 @@ As seis artes fornecidas estão otimizadas em WebP em `public/convites/valeria-e
 
 Localize o registro pelo slug `valeria-e-thiago` em **Convites**. A primeira migração já cria esse rascunho. Confira a data, o endereço, o limite por grupo e os clientes autorizados antes de ativar. A expiração opcional controla o acesso ao convite inteiro e pode ser apagada para reativá-lo. O prazo de confirmação inclui o último segundo escolhido. Deixe o WhatsApp de destino vazio até receber o número dos noivos. A mensagem só é preparada depois da gravação e depende do envio pelo convidado.
 
-Mantenha a publicação em Preview até a aprovação visual, inclusão do vídeo e validação da confirmação no Supabase de homologação com Turnstile. Confira o painel e as notificações em outra sessão. Faça esses testes em registros de teste, sem inserir nomes fictícios no casamento.
+O administrador pode abrir a prévia privada no painel de produção. Enquanto o catálogo não incluir `abertura.mp4`, o site bloqueia a ativação, o link dos convidados e as confirmações públicas deste casamento. Mantenha o evento em rascunho até a aprovação visual, inclusão do vídeo e validação da confirmação no Supabase de homologação com Turnstile. Confira o painel e as notificações em outra sessão. Faça esses testes em registros de teste, sem inserir nomes fictícios no casamento.
 
 ## Segurança e testes
 

@@ -30,5 +30,6 @@ export const config = {
     "/nova-senha",
     "/login",
     "/c/:path*",
+    "/previa/:path*",
   ],
 };
