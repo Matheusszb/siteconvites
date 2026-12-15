@@ -1,124 +1,195 @@
-import { ChevronDown, CalendarDays, MapPin } from "lucide-react";
+import { ChevronDown, MapPin } from "lucide-react";
+import Image from "next/image";
+import { date, zone } from "@/lib/model";
 import catalog from "@/lib/catalog.json";
-import { date, local, zone, EventRow } from "@/lib/model";
-import RSVP from "@/app/invitation/RSVP";
-import Intro from "@/app/invitation/Intro";
 import Countdown from "@/app/Countdown";
-import "./wedding.css";
-type Details = Pick<
-  EventRow,
-  | "id"
-  | "slug"
-  | "starts_at"
-  | "deadline"
-  | "venue"
-  | "address"
-  | "accepting"
-  | "per_group"
->;
-function media(file: string) {
-  const path = "/convites/valeria-e-thiago/" + file;
-  return (catalog as Record<string, string[]>)["valeria-e-thiago"]?.includes(
-    file,
-  )
-    ? path
-    : undefined;
+import Intro from "@/app/invitation/Intro";
+import { CalendarLink, Confirm, Revelations } from "./Interactive";
+import { Details, folder, message, slug, View } from "./details";
+import "@fontsource/great-vibes/latin-400.css";
+import s from "./wedding.module.css";
+const art = {
+  top: "peonia-superior",
+  base: "peonia-inferior",
+  right: "folhagem-01",
+  left: "folhagem-02",
+  seal: "monograma",
+};
+function Art({
+  part,
+  eager = false,
+}: {
+  part: keyof typeof art;
+  eager?: boolean;
+}) {
+  const seal = part === "seal";
+  return (
+    <Image
+      src={folder + art[part] + ".webp"}
+      unoptimized
+      className={s[part]}
+      alt={seal ? "V & T" : ""}
+      width={seal ? 1086 : 1254}
+      height={seal ? 1448 : 1254}
+      loading={eager ? "eager" : "lazy"}
+      draggable={false}
+    />
+  );
+}
+function Divider() {
+  return (
+    <span aria-hidden className={s.divider}>
+      <i />
+    </span>
+  );
+}
+function Cover({ at, view }: { at: string; view: View }) {
+  const still = view === "frame" || view === "share";
+  return (
+    <section className={s.first} aria-label="Capa">
+      <div className={s.scene} data-cover>
+        <div className={s.frame} />
+        <Art part="top" eager />
+        <Art part="right" eager />
+        <Art part="left" eager />
+        <Art part="base" eager />
+        <Art part="seal" eager />
+        <p className={s.caption}>Nosso casamento</p>
+        <h1>
+          Valéria <em>&amp;</em> Thiago
+        </h1>
+        <div className={s.when}>
+          <Divider />
+          <time dateTime={at}>{date(at).replaceAll("/", ".")}</time>
+        </div>
+        {!still && (
+          <a
+            className={s.continue}
+            href="#celebracao"
+            aria-label="Ver detalhes do casamento"
+          >
+            <ChevronDown strokeWidth={1.2} />
+          </a>
+        )}
+      </div>
+    </section>
+  );
 }
 export default function Wedding({
   e,
   preview,
+  view = "intro",
 }: {
   e: Details;
   preview: boolean;
+  view?: View;
 }) {
-  const start = new Date(e.starts_at),
-    day = start.toLocaleDateString("pt-BR", {
-      weekday: "long",
-      timeZone: zone,
-    });
-  const formatted = date(e.starts_at).replaceAll("/", " . ");
+  const start = new Date(e.starts_at);
+  const day = start.toLocaleDateString("pt-BR", {
+    weekday: "long",
+    timeZone: zone,
+  });
+  const long = start.toLocaleDateString("pt-BR", {
+    dateStyle: "long",
+    timeZone: zone,
+  });
+  const time = start
+    .toLocaleTimeString("pt-BR", { timeStyle: "short", timeZone: zone })
+    .replace(":", "h");
+  const stamp = date(e.starts_at).replaceAll("/", ".");
+  const media = (file: string) =>
+    (catalog as Record<string, string[]>)[slug]?.includes(file)
+      ? folder + file
+      : undefined;
+  const still = view === "frame" || view === "share";
   return (
-    <main className="wedding">
-      <Intro
-        poster={media("capa.webp")}
-        video={media("abertura.mp4")}
-        music={media("musica.mp3")}
-      />
-      <section className="cover">
-        <div className="mono" aria-label="V & T">
-          <span>V</span>
-          <i>&amp;</i>
-          <span>T</span>
-        </div>
-        <h1>
-          Valéria <em>&amp;</em> Thiago
-        </h1>
-        <div className="ornament" aria-hidden>
-          ◆
-        </div>
-        <time dateTime={e.starts_at}>{formatted}</time>
-        <a href="#celebracao" aria-label="Ver detalhes">
-          <ChevronDown />
-        </a>
-      </section>
-      <section id="celebracao" className="letter">
-        <blockquote>
-          “Para que o povo veja e saiba, e todos vejam e saibam, que a mão do
-          SENHOR fez isso.”<cite>Isaías 41:20</cite>
-        </blockquote>
-        <div className="ornament">◆</div>
-        <p>
-          Com a bênção de Deus e a alegria de nossas famílias, convidamos você
-          para celebrar conosco o nosso casamento.
-        </p>
-        <Countdown at={e.starts_at} />
-        <div className="ornament">◆</div>
-        <div className="where">
-          <CalendarDays />
-          <div>
-            <h2>{formatted}</h2>
-            <p>
-              {day}, às {local(e.starts_at).slice(11).replace(":", "h")}
-            </p>
-          </div>
-        </div>
-        <div className="where">
-          <MapPin />
-          <div>
-            <h2>{e.venue}</h2>
-            <p>{e.address}</p>
-          </div>
-        </div>
-        <a
-          className="btn light"
-          href={
-            "https://www.google.com/maps/search/?api=1&query=" +
-            encodeURIComponent(e.venue + ", " + e.address)
-          }
-          target="_blank"
-          rel="noreferrer"
-        >
-          Como chegar
-        </a>
-        <div className="ornament">◆</div>
-        {preview && <small>Prévia privada · sem gravação</small>}
-        {preview || (e.accepting && Date.parse(e.deadline) >= Date.now()) ? (
-          <>
-            <p>
-              Por gentileza, confirme sua presença até {date(e.deadline)},
-              acessando o link abaixo:
-            </p>
-            <RSVP
-              id={e.id}
-              slug={e.slug}
-              limit={e.per_group}
-              preview={preview}
-            />
-          </>
-        ) : (
-          <p>Confirmações encerradas.</p>
+    <main className={s.wedding} data-view={view}>
+      <article className={s.paper}>
+        {!still && (
+          <Intro
+            poster={
+              view === "intro" ? folder + "envelope-fechado.webp" : undefined
+            }
+            video={media("abertura.mp4")}
+            music={media("musica.mp3")}
+          />
         )}
-      </section>
+        <Cover at={e.starts_at} view={view} />
+        {!still && (
+          <>
+            <Revelations />
+            <section id="celebracao" className={s.verse}>
+              <Art part="right" />
+              <blockquote data-reveal>
+                “Para que o povo veja e saiba, e todos vejam e saibam, que a mão
+                do SENHOR fez isso.”<cite>Isaías 41:20</cite>
+              </blockquote>
+              <Divider />
+              <p data-reveal>{message}</p>
+              <Art part="left" />
+            </section>
+            <section className={s.occasion}>
+              <Art part="top" />
+              <div data-reveal>
+                <p className={s.caption}>{day}</p>
+                <h2>{long}</h2>
+                <p className={s.hour}>Às {time}</p>
+              </div>
+              <Countdown at={e.starts_at} ended="Chegou o nosso grande dia!" />
+              <div data-reveal className={s.location}>
+                <Divider />
+                <h2>{e.venue}</h2>
+                <address>{e.address}</address>
+                <div className={s.buttons}>
+                  <a
+                    href={
+                      "https://www.google.com/maps/search/?api=1&query=" +
+                      encodeURIComponent(e.venue + ", " + e.address)
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MapPin />
+                    Como chegar
+                  </a>
+                  <CalendarLink
+                    at={e.starts_at}
+                    venue={e.venue}
+                    address={e.address}
+                  />
+                </div>
+              </div>
+              <Art part="right" />
+            </section>
+            <section className={s.reply}>
+              <Art part="base" />
+              <div data-reveal>
+                <h2>Confirmação de presença</h2>
+                <Confirm e={e} preview={preview} />
+              </div>
+            </section>
+            <footer className={s.farewell}>
+              <Art part="left" />
+              <Art part="right" />
+              <div data-reveal>
+                <Art part="seal" />
+                <p>Esperamos você para celebrar conosco!</p>
+                <strong>Valéria &amp; Thiago</strong>
+                <time dateTime={e.starts_at}>{stamp}</time>
+              </div>
+              <Art part="top" />
+              <Art part="base" />
+              <a
+                href="https://mtsarts.com.br"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Desenvolvido por MTS Arts
+              </a>
+            </footer>
+          </>
+        )}
+      </article>
     </main>
   );
 }

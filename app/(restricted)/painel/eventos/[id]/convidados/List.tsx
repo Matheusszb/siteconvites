@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Guest, Submission, EventRow, mask } from "@/lib/model";
+import { Guest, Submission, EventRow, mask, date } from "@/lib/model";
 import { Modal, Phone, Form } from "@/app/forms";
 import RSVP from "@/app/invitation/RSVP";
 import { manage } from "./manage";
@@ -111,6 +111,12 @@ export default function List({
                 <p>
                   Grupo de {r?.contact} · {mask(r?.phone || "")}
                 </p>
+                {r && (
+                  <p>
+                    {r.quantity} {r.quantity === 1 ? "pessoa" : "pessoas"} ·{" "}
+                    {date(r.created_at, true)}
+                  </p>
+                )}
               </div>
               {g.status === "cancelled" ? (
                 <span>Cancelado</span>

@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { readdirSync, readFileSync } from "node:fs";
 import { phone, eventInput, group } from "../lib/model";
+import { calendar } from "../app/c/valeria-e-thiago/calendar";
+import { proof } from "../app/c/valeria-e-thiago/details";
+import { accepting, type Submission } from "../lib/model";
+import { totals } from "../app/(restricted)/Stats";
 import { whatsapp } from "../lib/whatsapp";
 test("telefone, grupo, prazo e mensagem", () => {
   assert.equal(phone.parse("(11) 99999-9999"), "11999999999");
@@ -144,4 +148,105 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
   await as(a);
   await sql(`delete from events where id='${e}'`);
   assert.equal(await scalar("select count(*) from guests"), 0);
+
+  // Exercise the seeded draft inside this disposable PostgreSQL instance only.
+  const wedding = await scalar(
+    "select id from events where slug='valeria-e-thiago'",
+  );
+  const submitWedding = (n: number) =>
+    db.query("select record_group($1,$2,$3,$4,$5)", [
+      wedding,
+      proof.slug,
+      ["Ana", "Bia", "Caio", "Davi", "Eva"].slice(0, n),
+      "11988887777",
+      crypto.randomUUID(),
+    ]);
+  const change = async (fields: string) => {
+    await as(a);
+    await sql(
+      `select save_event(to_jsonb(e)||'${fields}'::jsonb,array['${b}']::uuid[]) from events e where id='${wedding}';reset role;set role service_role`,
+    );
+  };
+  await sql("reset role;set role service_role");
+  await assert.rejects(submitWedding(1), /closed/);
+  await change(
+    '{"status":"active","deadline":"2098-01-01","starts_at":"2099-01-01","expires_at":"2001-01-01"}',
+  );
+  await assert.rejects(submitWedding(1), /closed/);
+  await change('{"expires_at":null,"status":"disabled"}');
+  await assert.rejects(submitWedding(1), /closed/);
+  await change('{"status":"archived"}');
+  await assert.rejects(submitWedding(1), /closed/);
+  await change('{"status":"active","accepting":false}');
+  await assert.rejects(submitWedding(1), /closed/);
+  await change('{"accepting":true,"expires_at":"2100-01-01"}');
+  await assert.rejects(
+    sql(
+      `select record_group('${wedding}','outro',array['Ana'],'11988887777','${crypto.randomUUID()}')`,
+    ),
+    /missing/,
+  );
+  for (const count of [1, 3, 5]) await submitWedding(count);
+  await as(b);
+  const rs = await db.query<Submission>("select * from rsvp_submissions");
+  assert.deepEqual(totals(rs.rows), {
+    "Formulários recebidos": 3,
+    "Pessoas confirmadas": 9,
+  });
+  assert(
+    rs.rows.every(
+      (r) =>
+        r.event_id === wedding &&
+        r.contact === "Ana" &&
+        r.created_at &&
+        r.phone === "11988887777" &&
+        r.status === "confirmed",
+    ),
+  );
+  assert.equal(await scalar("select count(*) from notifications"), 3);
+  assert.equal(await scalar("select count(*) from guests"), 9);
+  assert.equal(
+    await scalar(
+      "select string_agg(name,',' order by position) from guests join rsvp_submissions r on r.id=submission_id where quantity=3",
+    ),
+    "Ana,Bia,Caio",
+  );
+  await as(c);
+  for (const table of ["guests", "rsvp_submissions", "notifications"])
+    assert.equal(await scalar("select count(*) from " + table), 0);
+});
+
+test("Casamento, fuso de Brasília, agenda e WhatsApp opcional", () => {
+  assert(accepting(proof, Date.parse("2027-01-07T02:59:59.999Z")));
+  assert(!accepting(proof, Date.parse("2027-01-07T03:00:00Z")));
+  assert(
+    !accepting(
+      { ...proof, expires_at: "2027-01-03T03:00:00Z" },
+      Date.parse("2027-01-03T03:00:00Z"),
+    ),
+  );
+  const ics = calendar(proof.starts_at, proof.venue, proof.address);
+  assert(ics.includes("DTSTART:20270116T143000Z"));
+  assert(!ics.includes("DTEND"));
+  assert(ics.split("\r\n").every((line) => Buffer.byteLength(line) <= 75));
+  assert(ics.replaceAll("\r\n ", "").includes("Aquários\\, Vinhedo – SP"));
+  const data = {
+    ...proof,
+    kind: "Casamento",
+    hosts: "Valéria & Thiago",
+    whatsapp: null,
+  };
+  assert.equal(whatsapp(data, ["Ana"], "11988887777"), undefined);
+  const link = new URL(
+    whatsapp(
+      { ...data, whatsapp: "5511999998888" },
+      ["Ana", "Bia", "Caio"],
+      "11988887777",
+    )!,
+  );
+  assert.equal(link.host, "wa.me");
+  assert.match(
+    link.searchParams.get("text")!,
+    /Olá, Valéria e Thiago!.*16\/01\/2027.*Quantidade de pessoas: 3.*1. Ana\n2. Bia\n3. Caio.*\(11\) 98888-7777\./s,
+  );
 });

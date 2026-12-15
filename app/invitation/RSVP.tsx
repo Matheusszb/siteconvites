@@ -3,7 +3,8 @@ import { Modal, Phone } from "../forms";
 import { useState, useRef, useEffect } from "react";
 import { group, Result } from "@/lib/model";
 import { submit } from "./submit";
-import { Minus, Plus } from "lucide-react";
+import { LoaderCircle, Minus, Plus } from "lucide-react";
+import Image from "next/image";
 import Script from "next/script";
 type Props = {
   id: string;
@@ -11,6 +12,8 @@ type Props = {
   limit: number;
   manual?: boolean;
   preview?: boolean;
+  closed?: boolean;
+  wedding?: { seal: string };
 };
 type Turnstile = {
   render: (el: HTMLElement, opts: Record<string, unknown>) => string;
@@ -44,7 +47,15 @@ function Challenge({ attempt }: { attempt: number }) {
     </>
   );
 }
-function Fields({ manual = false, limit, id, slug, preview }: Props) {
+function Fields({
+  manual = false,
+  limit,
+  id,
+  slug,
+  preview,
+  wedding,
+  closed,
+}: Props) {
   const [n, count] = useState(1),
     [names, set] = useState<string[]>([]),
     [state, report] = useState<Result>({}),
@@ -52,10 +63,46 @@ function Fields({ manual = false, limit, id, slug, preview }: Props) {
     [attempt, retry] = useState(0);
   const uid = useRef(""),
     sending = useRef(false);
+  const receipt = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (state.code) {
+      receipt.current?.focus({ preventScroll: true });
+      receipt.current?.closest("dialog")?.scrollTo(0, 0);
+    }
+  }, [state.code]);
   if (state.code)
     return (
-      <div className="stack" role="status">
-        <h3>Presença registrada!</h3>
+      <div
+        className="stack"
+        role="status"
+        ref={receipt}
+        tabIndex={-1}
+        data-receipt
+      >
+        {wedding ? (
+          <>
+            <Image
+              unoptimized
+              src={wedding.seal}
+              width={86}
+              height={115}
+              alt="V & T"
+            />
+            <h3>Presença confirmada com sucesso!</h3>
+            <p>
+              Estamos muito felizes em compartilhar esse momento especial com
+              você!
+            </p>
+            <strong>Quantidade de pessoas: {state.names?.length}</strong>
+            <ol>
+              {state.names?.map((name, index) => (
+                <li key={index}>{name}</li>
+              ))}
+            </ol>
+          </>
+        ) : (
+          <h3>Presença registrada!</h3>
+        )}
         <p>
           Código de confirmação
           <br />
@@ -73,7 +120,9 @@ function Fields({ manual = false, limit, id, slug, preview }: Props) {
               target="_blank"
               rel="noreferrer"
             >
-              Continuar no WhatsApp
+              {wedding
+                ? "Enviar confirmação pelo WhatsApp"
+                : "Continuar no WhatsApp"}
             </a>
           </>
         )}
@@ -81,7 +130,7 @@ function Fields({ manual = false, limit, id, slug, preview }: Props) {
     );
   async function send(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
-    if (sending.current) return;
+    if (sending.current || closed) return;
     const f = new FormData(ev.currentTarget);
     uid.current ||= crypto.randomUUID();
     const parsed = group.safeParse({
@@ -148,7 +197,9 @@ function Fields({ manual = false, limit, id, slug, preview }: Props) {
         <legend>
           {manual
             ? "Quantas pessoas deseja adicionar?"
-            : "Quantas pessoas irão comparecer ao evento, incluindo você?"}
+            : wedding
+              ? "Quantas pessoas irão comparecer ao casamento, incluindo você?"
+              : "Quantas pessoas irão comparecer ao evento, incluindo você?"}
         </legend>
         <div className="step">
           <button
@@ -195,14 +246,31 @@ function Fields({ manual = false, limit, id, slug, preview }: Props) {
         <input name="website" hidden autoComplete="off" tabIndex={-1} />
         {!manual && (
           <small>
-            Os dados serão disponibilizados aos responsáveis pelo evento para
-            organização da lista de convidados.
+            Os dados serão disponibilizados aos responsáveis pelo{" "}
+            {wedding ? "casamento" : "evento"} para organização da lista de
+            convidados.
           </small>
         )}
         {!manual && !preview && key && <Challenge attempt={attempt} />}
         {state.error && <p role="alert">{state.error}</p>}
-        <button className="btn">
-          {busy ? "Registrando…" : manual ? "Adicionar à lista" : "Confirmar"}
+        {closed && (
+          <p role="status">
+            O período de confirmação de presença foi encerrado.
+          </p>
+        )}
+        <button className="btn" disabled={closed} aria-busy={busy}>
+          {busy ? (
+            <>
+              <LoaderCircle aria-hidden className="animate-spin" size={18} />
+              Registrando…
+            </>
+          ) : manual ? (
+            "Adicionar à lista"
+          ) : wedding ? (
+            "Confirmar minha presença"
+          ) : (
+            "Confirmar"
+          )}
         </button>
       </fieldset>
     </form>
@@ -210,7 +278,10 @@ function Fields({ manual = false, limit, id, slug, preview }: Props) {
 }
 export default function RSVP(props: Props) {
   return (
-    <Modal title={props.manual ? "Adicionar convidados" : "Confirmar Presença"}>
+    <Modal
+      hideTrigger={props.closed}
+      title={props.manual ? "Adicionar convidados" : "Confirmar Presença"}
+    >
       <Fields {...props} />
     </Modal>
   );

@@ -63,6 +63,9 @@ export const eventInput = z.object({
   address: field(350),
   starts_at: instant,
   deadline: instant,
+  expires_at: z
+    .union([z.literal("").transform(() => null), instant])
+    .optional(),
   slug: field(90).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   whatsapp: z.union([
     z.literal("").transform(() => null),
@@ -107,6 +110,16 @@ export type Guest = {
   attended: boolean;
   position: number;
 };
+export function expired(e: Pick<EventRow, "expires_at">, now = Date.now()) {
+  return Boolean(e.expires_at && Date.parse(e.expires_at) <= now);
+}
+export function accepting(
+  e: Pick<EventRow, "accepting" | "deadline" | "expires_at">,
+  now = Date.now(),
+) {
+  // The administrator chooses the last permitted second (Brasília).
+  return e.accepting && !expired(e, now) && now < Date.parse(e.deadline) + 1000;
+}
 export const labels = {
   active: "Ativo",
   draft: "Rascunho",
@@ -119,4 +132,5 @@ export type Result = {
   message?: string;
   url?: string;
   code?: string;
+  names?: string[];
 };

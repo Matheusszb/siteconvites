@@ -14,6 +14,29 @@ export default async function EventPage({
 }) {
   const { event: e, admin, db } = await eventById((await params).id);
   const rs = await rows("rsvp_submissions", e.id);
+  const recent = rs
+    .toSorted((a, b) => b.created_at.localeCompare(a.created_at))
+    .slice(0, 6);
+  const companions = new Map<string, string[]>();
+  if (recent.length) {
+    const { data: groups, error } = await db
+      .from("rsvp_submissions")
+      .select("id,guests(name,position)")
+      .eq("event_id", e.id)
+      .in(
+        "id",
+        recent.map((r) => r.id),
+      );
+    if (error) throw error;
+    for (const r of groups)
+      companions.set(
+        r.id,
+        r.guests
+          .filter((g) => g.position > 1)
+          .sort((a, b) => a.position - b.position)
+          .map((g) => g.name),
+      );
+  }
   const { data } = await db
     .from("notifications")
     .select("id")
@@ -54,7 +77,7 @@ export default async function EventPage({
         </p>
         <Links e={e} />
       </div>
-      <Recent list={rs} />
+      <Recent list={recent} companions={companions} />
     </>
   );
 }

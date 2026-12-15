@@ -1,5 +1,5 @@
 import { access, rows } from "@/lib/db";
-import { date, labels } from "@/lib/model";
+import { date, labels, expired } from "@/lib/model";
 import { pages } from "@/lib/registry";
 import Link from "next/link";
 import Edit from "./Edit";
@@ -39,8 +39,11 @@ export default async function Events({
                 <Link href={"/admin/convites/" + e.id}>{e.title}</Link>
               </h2>
               <p>
-                {date(e.starts_at, true)} · {labels[e.status]} ·{" "}
-                {pages.includes(e.slug) ? "Com página" : "Sem página"}
+                {date(e.starts_at, true)} ·{" "}
+                {e.status === "active" && expired(e)
+                  ? "Expirado"
+                  : labels[e.status]}{" "}
+                · {pages.includes(e.slug) ? "Com página" : "Sem página"}
               </p>
               <Links e={e} />
             </div>

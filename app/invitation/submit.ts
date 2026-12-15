@@ -81,6 +81,7 @@ export async function submit(data: unknown): Promise<Result> {
   if (manual) revalidatePath("/painel", "layout");
   return {
     code,
+    names,
     url: manual ? undefined : whatsapp(e as EventRow, names, tel),
   };
 }

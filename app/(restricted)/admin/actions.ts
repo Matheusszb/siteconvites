@@ -154,6 +154,14 @@ export async function save(_: Result, f: FormData): Promise<Result> {
       error:
         "Página personalizada ausente. Salve como rascunho até que o código esteja pronto.",
     };
+  if (e.expires_at) {
+    const { error } = await db.from("events").select("expires_at").limit(0);
+    if (error)
+      return {
+        error:
+          "Verifique se a migração de expiração foi aplicada antes de definir esta data.",
+      };
+  }
   const { data, error } = await db.rpc("save_event", {
     data: e,
     members: members.data,

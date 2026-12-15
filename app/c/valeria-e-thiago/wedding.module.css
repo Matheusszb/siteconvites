@@ -1,0 +1,724 @@
+.wedding {
+  --ink: #394527;
+  --olive: #60642e;
+  --gold: #987035;
+  --fine: #b69a62;
+  --ivory: #fcf4e6;
+  --type: "Cormorant Garamond", Georgia, serif;
+  --script: "Great Vibes", cursive;
+  --plain: "Manrope Variable", sans-serif;
+  --grain: url("/convites/valeria-e-thiago/papel.webp");
+  --ground:
+    linear-gradient(
+      105deg,
+      #b3987321,
+      transparent 14%,
+      #fffcf520 60%,
+      #ac885018
+    ),
+    linear-gradient(#fcf4e6f4, #fcf4e6f4), var(--grain);
+  --height: 100vh;
+  --spread: min(100%, max(360px, 56.25vh));
+  color: var(--ink);
+  text-align: center;
+  font: 500 22px/1.42 var(--type);
+  background: #decfb8;
+  isolation: isolate;
+  position: relative;
+  overflow: clip;
+}
+@supports (height: 100dvh) {
+  .wedding {
+    --height: 100dvh;
+    --spread: min(100%, max(360px, 56.25dvh));
+  }
+}
+.wedding:before,
+.wedding [data-intro]:before {
+  content: "";
+  position: fixed;
+  inset: -60px;
+  z-index: -1;
+  background: #e9d8c0 url("/convites/valeria-e-thiago/envelope-fechado.webp")
+    center 9% / cover;
+  filter: blur(40px);
+  pointer-events: none;
+}
+.paper {
+  width: var(--spread);
+  margin: auto;
+  background: var(--ground);
+  container-type: inline-size;
+  box-shadow: 0 0 35px #4e3c2226;
+  overflow: clip;
+}
+.paper section,
+.farewell {
+  position: relative;
+  isolation: isolate;
+}
+.paper img {
+  pointer-events: none;
+  user-select: none;
+  display: block;
+  height: auto;
+}
+.paper .top,
+.paper .base,
+.paper .left,
+.paper .right {
+  position: absolute;
+  z-index: -1;
+}
+.first {
+  min-height: var(--height);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.wedding[data-view="intro"] .scene,
+.wedding[data-view="cover"] .scene {
+  max-width: 56.25vh;
+  max-width: 56.25dvh;
+  container-type: inline-size;
+}
+.scene {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 9/16;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.frame {
+  position: absolute;
+  inset: 4.5cqw;
+  border: 1px solid #b69a6299;
+  z-index: -2;
+  outline: 1px solid #b69a6266;
+  outline-offset: 4px;
+}
+.scene .top {
+  width: 60%;
+  top: -6%;
+  left: -11%;
+  transform: rotate(-7deg);
+}
+.scene .right {
+  width: 41%;
+  right: -5%;
+  top: -1.5%;
+  transform: rotate(5deg);
+}
+.scene .left {
+  width: 42%;
+  bottom: -4%;
+  left: -4%;
+  transform: rotate(-7deg);
+}
+.scene .base {
+  width: 59%;
+  bottom: -6%;
+  right: -9%;
+}
+.scene .seal {
+  position: absolute;
+  width: 29%;
+  top: 13%;
+  filter: drop-shadow(0 0.6cqw 0.6cqw #6548151c);
+}
+.caption,
+.verse cite,
+.farewell time {
+  font: 600 3.5cqw/1.3 var(--type);
+  letter-spacing: 0.21em;
+  text-transform: uppercase;
+  font-style: normal;
+}
+.scene .caption {
+  position: absolute;
+  top: 37%;
+  color: #6f592f;
+}
+.scene h1 {
+  position: absolute;
+  top: 44%;
+  font: 400 20cqw/1.03 var(--script);
+  color: #434e25;
+  letter-spacing: 0.005em;
+  margin: 0;
+  padding-right: 1cqw;
+}
+.scene h1 em {
+  display: flex;
+  font: 500 italic 11.5cqw/0.77 var(--type);
+  justify-content: center;
+  align-items: center;
+  gap: 4cqw;
+  color: var(--gold);
+  margin: 0.85cqw 0 2.8cqw;
+}
+.scene em:before,
+.scene em:after {
+  content: "";
+  width: 10cqw;
+  height: 1px;
+  background: var(--fine);
+}
+.when {
+  position: absolute;
+  top: 77%;
+  line-height: 1;
+}
+.when time {
+  font-size: 6.4cqw;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  font-variant-numeric: lining-nums;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5cqw;
+  color: var(--fine);
+  margin: 7cqw auto;
+}
+.divider:before,
+.divider:after {
+  content: "";
+  height: 1px;
+  width: 14cqw;
+  background: currentColor;
+}
+.divider i {
+  display: block;
+  border: 1px solid currentColor;
+  width: 1.6cqw;
+  height: 1.6cqw;
+  transform: rotate(45deg);
+}
+.when .divider {
+  margin: 0 auto 4.3cqw;
+}
+.continue {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  bottom: 5%;
+  color: #805922;
+  width: max(44px, 12cqw);
+  height: max(44px, 12cqw);
+}
+.continue svg {
+  width: 7cqw;
+  height: 7cqw;
+}
+.wedding[data-view="frame"] {
+  --spread: min(100%, 56.25vh);
+  --spread: min(100%, 56.25dvh);
+  min-height: var(--height);
+  display: grid;
+  grid-template-columns: 100%;
+  place-items: center;
+}
+.wedding[data-view="frame"] .paper {
+  width: var(--spread);
+  min-width: 0;
+}
+.wedding[data-view="frame"] .first,
+.wedding[data-view="share"] .first {
+  min-height: 0;
+}
+.wedding[data-view="share"] .paper {
+  width: 100%;
+  max-width: none;
+}
+.wedding[data-view="share"] .scene {
+  aspect-ratio: 1200/630;
+}
+.wedding[data-view="share"] .top,
+.wedding[data-view="share"] .base {
+  width: 33%;
+}
+.wedding[data-view="share"] .top {
+  left: -5%;
+  top: -9%;
+}
+.wedding[data-view="share"] .base {
+  right: -4%;
+  bottom: -9%;
+}
+.wedding[data-view="share"] .right,
+.wedding[data-view="share"] .left {
+  width: 21%;
+}
+.wedding[data-view="share"] .seal {
+  width: 10%;
+  top: 7%;
+}
+.wedding[data-view="share"] .frame {
+  inset: 2cqw;
+}
+.wedding[data-view="share"] .caption {
+  font-size: 1.9cqw;
+  top: 36%;
+}
+.wedding[data-view="share"] h1 {
+  font-size: 8.2cqw;
+  top: 47%;
+  padding: 0;
+}
+.wedding[data-view="share"] em {
+  display: inline;
+  font-size: 0.7em;
+}
+.wedding[data-view="share"] em:before,
+.wedding[data-view="share"] em:after,
+.wedding[data-view="share"] .divider {
+  display: none;
+}
+.wedding[data-view="share"] time {
+  font-size: 3.6cqw;
+}
+.verse {
+  padding: 37cqw 12cqw 43cqw;
+  font-size: clamp(22px, 6.5cqw, 40px);
+  text-wrap: balance;
+}
+.verse blockquote {
+  font-style: italic;
+  font-size: 1.08em;
+  color: #55582e;
+}
+.verse cite {
+  display: block;
+  margin-top: 6cqw;
+  color: #725429;
+}
+.verse .divider {
+  margin-block: 11cqw;
+}
+.verse .right {
+  width: 32%;
+  right: -9%;
+  top: 3%;
+  transform: rotate(21deg);
+}
+.verse .left {
+  width: 40%;
+  bottom: 1%;
+  left: -9%;
+  transform: rotate(28deg);
+}
+.occasion {
+  padding: 28cqw 7cqw 39cqw;
+  border-block: 1px solid #b69a6266;
+  background: #e8dfca47;
+}
+.occasion .top {
+  width: 47%;
+  left: -15%;
+  top: -5%;
+  transform: rotate(14deg);
+}
+.occasion .caption {
+  font-size: max(15px, 4.2cqw);
+  color: var(--gold);
+  margin-bottom: 4cqw;
+}
+.occasion h2 {
+  font: 600 8cqw/1.1 var(--type);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.hour {
+  font-size: max(22px, 6cqw);
+  margin-top: 2.6cqw;
+}
+.wedding :global(.count) {
+  margin: 11cqw auto;
+  gap: 0;
+}
+.wedding :global(.count) span {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  font: 600 max(10px, 2.5cqw)/1.45 var(--plain);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  min-width: 0;
+}
+.wedding :global(.count) span + span {
+  border-left: 1px solid #b69a6294;
+}
+.wedding :global(.count) strong {
+  font: 500 10cqw/1.14 var(--type);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: #65652e;
+  margin-bottom: 1.2cqw;
+}
+.occasion > p[role="status"] {
+  margin: 10cqw auto;
+  font: 400 10cqw var(--script);
+}
+.location .divider {
+  margin-bottom: 12cqw;
+}
+.location address {
+  margin: 4cqw auto 8cqw;
+  font: 500 max(15px, 4cqw)/1.65 var(--plain);
+  max-width: 80%;
+  text-wrap: balance;
+}
+.occasion .right {
+  bottom: -5%;
+  right: -9%;
+  width: 47%;
+  transform: rotate(195deg);
+}
+.buttons {
+  display: grid;
+  gap: 13px;
+  justify-items: center;
+}
+.buttons a,
+.buttons button,
+.wedding :global(.btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid #997b45;
+  border-radius: 4px;
+  width: min(76cqw, 390px);
+  padding: 15px 9px;
+  font: 650 max(13px, 3.4cqw)/1.35 var(--plain);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.buttons svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.45;
+}
+.buttons :is(a, button):hover {
+  background: #ded5b94d;
+}
+.reply {
+  padding: 49cqw 8cqw 28cqw;
+}
+.reply .base {
+  width: 39%;
+  top: 3%;
+  left: 31%;
+  transform: rotate(-8deg);
+}
+.reply h2 {
+  font: 400 11cqw/1.16 var(--script);
+  color: #50582c;
+  margin: 5cqw auto 8cqw;
+  text-wrap: balance;
+}
+.reply p {
+  font-size: max(21px, 5.9cqw);
+  text-wrap: balance;
+}
+.wedding :global(.btn) {
+  background: #414f2d;
+  color: #fffbef;
+  border-color: #414f2d;
+  margin-top: 8cqw;
+}
+.wedding :global(.btn):hover {
+  background: #56623a;
+  filter: none;
+  transform: translateY(-1px);
+}
+.reply small,
+.wedding dialog,
+.wedding dialog input {
+  font-family: var(--plain);
+}
+.reply small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.55;
+  margin-top: 18px;
+}
+.farewell {
+  padding: 31cqw 9cqw max(6cqw, env(safe-area-inset-bottom));
+  border-top: 1px solid #b69a6259;
+}
+.farewell .left {
+  top: -8%;
+  left: -6%;
+  width: 40%;
+  transform: rotate(112deg);
+}
+.farewell .right {
+  top: -4%;
+  right: -7%;
+  width: 38%;
+  transform: rotate(-12deg);
+}
+.farewell .seal {
+  width: 22cqw;
+  margin: 0 auto 7cqw;
+}
+.farewell p {
+  font-style: italic;
+  text-wrap: balance;
+  font-size: 7cqw;
+}
+.farewell strong {
+  display: block;
+  font: 400 11cqw/1.3 var(--script);
+  margin: 7cqw 0 3cqw;
+}
+.farewell time {
+  font-size: 5cqw;
+  letter-spacing: 0.12em;
+}
+.farewell .top {
+  left: -17%;
+  width: 48%;
+  bottom: 0;
+  transform: rotate(-78deg);
+}
+.farewell .base {
+  width: 47%;
+  right: -14%;
+  bottom: 1%;
+  transform: rotate(24deg);
+}
+.farewell a {
+  display: inline-block;
+  font: 600 max(11px, 2.55cqw)/1.4 var(--plain);
+  color: #57563f;
+  margin-top: 38cqw;
+  padding: 14px 0;
+}
+.wedding [data-intro] {
+  height: var(--height);
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  background: #e3ceb5;
+  overflow: hidden;
+  color: var(--ink);
+}
+.wedding [data-intro]::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.wedding [data-media] {
+  grid-area: 1/1;
+  width: min(100%, 56.25vh);
+  width: min(100%, 56.25dvh);
+  aspect-ratio: 9/16;
+  position: relative;
+}
+.wedding [data-media] :is(img, video) {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+.wedding [data-intro] :global(.touch) {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  position: absolute;
+  background: transparent;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  inset: 0;
+}
+.wedding [data-intro] :global(.touch) span {
+  position: absolute;
+  font-size: 20px;
+  bottom: max(2.9%, env(safe-area-inset-bottom));
+  font: 600 clamp(19px, 2.8dvh, 29px) var(--type);
+  color: #393820;
+  letter-spacing: 0.055em;
+  text-shadow: 0 0 10px #fffbeb;
+}
+.wedding [data-intro] :global(.skip) {
+  position: absolute;
+  bottom: auto;
+  top: max(15px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  font-size: 12px;
+  padding: 9px 15px;
+}
+.wedding [data-music] {
+  background: #394527e6;
+  right: max(15px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  box-shadow: 0 2px 6px #38281214;
+}
+.wedding [data-music] svg {
+  height: 17px;
+  width: 17px;
+}
+.reply dialog {
+  width: min(92vw, 465px);
+  max-height: 88vh;
+  max-height: calc(
+    94dvh - env(safe-area-inset-bottom) - env(safe-area-inset-top)
+  );
+  border: 1px solid var(--fine);
+  border-radius: 12px;
+  padding: clamp(20px, 5vw, 33px);
+  color: var(--ink);
+  background: var(--ground);
+  font-size: 15px;
+  overscroll-behavior: contain;
+  text-align: left;
+  scroll-padding-block: 22px;
+}
+.reply dialog::backdrop {
+  background: #23281785;
+  backdrop-filter: blur(2px);
+}
+.reply dialog h2 {
+  font: 600 clamp(24px, 6.7vw, 32px)/1.12 var(--type);
+  margin: 3px 0 26px;
+  text-align: center;
+  letter-spacing: -0.025em;
+  padding-inline: 12px;
+}
+.reply dialog legend {
+  text-align: center;
+  font: 500 16px/1.5 var(--plain);
+  margin: 0 auto 1em;
+}
+.reply dialog fieldset {
+  min-width: 0;
+}
+.reply dialog input:not([hidden]) {
+  background: #fffdfa88;
+  border-color: #bbaa8a;
+  border-radius: 5px;
+}
+.reply dialog :global(.step) {
+  border-radius: 5px;
+  gap: 9px;
+  background: #ffffff48;
+}
+.reply dialog :global(.step) output {
+  min-width: 54px;
+  text-align: center;
+  font-size: 20px;
+}
+.reply dialog :global(.step) button {
+  color: #725429;
+}
+.reply dialog small {
+  margin: 0;
+  color: #565746;
+}
+.reply dialog p {
+  font: 500 15px/1.55 var(--plain);
+}
+.reply dialog :global(.btn) {
+  margin: 0;
+  width: 100%;
+  font-size: 13px;
+}
+.reply dialog :global(.close) {
+  top: 6px;
+  right: 5px;
+}
+.reply dialog:has([data-receipt]) h2 {
+  display: none;
+}
+.reply [data-receipt] {
+  text-align: center;
+  align-items: center;
+  gap: 14px;
+  padding-top: 5px;
+  outline: none;
+}
+.reply [data-receipt] :is(p, li) {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.reply [data-receipt] h3 {
+  font: 600 30px/1.1 var(--type);
+}
+.reply [data-receipt] ol {
+  list-style: decimal;
+  text-align: left;
+  padding-left: 22px;
+  max-width: 100%;
+}
+.reply [data-receipt] img {
+  margin-inline: auto;
+}
+.reply dialog:has([data-receipt]) {
+  background:
+    url("/convites/valeria-e-thiago/peonia-superior.webp") -35px -35px/130px
+      auto no-repeat,
+    var(--ground);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wedding [data-reveal] {
+    transition:
+      opacity 0.85s ease,
+      transform 1s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .wedding [data-wait] {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  .reply dialog[open] {
+    animation: enter 0.33s ease-out;
+  }
+  @supports (animation-timeline: view()) {
+    .verse .left,
+    .occasion .right,
+    .farewell .left,
+    .reply .base {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes drift {
+  from {
+    translate: 0 10px;
+    rotate: -2deg;
+  }
+  to {
+    translate: 0 -9px;
+    rotate: 1deg;
+  }
+}
+@media (max-width: 500px) and (max-aspect-ratio: 9/17) {
+  .wedding [data-media] {
+    mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
+  }
+  .wedding [data-intro] :global(.touch) span {
+    text-shadow:
+      0 0 8px #fff5da,
+      0 0 16px #fff5da;
+  }
+}

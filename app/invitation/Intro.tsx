@@ -1,72 +1,107 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Music, VolumeOff } from "lucide-react";
+import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+
 type Props = { poster?: string; video?: string; music?: string };
+async function readyForReveal() {
+  const images = Array.from(
+    document.querySelectorAll<HTMLImageElement>("[data-cover] img"),
+  );
+  const ready = Promise.allSettled([
+    document.fonts.ready,
+    ...images.map((i) => i.decode()),
+  ]);
+  await Promise.race([
+    ready,
+    new Promise((resolve) => setTimeout(resolve, 4500)),
+  ]);
+  await new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve)),
+  );
+}
 export default function Intro({ poster, video, music }: Props) {
-  const [open, set] = useState(Boolean(poster && video)),
-    [playing, play] = useState(false),
-    [sound, toggle] = useState(false),
+  const [open, setOpen] = useState(Boolean(poster));
+  const [started, start] = useState(false),
+    [visible, showVideo] = useState(false);
+  const [sound, setSound] = useState(false),
     [failed, fail] = useState(false);
+  const startedRef = useRef(false),
+    finishing = useRef(false);
   const movie = useRef<HTMLVideoElement>(null),
     song = useRef<HTMLAudioElement>(null),
-    dialog = useRef<HTMLDialogElement>(null),
-    gesture = useRef(false),
-    reduced = useReducedMotion();
-  function finish() {
+    dialog = useRef<HTMLDialogElement>(null);
+  const reduced = useReducedMotion();
+  function playMusic() {
+    song.current?.play().catch(() => setSound(false));
+  }
+  async function finish() {
+    if (finishing.current) return;
+    finishing.current = true;
     movie.current?.pause();
-    set(false);
-    if (gesture.current) song.current?.play().catch(() => {});
+    if (startedRef.current) playMusic();
+    await readyForReveal();
+    setOpen(false);
   }
   useEffect(() => {
-    if (!open) return;
-    dialog.current?.showModal();
-    if (movie.current?.error) {
-      set(false);
+    const d = dialog.current;
+    if (!d) return;
+    if (!d.matches(":modal")) {
+      d.close();
+      d.showModal();
+    }
+    window.scrollTo(0, 0);
+    return () => d.close();
+  }, []);
+  useEffect(() => {
+    if (!started || !open || !video) return;
+    let lastTime = -1,
+      stalled = 0;
+    const t = setInterval(() => {
+      const v = movie.current;
+      if (!v || document.hidden || finishing.current) return;
+      if (v.currentTime > lastTime) {
+        lastTime = v.currentTime;
+        stalled = 0;
+      } else if (++stalled >= 10) void finish();
+    }, 1000);
+    return () => clearInterval(t);
+  }, [started, open, video]);
+  function begin() {
+    if (startedRef.current || finishing.current) return;
+    startedRef.current = true;
+    const v = movie.current;
+    if (!v || v.error) {
+      void finish();
       return;
     }
-    const image = new Image();
-    image.onerror = () => {
-      if (!gesture.current) set(false);
-    };
-    if (poster) image.src = poster;
-    const t = setTimeout(() => {
-      if (movie.current?.readyState === 0) set(false);
-    }, 12000);
-    return () => {
-      image.onerror = null;
-      clearTimeout(t);
-    };
-  }, [open, poster]);
-  useEffect(() => {
-    if (!playing || !open) return;
-    const timer = setInterval(() => {
-      if (movie.current?.readyState && movie.current.readyState < 3) finish();
-    }, 12000);
-    return () => clearInterval(timer);
-  }, [playing, open]);
+    start(true);
+    v.play().catch(() => void finish());
+  }
+  function skip() {
+    startedRef.current = true;
+    void finish();
+  }
   return (
     <>
       {music && !failed && (
         <>
           <audio
-            ref={song}
             src={music}
+            ref={song}
             preload="none"
             loop
-            onPlay={() => toggle(true)}
-            onPause={() => toggle(false)}
+            onPlay={() => setSound(true)}
+            onPause={() => setSound(false)}
             onError={() => fail(true)}
           />
           {!open && (
             <button
+              data-music
               className="sound"
               aria-label={sound ? "Pausar música" : "Tocar música"}
-              onClick={() =>
-                sound
-                  ? song.current?.pause()
-                  : song.current?.play().catch(() => fail(true))
-              }
+              onClick={() => (sound ? song.current?.pause() : playMusic())}
             >
               {sound ? <VolumeOff /> : <Music />}
             </button>
@@ -74,45 +109,62 @@ export default function Intro({ poster, video, music }: Props) {
         </>
       )}
       <AnimatePresence>
-        {open && (
+        {poster && open && (
           <motion.dialog
-            ref={dialog}
-            onCancel={finish}
-            aria-label="Introdução"
+            open
+            data-intro
             className="intro"
+            ref={dialog}
+            onCancel={(e) => {
+              e.preventDefault();
+              skip();
+            }}
+            aria-label="Abertura do convite"
             exit={{ opacity: 0 }}
-            transition={{ duration: reduced ? 0 : 0.65 }}
+            transition={{ duration: reduced ? 0 : 0.62, ease: "easeInOut" }}
           >
-            <video
-              playsInline
-              ref={movie}
-              src={video}
-              poster={poster}
-              preload="metadata"
-              onError={finish}
-              onEnded={finish}
-            />
-            {!playing && (
-              <button
-                className="touch"
-                onClick={() => {
-                  gesture.current = true;
-                  play(true);
-                  movie.current?.play().catch(finish);
-                }}
-              >
-                Toque para abrir
+            <div data-media>
+              {video && (
+                <video
+                  ref={movie}
+                  src={video}
+                  playsInline
+                  preload="metadata"
+                  poster={poster}
+                  disablePictureInPicture
+                  onPlaying={(e) => {
+                    const v = e.currentTarget;
+                    if (typeof v.requestVideoFrameCallback === "function")
+                      v.requestVideoFrameCallback(() => showVideo(true));
+                    else showVideo(true);
+                  }}
+                  onEnded={() => void finish()}
+                  onError={() => {
+                    if (startedRef.current) void finish();
+                  }}
+                />
+              )}
+              <Image
+                src={poster}
+                alt=""
+                unoptimized
+                preload
+                width={941}
+                height={1672}
+                style={{ opacity: visible ? 0 : 1 }}
+                onError={() => void finish()}
+              />
+            </div>
+            {!started && (
+              <button className="touch" onClick={begin}>
+                <span>Toque para abrir</span>
               </button>
             )}
-            <button
-              className="skip"
-              onClick={() => {
-                gesture.current = true;
-                finish();
-              }}
-            >
-              Pular introdução
-            </button>
+            {video && (
+              <button className="skip" onClick={skip}>
+                Pular introdução
+              </button>
+            )}
           </motion.dialog>
         )}
       </AnimatePresence>

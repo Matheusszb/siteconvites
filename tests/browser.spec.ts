@@ -47,6 +47,8 @@ test("apresentação, acesso e prévia", async ({ page }) => {
   await expect(page.locator("h1")).toContainText("indisponível");
   await page.goto(origin + "/previa/valeria-e-thiago");
   await expect(page.locator("h1")).toContainText("Valéria");
+  await page.getByRole("button", { name: "Toque para abrir" }).click();
+  await expect(page.locator("[data-intro]")).toHaveCount(0);
   await shot("cover");
   await page.getByRole("button", { name: "Confirmar Presença" }).click();
   await page.getByLabel("Seu nome completo").fill("Teste Local");
@@ -63,11 +65,123 @@ test("apresentação, acesso e prévia", async ({ page }) => {
   await page.getByLabel("Seu telefone").fill("11988887777");
   await expect(page.getByLabel("Seu telefone")).toHaveValue("(11) 98888-7777");
   await shot("form");
-  await page.getByRole("button", { name: "Confirmar", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Confirmar minha presença", exact: true })
+    .click();
   await expect(page.locator("dialog").getByRole("alert")).toContainText(
     "sem gravação",
   );
   await page.keyboard.press("Escape");
   await shot("letter");
   expect(errors).toEqual([]);
+});
+
+const url = origin + "/previa/valeria-e-thiago";
+test("envelope, capa e quadro para o Kling", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(url);
+  await expect(page.locator("audio,video,[data-music]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Toque para abrir" }).press("Enter");
+  await expect(page.locator("[data-intro]")).toHaveCount(0);
+  await expect(page.locator("h1")).toBeInViewport();
+  for (const [width, height] of [
+    [320, 568],
+    [360, 800],
+    [412, 915],
+    [844, 390],
+    [768, 1024],
+    [1366, 768],
+  ]) {
+    await page.setViewportSize({ width, height });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    await expect(page.locator("h1")).toBeInViewport({ ratio: 0.99 });
+    await expect(page.locator("[data-cover] time")).toBeInViewport({
+      ratio: 0.99,
+    });
+  }
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto(url + "?modo=quadro");
+  await expect(
+    page.locator("button:visible,a:visible,dialog:visible"),
+  ).toHaveCount(0);
+  await expect(page.locator("[data-cover] img")).toHaveCount(5);
+  expect(await page.locator("[data-cover]").boundingBox()).toEqual({
+    x: 0,
+    y: 0,
+    width: 360,
+    height: 640,
+  });
+  await expect(page.locator("meta[name=robots]").first()).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+});
+test("data de Brasília, localização e agenda", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-01-16T14:29:59Z"));
+  await page.goto(url + "?modo=capa");
+  await expect(page.locator(".count strong").last()).toHaveText("01");
+  await page.clock.setFixedTime(new Date("2027-01-16T14:30:00Z"));
+  await expect(page.getByText("Chegou o nosso grande dia!")).toBeVisible();
+  const href = await page
+    .getByRole("link", { name: /Como chegar/i })
+    .getAttribute("href");
+  expect(new URL(href!).searchParams.get("query")).toBe(
+    "Restaurante Bodegon, Estrada da Boiada, 2260 – Aquários, Vinhedo – SP",
+  );
+  const download = page.waitForEvent("download", { timeout: 10000 });
+  await page.getByRole("button", { name: /Salvar na agenda/i }).click();
+  expect((await download).suggestedFilename()).toBe("valeria-e-thiago.ics");
+});
+test("formulário em tela estreita valida grupos sem enviar a prévia", async ({
+  page,
+}) => {
+  const writes: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST") writes.push(r.url());
+  });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(url + "?modo=capa");
+  await page.getByRole("button", { name: /Confirmar Presença/i }).click();
+  const dialog = page.locator("dialog[open]");
+  const more = dialog.getByLabel("Aumentar");
+  const submit = dialog.getByRole("button", {
+    name: /Confirmar minha presença/i,
+  });
+  const tel = dialog.getByLabel("Seu telefone");
+  const inputs = dialog.getByRole("textbox");
+  await inputs.first().fill("99");
+  await tel.fill("11988887777");
+  await submit.click();
+  await expect(dialog.getByRole("alert")).toContainText("Preencha todos");
+  await inputs.first().fill("Ana Souza");
+  await tel.fill("1198");
+  await submit.click();
+  await expect(dialog.getByRole("alert")).toContainText("Preencha todos");
+  await tel.fill("11988887777");
+  for (const n of [1, 3, 5, 20]) {
+    while ((await inputs.count()) < n + 1) await more.click();
+    await expect(inputs).toHaveCount(n + 1);
+    await expect(inputs.first()).toHaveValue("Ana Souza");
+    if (n === 3) {
+      await submit.click();
+      expect(await inputs.nth(1).evaluate((el) => el.matches(":invalid"))).toBe(
+        true,
+      );
+    }
+    for (let i = 1; i < n; i++)
+      await inputs.nth(i).fill("Teste " + String.fromCharCode(65 + i));
+    await submit.click();
+    await expect(dialog.getByRole("alert")).toContainText("sem gravação");
+    await expect(tel).toHaveValue("(11) 98888-7777");
+    expect(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(
+      true,
+    );
+  }
+  await expect(more).toBeDisabled();
+  expect(writes).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
 });

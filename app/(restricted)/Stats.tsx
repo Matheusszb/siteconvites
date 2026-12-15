@@ -7,7 +7,7 @@ import {
   PauseCircle,
   ClipboardList,
 } from "lucide-react";
-import { date, EventRow, Submission } from "@/lib/model";
+import { date, mask, EventRow, Submission } from "@/lib/model";
 export function totals(rs: Submission[]) {
   return {
     "Formulários recebidos": rs.length,
@@ -47,9 +47,11 @@ export function Stats({ values }: { values: Record<string, number> }) {
 export function Recent({
   list,
   events,
+  companions,
 }: {
   list: Submission[];
   events?: EventRow[];
+  companions?: Map<string, string[]>;
 }) {
   return (
     <section className="box">
@@ -62,6 +64,14 @@ export function Recent({
           <div key={r.id} className="row">
             <div>
               <h3>{r.contact}</h3>
+              {companions && (
+                <>
+                  <p>{mask(r.phone)}</p>
+                  {!!companions.get(r.id)?.length && (
+                    <p>Acompanhantes · {companions.get(r.id)?.join(", ")}</p>
+                  )}
+                </>
+              )}
               <p>
                 {events?.find((e) => e.id === r.event_id)?.title}{" "}
                 {date(r.created_at, true)}

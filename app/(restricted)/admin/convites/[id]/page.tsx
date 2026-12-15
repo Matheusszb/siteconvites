@@ -19,6 +19,24 @@ export default async function Details({
         </Link>
       </header>
       <Links e={event} preview />
+      {event.slug === "valeria-e-thiago" && (
+        <div className="actions">
+          <a
+            href={"/c/" + event.slug + "?preview=1&modo=capa"}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Ver capa
+          </a>
+          <a
+            href={"/c/" + event.slug + "?preview=1&modo=quadro"}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Quadro final 9:16
+          </a>
+        </div>
+      )}
       <Edit key={event.updated_at} e={event} />
     </>
   );

@@ -64,6 +64,23 @@ export default async function Edit({ e }: { e?: EventRow }) {
               }
             />
           </label>
+          <label>
+            Expiração do convite (Brasília, opcional)
+            <input
+              type="datetime-local"
+              step={1}
+              name="expires_at"
+              defaultValue={
+                e?.expires_at
+                  ? local(e.expires_at) + ":" + e.expires_at.slice(17, 19)
+                  : ""
+              }
+            />
+            <small>
+              Para manter o convite disponível após o prazo de confirmação,
+              deixe em branco.
+            </small>
+          </label>
           <Phone
             optional
             field="whatsapp"

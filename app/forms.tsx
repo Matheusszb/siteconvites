@@ -43,25 +43,29 @@ export function Form({
 export function Modal({
   title,
   button,
+  hideTrigger,
   children,
 }: {
   title: string;
   button?: string;
+  hideTrigger?: boolean;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [show, set] = useState(false);
   return (
     <>
-      <button
-        className="btn"
-        onClick={() => {
-          set(true);
-          ref.current?.showModal();
-        }}
-      >
-        {button || title}
-      </button>
+      {!hideTrigger && (
+        <button
+          className="btn"
+          onClick={() => {
+            set(true);
+            ref.current?.showModal();
+          }}
+        >
+          {button || title}
+        </button>
+      )}
       <dialog aria-label={title} ref={ref} onClose={() => set(false)}>
         <button
           type="button"

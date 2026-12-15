@@ -6,13 +6,13 @@ Propriedade da MTS Arts. Desenvolvimento de Matheus de Souza Carvalho. Projeto p
 
 Use Node.js 24 e npm. No terminal do VS Code, na raiz do repositório, execute `npm ci` e `npm run dev`. Acesse [a página comercial](http://127.0.0.1:3000/) ou a [prévia de Valéria e Thiago](http://127.0.0.1:3000/previa/valeria-e-thiago).
 
-A prévia local só existe em desenvolvimento. Usa as informações do briefing sem depender do banco e permite testar a interface, sem enviar dados. O servidor de desenvolvimento fica em 127.0.0.1. A rota pública /c/valeria-e-thiago permanece indisponível até existir um registro ativo no Supabase. Em produção a prévia administrativa exige sessão de administrador. A prévia local não reflete alterações do banco.
+A prévia de revisão existe em desenvolvimento e em deployments de Preview da Vercel. Usa as informações do briefing sem depender do banco e permite testar a interface, sem enviar dados. O servidor de desenvolvimento fica em 127.0.0.1. A rota pública /c/valeria-e-thiago permanece indisponível até existir um registro ativo no Supabase. Em produção a prévia administrativa exige sessão de administrador. A prévia local não reflete alterações do banco.
 
 Sem credenciais é possível abrir a apresentação, o login e a recuperação, mas nenhuma senha é autenticada e nenhuma presença é registrada. Não há usuário ou senha padrão.
 
 ## Supabase e ambiente
 
-1. Crie um projeto dedicado. Não aplique o esquema sobre tabelas de outro sistema. No SQL Editor, execute os dois arquivos de [supabase/migrations](supabase/migrations) em ordem de nome, uma vez por banco. O primeiro cria as tabelas, as políticas e o rascunho de Valéria e Thiago. O segundo cria as operações de presença. Para futuras versões, aplique somente novas migrações e mantenha um histórico por ambiente. Confira os avisos dos Advisors depois da aplicação.
+1. Crie um projeto dedicado. Não aplique o esquema sobre tabelas de outro sistema. No SQL Editor, execute os arquivos de [supabase/migrations](supabase/migrations) em ordem de nome, uma vez por banco. O primeiro cria as tabelas, as políticas e o rascunho de Valéria e Thiago. O segundo cria as operações de presença. O terceiro inclui a expiração opcional do convite. Para bancos com as duas primeiras migrações instaladas, aplique apenas [20261215152521_invitation_expiration.sql](supabase/migrations/20261215152521_invitation_expiration.sql). Para futuras versões, aplique somente novas migrações e mantenha um histórico por ambiente. Confira os avisos dos Advisors depois da aplicação.
 2. Em Authentication, desabilite novos cadastros públicos e login anônimo. Mantenha e-mail e senha. Configure a URL do site e os redirecionamentos permitidos para o domínio exato do ambiente e a rota /nova-senha. Em desenvolvimento use http://127.0.0.1:3000. Configure SMTP próprio para os envios a clientes, valide o remetente e os limites de envio.
 3. Em Authentication → Email Templates, configure os links abaixo. O clique abre o formulário. A aplicação consome o token somente ao enviar a senha. Não habilite rastreamento de links pelo serviço de e-mail. Consulte os [modelos de e-mail](https://supabase.com/docs/guides/auth/auth-email-templates) e a [configuração SSR](https://supabase.com/docs/guides/auth/server-side/nextjs).
 4. Copie .env.example para .env.local. Preencha as variáveis da tabela. Reinicie o servidor após mudar variáveis. Em produção refaça o build.
@@ -82,6 +82,7 @@ Entre em /login e confira o redirecionamento para /admin. Guarde acesso ao paine
 4. Revise a prévia administrativa, o prazo e os vínculos. Publique o código antes de mudar o registro para ativo. Abra o link final em uma janela sem sessão e valide o fluxo completo em homologação.
 
 ```tsx
+import { accepting } from '@/lib/model'
 import { invitation } from '@/app/invitation/public'
 import RSVP from '@/app/invitation/RSVP'
 
@@ -92,18 +93,22 @@ export default async function Page({searchParams}: {
   const e = await invitation('meu-evento', preview)
   return <main className="meu-evento">
     <h1>{e.title}</h1>
-    {preview || (e.accepting && Date.parse(e.deadline) >= Date.now())
+    {preview || accepting(e)
       ? <RSVP id={e.id} slug={e.slug} limit={e.per_group} preview={preview}/>
       : <p>Confirmações encerradas.</p>}
   </main>
 }
 ```
 
-## Abertura e música
+## Valéria & Thiago
 
-Em public/convites/valeria-e-thiago/ já existe peonias.webp. Acrescente capa.webp, abertura.mp4 e, se desejado, musica.mp3. Use imagem e vídeo verticais com enquadramento semelhante ao da capa, vídeo otimizado para reprodução progressiva e áudio licenciado. Alinhe o último quadro com a primeira seção da prévia no celular. Não há animação de envelope em código.
+A página de revisão `/previa/valeria-e-thiago` usa os dados do briefing sem gravar confirmações. Acrescente `?modo=capa` para pular o envelope, `?modo=quadro` para ver o último quadro em 9:16 sem controles ou `?modo=compartilhamento` para conferir a composição horizontal de 1200 × 630. Para o Kling, capture apenas o quadro em 1080 × 1920. Em produção, use as opções de prévia de **Convites → Gerenciar** com sessão de administrador para revisar os dados do banco.
 
-O componente app/invitation/Intro.tsx aceita poster, video e music. Sem o par imagem e vídeo a página abre direto. Com ambos, o toque inicia o vídeo inline. O término, a opção de pular ou uma falha liberam o conteúdo. Se o navegador bloquear a música, há um botão para iniciá-la. Para acervos grandes, considere Storage com política de leitura apropriada e passe as URLs de mídia ao componente.
+As seis artes fornecidas estão otimizadas em WebP em `public/convites/valeria-e-thiago/`. A capa usa o monograma original e as quatro ilustrações transparentes. Use a arte do envelope como quadro inicial. Coloque o vídeo vertical definitivo em `abertura.mp4` e a trilha opcional em `musica.mp3` nessa pasta e refaça o build. O toque abre diretamente a capa quando o vídeo está ausente. A reprodução inline termina antes de iniciar a música. Se o navegador bloquear o áudio, há um botão para iniciá-lo. Confira a transição no celular com o MP4 final.
+
+Localize o registro pelo slug `valeria-e-thiago` em **Convites**. A primeira migração já cria esse rascunho. Confira a data, o endereço, o limite por grupo e os clientes autorizados antes de ativar. A expiração opcional controla o acesso ao convite inteiro e pode ser apagada para reativá-lo. O prazo de confirmação inclui o último segundo escolhido. Deixe o WhatsApp de destino vazio até receber o número dos noivos. A mensagem só é preparada depois da gravação e depende do envio pelo convidado.
+
+Mantenha a publicação em Preview até a aprovação visual, inclusão do vídeo e validação da confirmação no Supabase de homologação com Turnstile. Confira o painel e as notificações em outra sessão. Faça esses testes em registros de teste, sem inserir nomes fictícios no casamento.
 
 ## Segurança e testes
 
@@ -114,6 +119,7 @@ Defina com o responsável uma finalidade e um prazo de retenção. Limite o aces
 | Comando | Verificação |
 | --- | --- |
 | npm test | PGlite com PostgreSQL descartável, papéis e auth.uid de teste, migrações, autorização, transação, limites, prazo, idempotência, vínculo, cancelamento, telefone e WhatsApp. |
+| npm run lint | Análise estática de app, lib e testes. |
 | npm run check | Tipagem TypeScript. |
 | npx playwright install chromium | Instalação inicial do navegador de testes. |
 | npm run test:browser | Com npm run dev na porta 3000, sem credenciais, testa apresentação, proteção de rotas, prévia e formulário. |
@@ -124,6 +130,6 @@ Antes de abrir ao público, teste em um Supabase de homologação com SMTP e Tur
 
 ## GitHub, Vercel e custos
 
-O repositório Git é local. Crie um repositório privado no GitHub, revise os arquivos com git status e o conteúdo preparado antes do commit. Não inclua .env.local, dados de eventos exportados ou segredos. Configure o remoto e envie main somente após a revisão. Na Vercel importe o repositório, use o preset Next.js, configure Node.js 24, os ambientes separados e o domínio disponível. Atualize Site URL no Supabase e os hosts permitidos no Turnstile. Verifique o site publicado antes de divulgar links. Para atualizar, teste em branch, aplique as novas migrações compatíveis, revise o preview e integre à main.
+Revise o conteúdo do commit e mantenha segredos, arquivos .env e exportações de convidados fora do Git. Envie uma branch de revisão ao repositório conectado à Vercel. Verifique a prévia e aplique as novas migrações compatíveis no ambiente correspondente antes de integrar à main.
 
-Para uso comercial, o [Hobby da Vercel é restrito ao uso pessoal não comercial](https://vercel.com/docs/limits/fair-use-guidelines). O [Pro da Vercel](https://vercel.com/pricing) parte de US$ 20 por mês. O [Supabase](https://supabase.com/pricing) possui plano gratuito com cotas e Pro a partir de US$ 25 por mês. São referências em dólar. Confira assentos, projetos, computação, armazenamento, tráfego de vídeos, SMTP, impostos, excedentes e políticas vigentes antes de contratar. Nenhum serviço foi contratado ou publicado nesta entrega.
+Para uso comercial, o [Hobby da Vercel é restrito ao uso pessoal não comercial](https://vercel.com/docs/limits/fair-use-guidelines). O [Pro da Vercel](https://vercel.com/pricing) parte de US$ 20 por mês. O [Supabase](https://supabase.com/pricing) possui plano gratuito com cotas e Pro a partir de US$ 25 por mês. São referências em dólar. Confira assentos, projetos, computação, armazenamento, tráfego de vídeos, SMTP, impostos, excedentes e políticas vigentes antes de contratar.
