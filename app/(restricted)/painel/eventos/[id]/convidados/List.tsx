@@ -1,0 +1,166 @@
+"use client";
+import { useState } from "react";
+import { Guest, Submission, EventRow, mask } from "@/lib/model";
+import { Modal, Phone, Form } from "@/app/forms";
+import RSVP from "@/app/invitation/RSVP";
+import { manage } from "./manage";
+import { Download } from "lucide-react";
+export default function List({
+  guests,
+  list,
+  event,
+}: {
+  guests: Guest[];
+  list: Submission[];
+  event: EventRow;
+}) {
+  const [search, set] = useState(""),
+    [filter, choose] = useState(""),
+    [error, warn] = useState("");
+  const groups = new Map(list.map((r) => [r.id, r]));
+  const filtered = guests
+    .filter(
+      (g) =>
+        g.name
+          .toLocaleLowerCase("pt-BR")
+          .includes(search.trim().toLocaleLowerCase("pt-BR")) &&
+        (!filter ||
+          filter === g.status ||
+          (g.status === "confirmed" &&
+            (filter === "present"
+              ? g.attended
+              : filter === "absent" && !g.attended))),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name));
+  async function download(type: string) {
+    warn("");
+    try {
+      const { exportList } = await import("@/lib/export");
+      await exportList(
+        type,
+        event.slug,
+        filtered.map((g) => {
+          const r = groups.get(g.submission_id);
+          return [
+            g.name,
+            r?.contact || "",
+            mask(r?.phone || ""),
+            g.status === "confirmed" ? "Confirmado" : "Cancelado",
+            g.attended ? "Sim" : "Não",
+          ];
+        }),
+      );
+    } catch {
+      warn("Não foi possível exportar a lista.");
+    }
+  }
+  return (
+    <>
+      <div className="fields">
+        <label>
+          Pesquisar por nome
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => set(e.target.value)}
+          />
+        </label>
+        <label>
+          Filtrar
+          <select value={filter} onChange={(e) => choose(e.target.value)}>
+            <option value="">Todos</option>
+            <option value="confirmed">Confirmados</option>
+            <option value="cancelled">Cancelados</option>
+            <option value="present">Presentes</option>
+            <option value="absent">Ainda não chegaram</option>
+          </select>
+        </label>
+      </div>
+      <div className="actions">
+        <RSVP manual slug={event.slug} limit={event.per_group} id={event.id} />
+        {["PDF", "XLSX"].map((t) => (
+          <button
+            disabled={!filtered.length}
+            key={t}
+            className="btn light"
+            onClick={() => download(t)}
+          >
+            <Download />
+            Exportar {t}
+          </button>
+        ))}
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <section className="box">
+        <h2>Lista de convidados ({filtered.length})</h2>
+        {!filtered.length && (
+          <p className="empty">Nenhum convidado encontrado.</p>
+        )}
+        {filtered.map((g) => {
+          const r = groups.get(g.submission_id);
+          const fields = (
+            <>
+              <input type="hidden" name="event" value={event.id} />
+              <input type="hidden" name="guest" value={g.id} />
+            </>
+          );
+          return (
+            <article key={g.id} className="row">
+              <div>
+                <h3>{g.name}</h3>
+                <p>
+                  Grupo de {r?.contact} · {mask(r?.phone || "")}
+                </p>
+              </div>
+              {g.status === "cancelled" ? (
+                <span>Cancelado</span>
+              ) : (
+                <div className="actions">
+                  <Form
+                    action={manage}
+                    label={
+                      g.attended ? "Presente · desfazer" : "Marcar presença"
+                    }
+                  >
+                    {fields}
+                    <input type="hidden" name="op" value="attendance" />
+                    <input
+                      type="hidden"
+                      name="present"
+                      value={String(!g.attended)}
+                    />
+                  </Form>
+                  <Modal title="Editar convidado" button="Editar">
+                    <Form action={manage} label="Salvar alterações">
+                      {fields}
+                      <input type="hidden" name="op" value="edit" />
+                      <label>
+                        Nome completo
+                        <input required name="name" defaultValue={g.name} />
+                      </label>
+                      <Phone label="Telefone do grupo" value={r?.phone} />
+                    </Form>
+                    <Form
+                      action={manage}
+                      label="Cancelar confirmação do grupo"
+                      warning={
+                        "Cancelar a confirmação de todo o grupo de " +
+                        r?.contact +
+                        " (" +
+                        r?.quantity +
+                        " pessoas)?"
+                      }
+                    >
+                      {fields}
+                      <input type="hidden" name="op" value="cancel" />
+                    </Form>
+                  </Modal>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </section>
+    </>
+  );
+}

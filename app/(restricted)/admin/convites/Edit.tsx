@@ -1,0 +1,142 @@
+import { clients, rows } from "@/lib/db";
+import { Form, Phone } from "@/app/forms";
+import { labels, local, EventRow } from "@/lib/model";
+import { pages } from "@/lib/registry";
+import { save, remove } from "../actions";
+export default async function Edit({ e }: { e?: EventRow }) {
+  const people = await clients(),
+    members = e ? await rows("event_members", e.id) : [];
+  return (
+    <div className="box stack">
+      <p>
+        {e && pages.includes(e.slug)
+          ? "Página personalizada disponível."
+          : "O cadastro não cria a página personalizada. A publicação exige código para o slug."}
+      </p>
+      <Form action={save} label="Salvar convite">
+        {e && (
+          <>
+            <input type="hidden" name="id" value={e.id} />
+            <input type="hidden" name="updated_at" value={e.updated_at} />
+          </>
+        )}
+        <div className="fields">
+          {(
+            [
+              ["title", "Nome do evento"],
+              ["hosts", "Nomes dos responsáveis"],
+              ["kind", "Tipo de evento"],
+              ["slug", "Slug do link"],
+              ["venue", "Local"],
+              ["address", "Endereço"],
+            ] as const
+          ).map(([k, l]) => (
+            <label key={k}>
+              {l}
+              <input
+                name={k}
+                required
+                minLength={2}
+                defaultValue={e?.[k]}
+                pattern={k === "slug" ? "[a-z0-9]+(\\-[a-z0-9]+)*" : undefined}
+              />
+            </label>
+          ))}
+          <label>
+            Data e hora do evento (Brasília)
+            <input
+              required
+              type="datetime-local"
+              name="starts_at"
+              defaultValue={e && local(e.starts_at)}
+            />
+          </label>
+          <label>
+            Prazo (Brasília)
+            <input
+              required
+              type="datetime-local"
+              step={1}
+              name="deadline"
+              defaultValue={
+                e && local(e.deadline) + ":" + e.deadline.slice(17, 19)
+              }
+            />
+          </label>
+          <Phone
+            optional
+            field="whatsapp"
+            value={e?.whatsapp?.slice(2)}
+            label="WhatsApp de destino com DDD (opcional)"
+          />
+          <label>
+            Pessoas por confirmação
+            <input
+              required
+              type="number"
+              min="1"
+              max="200"
+              name="per_group"
+              defaultValue={e?.per_group ?? 20}
+            />
+          </label>
+          <label>
+            Limite total (opcional)
+            <input
+              type="number"
+              min="1"
+              name="capacity"
+              defaultValue={e?.capacity ?? ""}
+            />
+          </label>
+          <label>
+            Status
+            <select name="status" defaultValue={e?.status || "draft"}>
+              {Object.entries(labels).map(([v, l]) => (
+                <option value={v} key={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="check">
+            <input
+              name="accepting"
+              type="checkbox"
+              defaultChecked={e?.accepting ?? true}
+            />
+            Confirmações abertas
+          </label>
+        </div>
+        <fieldset>
+          <legend>Clientes responsáveis</legend>
+          {people.length === 0 && <p>Cadastre os clientes para vinculá-los.</p>}
+          {people.map((p) => (
+            <label className="check" key={p.id}>
+              <input
+                name="members"
+                type="checkbox"
+                defaultChecked={members.some((m) => m.user_id === p.id)}
+                value={p.id}
+              />
+              {p.name} · {p.email} {!p.active && "(inativo)"}
+            </label>
+          ))}
+        </fieldset>
+      </Form>
+      {e && (
+        <Form
+          action={remove}
+          label="Excluir evento"
+          warning={
+            "Excluir " +
+            e.title +
+            " e todas as confirmações? Esta ação é permanente."
+          }
+        >
+          <input type="hidden" name="id" value={e.id} />
+        </Form>
+      )}
+    </div>
+  );
+}

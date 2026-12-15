@@ -1,0 +1,495 @@
+@import "tailwindcss";
+:root {
+  --green: #123d2c;
+  --border: #dcded6;
+  --serif: "Cormorant Garamond", Georgia, serif;
+}
+body {
+  margin: 0;
+  font-family: "Manrope Variable", Arial, sans-serif;
+  color: #14261e;
+}
+button,
+a,
+select {
+  touch-action: manipulation;
+}
+button,
+a {
+  cursor: pointer;
+  transition:
+    color 0.18s,
+    background 0.18s,
+    opacity 0.18s,
+    transform 0.18s;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #ac7d2d;
+  outline-offset: 3px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  font: 600 36px/0.88 var(--serif);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: #13271c;
+  text-decoration: none;
+}
+.brand span {
+  width: 1.55em;
+  height: 1.55em;
+  background: url("/ramo.svg") center/contain no-repeat;
+}
+.brand small {
+  display: block;
+  font: 600 0.28em/1 "Manrope Variable";
+  letter-spacing: 0.52em;
+  text-align: center;
+  margin: 0.55em 0 0 0.5em;
+}
+.ui {
+  font-size: 15px;
+  background: #f8f7f3;
+  min-height: 100svh;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.ui h1 {
+  font-size: clamp(28px, 3vw, 38px);
+  letter-spacing: -0.04em;
+  font-weight: 760;
+  line-height: 1.2;
+}
+.ui h2,
+dialog h2 {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.ui h3,
+dialog h3 {
+  font-weight: 700;
+  font-size: 16px;
+}
+.ui p {
+  color: #536059;
+}
+.ui p[role="alert"],
+[role="alert"] {
+  color: #973322;
+}
+.ui a:not(.brand, .btn, nav a) {
+  color: var(--green);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.ui .box {
+  padding: clamp(18px, 2vw, 30px);
+  background: #fffefa;
+  border: 1px solid #e7e5dd;
+  border-radius: 16px;
+}
+.ui .row,
+.ui header,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+}
+.actions {
+  justify-content: flex-start;
+}
+.ui .row {
+  border-top: 1px solid #e6e7e0;
+  padding-block: 18px;
+}
+.row > div {
+  max-width: 100%;
+}
+.row > .actions {
+  gap: 8px;
+}
+.row:first-child {
+  border-top: 0;
+}
+.ui .empty {
+  text-align: center;
+  padding: 65px 10px;
+  color: #606a64;
+}
+.ui .btn,
+.wedding .btn,
+.btn {
+  background: var(--green);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid transparent;
+  padding: 12px 20px;
+  min-height: 46px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+.btn:hover {
+  filter: brightness(1.2);
+}
+.ui .btn.light,
+.btn.light {
+  background: white;
+  color: var(--green);
+  border-color: #c6cdc4;
+}
+.ui .btn.light:hover {
+  background: #e2ebdf;
+  filter: none;
+}
+.ui .btn.danger,
+.btn.danger {
+  background: #fff6f5;
+  color: #992f20;
+  border-color: #edcdc5;
+}
+.ui svg,
+.close svg,
+.step svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+  flex: none;
+}
+.ui label,
+dialog label,
+legend {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 680;
+}
+legend {
+  margin-bottom: 14px;
+}
+.ui input:not([type="checkbox"], [hidden]),
+.ui select,
+dialog input:not([hidden]) {
+  background: white;
+  width: 100%;
+  border: 1px solid #c8cec5;
+  border-radius: 9px;
+  padding: 12px 14px;
+  min-height: 46px;
+  font-size: 16px;
+  font-weight: 450;
+  min-width: 0;
+}
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--green);
+}
+.fields,
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.stats .box {
+  padding: 20px;
+}
+.stats span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+}
+.stats strong {
+  display: block;
+  font-size: 32px;
+  margin-top: 8px;
+}
+.access {
+  background: #f8f1e7 url("/atelie.webp") center/cover;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+}
+.access .box {
+  width: min(100%, 430px);
+  padding: clamp(26px, 4vw, 48px);
+  background: #fffcf6f7;
+  box-shadow: 0 18px 70px #2b210c22;
+  text-align: center;
+}
+.access label {
+  text-align: left;
+}
+.access h1 {
+  font-size: 26px;
+  margin-top: 10px;
+}
+.pass {
+  position: relative;
+}
+.pass button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  padding: 14px;
+}
+.ui .pass input:not([type="checkbox"], [hidden]) {
+  padding-right: 50px;
+}
+.dashboard {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+}
+.dashboard main {
+  width: min(100%, 1320px);
+  margin-inline: auto;
+  padding: clamp(25px, 4vw, 68px);
+}
+.dashboard aside {
+  background: #fffefa;
+  border-right: 1px solid #e6e4dd;
+  padding: 36px 20px;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: auto;
+}
+.dashboard .brand {
+  font-size: 32px;
+  display: flex;
+}
+.dashboard nav {
+  display: grid;
+  gap: 9px;
+  margin-top: 44px;
+}
+.dashboard nav a,
+.dashboard nav button,
+.dashboard nav span {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  font-weight: 630;
+  padding: 12px 16px;
+  border-radius: 10px;
+  width: 100%;
+}
+.dashboard nav a:hover,
+.dashboard nav button:hover,
+.dashboard nav a[aria-current] {
+  background: #e4ebdc;
+}
+.dashboard nav hr {
+  color: #e5e3da;
+  margin: 16px 0;
+}
+.dashboard nav span {
+  font-weight: 500;
+  color: #59645a;
+  font-size: 13px;
+}
+.menu {
+  display: none;
+}
+dialog {
+  margin: auto;
+  width: min(94vw, 480px);
+  max-height: 92dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 20px;
+  background: #fffefa;
+  color: #14261e;
+  padding: 32px;
+  overflow-wrap: anywhere;
+}
+dialog h2 {
+  padding-right: 30px;
+  margin-bottom: 24px;
+}
+dialog::backdrop {
+  background: #17211685;
+  backdrop-filter: blur(3px);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.close {
+  position: absolute;
+  top: 16px;
+  right: 12px;
+  padding: 12px;
+}
+dialog form + form {
+  margin-top: 15px;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  align-self: center;
+  border: 1px solid #b69a62;
+  border-radius: 40px;
+}
+.step button {
+  padding: 13px;
+}
+.count {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.count span {
+  flex: 1;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid var(--border);
+  padding: 12px 1px;
+  text-align: center;
+  font: 600 clamp(10px, 2.6vw, 13px) "Manrope Variable";
+}
+.count strong {
+  display: block;
+  font: 600 clamp(26px, 5vw, 36px) var(--serif);
+}
+dialog.intro {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  padding: 0;
+}
+.intro video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.touch,
+.skip,
+.sound {
+  position: fixed;
+  bottom: 8%;
+  padding: 12px 20px;
+  background: #192318cc;
+  color: white;
+  border-radius: 32px;
+}
+.touch {
+  inset: 0;
+  border-radius: 0;
+  padding-top: 55vh;
+  background: #18281733;
+  font-size: 25px;
+}
+.skip,
+.sound {
+  right: 16px;
+  bottom: 20px;
+  font: 14px "Manrope Variable";
+}
+.sound {
+  padding: 12px;
+  z-index: 2;
+}
+@media (max-width: 850px) {
+  .dashboard {
+    display: block;
+  }
+  .dashboard aside {
+    height: auto;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid #e6e4dd;
+  }
+  .dashboard nav {
+    display: none;
+    width: 100%;
+    margin-top: 16px;
+  }
+  .dashboard nav.opened {
+    display: grid;
+  }
+  .dashboard .menu {
+    display: block;
+    padding: 12px;
+  }
+  .dashboard .brand {
+    font-size: 28px;
+  }
+  .dashboard main {
+    padding: 26px 18px;
+  }
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats .box {
+    padding: 14px;
+  }
+  .stats span {
+    font-size: 12px;
+  }
+  .actions .btn,
+  .actions form {
+    flex: auto;
+  }
+  .access {
+    background-position: 12% center;
+  }
+  dialog {
+    padding: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

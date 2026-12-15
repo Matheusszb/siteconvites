@@ -1,0 +1,127 @@
+# MTS Arts Convites
+
+Propriedade da MTS Arts. Desenvolvimento de Matheus de Souza Carvalho. Projeto proprietário para convites digitais independentes e organização de presença.
+
+## Rodar localmente
+
+Use Node.js 24 e npm. No terminal do VS Code, na raiz do repositório, execute `npm ci` e `npm run dev`. Acesse [a página comercial](http://127.0.0.1:3000/) ou a [prévia de Valéria e Thiago](http://127.0.0.1:3000/previa/valeria-e-thiago).
+
+A prévia local só existe em desenvolvimento. Usa as informações do briefing sem depender do banco e permite testar a interface, sem enviar dados. O servidor de desenvolvimento fica em 127.0.0.1. A rota pública /c/valeria-e-thiago permanece indisponível até existir um registro ativo no Supabase. Em produção a prévia administrativa exige sessão de administrador. A prévia local não reflete alterações do banco.
+
+Sem credenciais é possível abrir a apresentação, o login e a recuperação, mas nenhuma senha é autenticada e nenhuma presença é registrada. Não há usuário ou senha padrão.
+
+## Supabase e ambiente
+
+1. Crie um projeto dedicado. Não aplique o esquema sobre tabelas de outro sistema. No SQL Editor, execute os dois arquivos de [supabase/migrations](supabase/migrations) em ordem de nome, uma vez por banco. O primeiro cria as tabelas, as políticas e o rascunho de Valéria e Thiago. O segundo cria as operações de presença. Para futuras versões, aplique somente novas migrações e mantenha um histórico por ambiente. Confira os avisos dos Advisors depois da aplicação.
+2. Em Authentication, desabilite novos cadastros públicos e login anônimo. Mantenha e-mail e senha. Configure a URL do site e os redirecionamentos permitidos para o domínio exato do ambiente e a rota /nova-senha. Em desenvolvimento use http://127.0.0.1:3000. Configure SMTP próprio para os envios a clientes, valide o remetente e os limites de envio.
+3. Em Authentication → Email Templates, configure os links abaixo. O clique abre o formulário. A aplicação consome o token somente ao enviar a senha. Não habilite rastreamento de links pelo serviço de e-mail. Consulte os [modelos de e-mail](https://supabase.com/docs/guides/auth/auth-email-templates) e a [configuração SSR](https://supabase.com/docs/guides/auth/server-side/nextjs).
+4. Copie .env.example para .env.local. Preencha as variáveis da tabela. Reinicie o servidor após mudar variáveis. Em produção refaça o build.
+5. Exponha apenas o esquema public na Data API para estas tabelas e funções. Mantenha private fora dos esquemas expostos. Não desabilite RLS. As tabelas não dão acesso a anon. As páginas públicas consultam no servidor apenas os campos necessários e nunca retornam a lista ou a chave privada.
+
+**Invite user**
+
+```html
+<a href="{{ .SiteURL }}/nova-senha?token_hash={{ .TokenHash }}&amp;type=invite">Ativar minha conta</a>
+```
+
+**Reset password**
+
+```html
+<a href="{{ .SiteURL }}/nova-senha?token_hash={{ .TokenHash }}&amp;type=recovery">Definir nova senha</a>
+```
+
+| Variável | Uso |
+| --- | --- |
+| NEXT_PUBLIC_SITE_URL | Origem canônica sem barra final. O domínio pretendido é https://convitesmtsarts.vercel.app e precisa ser confirmado na Vercel. |
+| NEXT_PUBLIC_SUPABASE_URL | URL do projeto dedicado. |
+| NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Chave publicável do mesmo projeto. |
+| SUPABASE_SECRET_KEY | Chave secreta de servidor com permissão administrativa. Nunca use o prefixo público. |
+| NEXT_PUBLIC_COMMERCIAL_WHATSAPP | Número da MTS Arts com DDD, com ou sem 55. Enquanto vazio, o botão informa a indisponibilidade. |
+| NEXT_PUBLIC_TURNSTILE_SITE_KEY | Chave pública de um widget Cloudflare Turnstile para o domínio autorizado. |
+| TURNSTILE_SECRET_KEY | Segredo do widget, só no servidor. |
+
+O formulário público exige [validação pelo Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), inclusive hostname igual ao da origem configurada e ação rsvp. Sem o par de chaves, bloqueia o envio. Use um domínio de homologação com chaves próprias para o teste completo. Configure limites de requisição no provedor de hospedagem e no Auth. Não faça logs de senhas, tokens, nomes ou telefones.
+
+## Primeiro administrador
+
+No painel do Supabase crie o usuário em Authentication → Users com e-mail verificado e senha única forte gerada em um gerenciador. Confirme a posse da caixa postal, confira o UUID na tela e substitua os dois valores abaixo no SQL Editor protegido. Use uma conta dedicada. Nunca conceda administração por metadados ou por um endereço informado pelo navegador.
+
+```sql
+begin;
+do $$
+declare owner_id uuid := 'SUBSTITUA-PELO-UUID';
+begin
+  insert into public.profiles(id,name,email)
+    select id,'Matheus de Souza Carvalho',email from auth.users
+    where id=owner_id and email='SUBSTITUA-PELO-EMAIL' and email_confirmed_at is not null;
+  if not found then raise exception 'Confira a conta e o e-mail'; end if;
+  insert into public.platform_roles(user_id) values(owner_id);
+end $$;
+commit;
+```
+
+Entre em /login e confira o redirecionamento para /admin. Guarde acesso ao painel Supabase com MFA. Se precisar revogar um administrador, remova o vínculo em platform_roles e desative o perfil pelo SQL Editor, revogando também as sessões no Auth.
+
+## Operação
+
+- Em **Clientes**, clique em **Novo cliente** e preencha nome, e-mail e telefone. O convite solicita ativação por e-mail. Um link expirado pode ser substituído usando a recuperação de senha. Se o envio funcionar mas o perfil falhar, confira o UUID em Auth e crie o perfil ausente sem atribuir cargo. Ao editar o e-mail, o administrador altera também o login e confirma o novo endereço no Auth. Confirme a identidade e a posse do novo e-mail antes dessa operação.
+- Desmarcar **Acesso ativo** bloqueia o acesso aos eventos no servidor e no banco. Para remover somente um vínculo, desmarque o responsável no convite. A lista de responsáveis aceita várias contas.
+- Em **Convites**, cadastre o evento e salve como rascunho. Use slug com letras minúsculas sem acento, números e hífens. Os horários são de Brasília. Defina prazo com horário exato. Para o primeiro casamento o prazo vai até 23h59min59s de 06/01/2027. O limite por grupo começa em 20, pode variar de 1 a 200 e o teto total é opcional.
+- O status ativo libera a página. Desmarcar **Confirmações abertas** mantém o convite visível e encerra os envios públicos. Desativar, arquivar ou voltar a rascunho bloqueia a página. A exclusão confirmada remove dados relacionados em cascata. Prefira arquivar quando ainda precisar consultar a lista.
+- O WhatsApp do casamento está em branco. Configure o destino de cada evento com DDD. Após a gravação, o navegador tenta abrir wa.me e também oferece um link. A pessoa precisa tocar em Enviar no aplicativo. Sem número a confirmação termina no próprio site. Abrir a conversa compartilha os dados do grupo com o WhatsApp. Revise essa comunicação com os responsáveis.
+- O cliente entra em /painel. Uma única associação abre diretamente o evento. Em **Lista de convidados**, pode buscar, filtrar, adicionar grupos, editar nomes, corrigir o telefone compartilhado e marcar presença individual. Cancelar remove o grupo inteiro da contagem e mantém o histórico. O registro manual é permitido mesmo após o fechamento público, respeitando os limites. PDF e XLSX exportam a seleção filtrada.
+- As telas abertas consultam novamente os dados a cada 20 segundos enquanto visíveis. Há uma notificação por formulário no banco, privada aos responsáveis autorizados. O aviso de nova confirmação é relativo à tela aberta. Marcar como vista dispensa o aviso naquela sessão da tela.
+
+## Novo convite com o Codex no VS Code
+
+1. Crie o cadastro e defina o slug. Peça ao Codex para criar app/c/meu-evento/page.tsx e os recursos em public/convites/meu-evento/. Crie composição, tipografia e componentes próprios. Use CSS Modules ou um seletor exclusivo na raiz. Não inclua listas, dados privados ou segredos nos arquivos estáticos. Todos os recursos de public podem ser consultados por URL.
+2. Use o exemplo funcional abaixo. A consulta exige o slug da pasta e o status ativo, ou uma prévia autorizada. A aplicação só gera um índice de arquivos existentes, nunca o visual de um convite. O componente RSVP herda os estilos e permite personalizar .btn, dialog, .step e os campos sob o seletor do evento.
+3. Reinicie o servidor após criar, renomear ou remover páginas e mídias. O next.config.ts atualiza lib/catalog.json na inicialização e no build. Não edite o índice à mão. A revisão do código da página deve conferir se o slug consultado corresponde ao da pasta. Ao mudar o slug do cadastro, mova também a página, os caminhos e seus recursos.
+4. Revise a prévia administrativa, o prazo e os vínculos. Publique o código antes de mudar o registro para ativo. Abra o link final em uma janela sem sessão e valide o fluxo completo em homologação.
+
+```tsx
+import { invitation } from '@/app/invitation/public'
+import RSVP from '@/app/invitation/RSVP'
+
+export default async function Page({searchParams}: {
+  searchParams: Promise<{preview?: string}>
+}) {
+  const preview = (await searchParams).preview === '1'
+  const e = await invitation('meu-evento', preview)
+  return <main className="meu-evento">
+    <h1>{e.title}</h1>
+    {preview || (e.accepting && Date.parse(e.deadline) >= Date.now())
+      ? <RSVP id={e.id} slug={e.slug} limit={e.per_group} preview={preview}/>
+      : <p>Confirmações encerradas.</p>}
+  </main>
+}
+```
+
+## Abertura e música
+
+Em public/convites/valeria-e-thiago/ já existe peonias.webp. Acrescente capa.webp, abertura.mp4 e, se desejado, musica.mp3. Use imagem e vídeo verticais com enquadramento semelhante ao da capa, vídeo otimizado para reprodução progressiva e áudio licenciado. Alinhe o último quadro com a primeira seção da prévia no celular. Não há animação de envelope em código.
+
+O componente app/invitation/Intro.tsx aceita poster, video e music. Sem o par imagem e vídeo a página abre direto. Com ambos, o toque inicia o vídeo inline. O término, a opção de pular ou uma falha liberam o conteúdo. Se o navegador bloquear a música, há um botão para iniciá-la. Para acervos grandes, considere Storage com política de leitura apropriada e passe as URLs de mídia ao componente.
+
+## Segurança e testes
+
+Confira [as políticas de RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) e [a autorização no servidor do Next.js](https://nextjs.org/docs/app/guides/authentication). A leitura privada usa a sessão em cada requisição. As alterações de convidados verificam permissão no banco. A gravação de grupos é reservada ao servidor, bloqueia o evento durante a operação e usa uma chave de idempotência. Um reenvio do mesmo formulário na mesma aba tenta reutilizar a chave. Uma nova aba ou outro dispositivo pode representar uma nova inscrição. Confira possíveis duplicações operacionais pelo painel.
+
+Defina com o responsável uma finalidade e um prazo de retenção. Limite o acesso às exportações, não envie dados para ferramentas de análise e apague dados vencidos. Faça backups e teste a restauração antes de mudanças destrutivas. Em caso de exposição de segredo, rotacione-o no provedor e atualize as variáveis.
+
+| Comando | Verificação |
+| --- | --- |
+| npm test | PGlite com PostgreSQL descartável, papéis e auth.uid de teste, migrações, autorização, transação, limites, prazo, idempotência, vínculo, cancelamento, telefone e WhatsApp. |
+| npm run check | Tipagem TypeScript. |
+| npx playwright install chromium | Instalação inicial do navegador de testes. |
+| npm run test:browser | Com npm run dev na porta 3000, sem credenciais, testa apresentação, proteção de rotas, prévia e formulário. |
+| npm audit | Avisos conhecidos das dependências. |
+| npm run build | Build de produção e geração das rotas. |
+
+Antes de abrir ao público, teste em um Supabase de homologação com SMTP e Turnstile reais. Valide os e-mails, login dos dois perfis, troca de senha, logout, tentativas cruzadas com contas distintas, revogação, prazo, gravação com e sem WhatsApp e atualização em duas sessões. Teste concorrência em duas conexões disputando a última vaga. O banco embutido executa em uma conexão. Valide também vídeos, áudio e abertura do WhatsApp em iOS e Android reais.
+
+## GitHub, Vercel e custos
+
+O repositório Git é local. Crie um repositório privado no GitHub, revise os arquivos com git status e o conteúdo preparado antes do commit. Não inclua .env.local, dados de eventos exportados ou segredos. Configure o remoto e envie main somente após a revisão. Na Vercel importe o repositório, use o preset Next.js, configure Node.js 24, os ambientes separados e o domínio disponível. Atualize Site URL no Supabase e os hosts permitidos no Turnstile. Verifique o site publicado antes de divulgar links. Para atualizar, teste em branch, aplique as novas migrações compatíveis, revise o preview e integre à main.
+
+Para uso comercial, o [Hobby da Vercel é restrito ao uso pessoal não comercial](https://vercel.com/docs/limits/fair-use-guidelines). O [Pro da Vercel](https://vercel.com/pricing) parte de US$ 20 por mês. O [Supabase](https://supabase.com/pricing) possui plano gratuito com cotas e Pro a partir de US$ 25 por mês. São referências em dólar. Confira assentos, projetos, computação, armazenamento, tráfego de vídeos, SMTP, impostos, excedentes e políticas vigentes antes de contratar. Nenhum serviço foi contratado ou publicado nesta entrega.

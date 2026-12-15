@@ -1,0 +1,363 @@
+.home {
+  background: #fbf7ef;
+  color: #102517;
+  --pad: 4.3vw;
+}
+.stage {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(600px, 52vw, 1060px);
+  background: #f3e5d7;
+}
+.photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: center/cover no-repeat;
+}
+.home header {
+  padding: 0 var(--pad);
+  height: clamp(80px, 6.35vw, 120px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(253, 248, 241, 0.82);
+  border-bottom: 1px solid #79532f38;
+}
+.home .brand {
+  font-size: clamp(33px, 2.78vw, 56px);
+}
+.home nav {
+  display: flex;
+  gap: 4vw;
+  align-items: center;
+  font: 600 clamp(17px, 1.42vw, 25px) var(--serif);
+}
+.home nav button {
+  height: 52px;
+  border-bottom: 2px solid transparent;
+}
+.home nav button:hover,
+.home nav button[aria-pressed="true"] {
+  border-color: #a08242;
+}
+.customer,
+.calls,
+.talk,
+.play,
+.play span,
+.pager,
+.pager button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.customer {
+  gap: 12px;
+  border: 1px solid;
+  border-radius: 50px;
+  padding: 12px 24px;
+  font-size: clamp(14px, 1.08vw, 21px);
+  font-weight: 600;
+}
+.customer svg {
+  stroke-width: 1.6;
+  width: 1.35em;
+  height: 1.35em;
+}
+.customer:hover,
+.play:hover span {
+  background: #15311c;
+  color: white;
+}
+.pitch {
+  padding: 50px 0 54px var(--pad);
+  margin: auto 0;
+  width: 46vw;
+}
+.pitch h1 {
+  font: 600 6.45vw/1 var(--serif);
+  letter-spacing: -0.055em;
+}
+.pitch em {
+  font-weight: 500;
+  font-size: 1.075em;
+  letter-spacing: -0.02em;
+}
+.pitch p {
+  font-size: clamp(16px, 1.42vw, 31px);
+  line-height: 1.52;
+  max-width: 39vw;
+  margin: 1.9vw 0 2.55vw;
+  color: #1f271f;
+  font-weight: 500;
+}
+.calls {
+  gap: 2.3vw;
+  justify-content: flex-start;
+}
+.talk {
+  border-radius: 50px;
+  background: #14381f;
+  color: #fffdf6;
+  gap: 1vw;
+  padding: 1.17vw 2.1vw;
+  font: 600 clamp(19px, 1.7vw, 38px)/1.2 var(--serif);
+  min-height: 52px;
+  white-space: nowrap;
+}
+.talk svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.talk:hover {
+  background: #265633;
+  transform: translateY(-2px);
+}
+.play {
+  gap: 1vw;
+  font-size: clamp(14px, 1.2vw, 27px);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.play span {
+  border-radius: 50%;
+  width: max(2.8vw, 38px);
+  aspect-ratio: 1;
+  border: 1.6px solid currentColor;
+  transition: 0.25s;
+}
+.pager {
+  position: absolute;
+  right: 3.6vw;
+  bottom: 3.9vw;
+  gap: 1.4vw;
+  color: white;
+  font-size: clamp(15px, 1.22vw, 25px);
+  font-weight: 650;
+  text-shadow: 0 1px 6px #45270b;
+}
+.pager button {
+  border: 1px solid white;
+  border-radius: 50%;
+  width: max(44px, 2.85vw);
+  aspect-ratio: 1;
+  background: #39281675;
+}
+.pager button:hover {
+  background: #39281699;
+}
+.highlights {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1fr;
+  padding: 3.7vw var(--pad);
+  align-items: stretch;
+}
+.highlights button {
+  display: flex;
+  gap: 1.6vw;
+  text-align: left;
+  padding: 1vw 2.5vw;
+  align-items: flex-start;
+  font-size: clamp(14px, 1.08vw, 22px);
+  line-height: 1.5;
+  font-weight: 500;
+}
+.highlights button + button {
+  border-left: 1px solid #bda882;
+}
+.highlights button:first-child {
+  padding-left: 0;
+}
+.highlights button:last-child {
+  padding-right: 0;
+}
+.highlights strong {
+  display: block;
+  font: 600 2.17vw/1.1 var(--serif);
+  letter-spacing: -0.036em;
+  margin-bottom: 0.6vw;
+}
+.highlights svg {
+  width: 4.5vw;
+  height: 4.5vw;
+  stroke-width: 1;
+  flex: none;
+  color: #987328;
+  transition: transform 0.3s;
+}
+.highlights button:hover svg {
+  transform: translateY(-5px);
+}
+.home footer {
+  border-top: 1px solid #d5ccba;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 24px var(--pad);
+  font-size: 13px;
+  gap: 10px;
+}
+@media (max-width: 1100px) and (min-width: 801px) {
+  .stage {
+    min-height: 55vw;
+  }
+  .pitch {
+    padding-block: 40px;
+    width: 48vw;
+  }
+  .photo {
+    background-position: 44% center;
+  }
+  .home .brand {
+    font-size: 29px;
+  }
+  .home nav {
+    gap: 2.6vw;
+  }
+  .talk {
+    font-size: 18px;
+  }
+  .calls {
+    gap: 1.4vw;
+  }
+  .play {
+    font-size: 13px;
+  }
+  .talk {
+    padding-inline: 1.6vw;
+  }
+  .customer {
+    padding: 11px 16px;
+  }
+  .highlights strong {
+    font-size: 2.34vw;
+  }
+  .highlights button {
+    padding-inline: 1.8vw;
+  }
+  .pitch p {
+    font-size: 1.65vw;
+  }
+}
+@media (max-width: 800px) {
+  .home {
+    --pad: 5vw;
+  }
+  .stage {
+    min-height: auto;
+    background: #fbf5ec;
+  }
+  .home header {
+    order: 0;
+    height: 74px;
+    background: #fffaf3;
+  }
+  .home .brand {
+    font-size: clamp(25px, 5vw, 34px);
+  }
+  .customer {
+    gap: 6px;
+    font-size: 13px;
+    padding: 11px 15px;
+  }
+  .home nav {
+    display: none;
+  }
+  .photo {
+    position: static;
+    order: 2;
+    z-index: 0;
+    height: min(79vw, 440px);
+    background-position: 96% 55%;
+    mask-image: linear-gradient(transparent, #000 16%);
+  }
+  .pitch {
+    width: 100%;
+    text-align: center;
+    padding: 42px var(--pad) 14px;
+    order: 1;
+  }
+  .pitch h1 {
+    font-size: clamp(45px, 13.9vw, 86px);
+    line-height: 1;
+  }
+  .pitch p {
+    max-width: 460px;
+    margin: 22px auto 24px;
+    font-size: 16px;
+    text-wrap: pretty;
+  }
+  .calls {
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .talk {
+    font-size: 20px;
+    padding: 13px 23px;
+    gap: 10px;
+  }
+  .play {
+    gap: 8px;
+    min-height: 44px;
+  }
+  .pager {
+    bottom: 18px;
+    right: 20px;
+    gap: 14px;
+    background: #1b201a52;
+    border-radius: 28px;
+  }
+  .highlights {
+    display: block;
+    padding: 14px 7vw 26px;
+  }
+  .highlights button,
+  .highlights button + button {
+    padding: 24px 0;
+    gap: 6vw;
+    border: 0;
+    width: 100%;
+    font-size: 15px;
+  }
+  .highlights button + button {
+    border-top: 1px solid #d5c5a8;
+  }
+  .highlights strong {
+    font-size: 27px;
+    margin-bottom: 6px;
+  }
+  .highlights svg {
+    width: 45px;
+    height: 45px;
+  }
+}
+@media (max-width: 430px) {
+  .calls {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pitch {
+    padding-top: 34px;
+    padding-bottom: 4px;
+  }
+  .pitch p {
+    font-size: 15px;
+  }
+  .photo {
+    height: 85vw;
+  }
+  .play span {
+    width: 32px;
+  }
+  .customer {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+  .home .brand {
+    font-size: 23px;
+  }
+}

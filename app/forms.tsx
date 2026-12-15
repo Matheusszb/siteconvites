@@ -1,0 +1,135 @@
+"use client";
+import { startTransition, useActionState, useState, useRef } from "react";
+import { X, Eye, EyeOff } from "lucide-react";
+import { mask, Result } from "@/lib/model";
+export function Form({
+  action,
+  label,
+  children,
+  warning,
+}: {
+  action: (old: Result, f: FormData) => Promise<Result>;
+  label: string;
+  children?: React.ReactNode;
+  warning?: string;
+}) {
+  const [state, submit, busy] = useActionState(action, {});
+  return (
+    <form
+      className="stack"
+      action={warning ? undefined : submit}
+      method={warning ? "post" : undefined}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (busy || (warning && !confirm(warning))) return;
+        const f = new FormData(e.currentTarget);
+        if (warning) f.set("confirmed", "yes");
+        startTransition(() => submit(f));
+      }}
+    >
+      {children}
+      <button className={warning ? "btn danger" : "btn"} disabled={busy}>
+        {busy ? "Aguarde…" : label}
+      </button>
+      {state.error && <p role="alert">{state.error}</p>}
+      {state.message && <p role="status">{state.message}</p>}
+    </form>
+  );
+}
+export function Modal({
+  title,
+  button,
+  children,
+}: {
+  title: string;
+  button?: string;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [show, set] = useState(false);
+  return (
+    <>
+      <button
+        className="btn"
+        onClick={() => {
+          set(true);
+          ref.current?.showModal();
+        }}
+      >
+        {button || title}
+      </button>
+      <dialog aria-label={title} ref={ref} onClose={() => set(false)}>
+        <button
+          type="button"
+          className="close"
+          aria-label="Fechar"
+          onClick={() => ref.current?.close()}
+        >
+          <X />
+        </button>
+        <h2>{title}</h2>
+        {show && children}
+      </dialog>
+    </>
+  );
+}
+export function Phone({
+  value = "",
+  label = "Telefone",
+  field = "phone",
+  optional = false,
+}) {
+  const [v, set] = useState(mask(value || ""));
+  return (
+    <label>
+      {label}
+      <input
+        type="tel"
+        name={field}
+        autoComplete="tel-national"
+        placeholder="(11) 99999-9999"
+        required={!optional}
+        value={v}
+        onChange={(e) => set(mask(e.target.value))}
+      />
+    </label>
+  );
+}
+export function Password({ fresh = false }) {
+  const [show, set] = useState(false);
+  return (
+    <>
+      <label>
+        Senha
+        <span className="pass">
+          <input
+            name="password"
+            type={show ? "text" : "password"}
+            required
+            minLength={fresh ? 12 : 1}
+            autoComplete={fresh ? "new-password" : "current-password"}
+          />
+          <button
+            type="button"
+            aria-label={show ? "Ocultar senha" : "Mostrar senha"}
+            onClick={() => set(!show)}
+          >
+            {show ? <EyeOff /> : <Eye />}
+          </button>
+        </span>
+      </label>
+      {fresh && (
+        <label>
+          Repita a senha
+          <input
+            type="password"
+            name="confirm"
+            autoComplete="new-password"
+            required
+            minLength={12}
+          />
+        </label>
+      )}
+    </>
+  );
+}
