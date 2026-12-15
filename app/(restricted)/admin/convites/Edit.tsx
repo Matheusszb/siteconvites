@@ -1,3 +1,4 @@
+import { accessLabel } from "@/lib/client-login";
 import { clients, rows } from "@/lib/db";
 import { Form, Phone } from "@/app/forms";
 import { labels, local, EventRow } from "@/lib/model";
@@ -119,7 +120,7 @@ export default async function Edit({ e }: { e?: EventRow }) {
                 defaultChecked={members.some((m) => m.user_id === p.id)}
                 value={p.id}
               />
-              {p.name} · {p.email} {!p.active && "(inativo)"}
+              {p.name} · {accessLabel(p.email)} {!p.active && "(inativo)"}
             </label>
           ))}
         </fieldset>

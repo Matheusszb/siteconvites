@@ -1,8 +1,8 @@
 "use server";
-import { identity, ready, session } from "@/lib/db";
+import { access, identity, ready, session } from "@/lib/db";
+import { contactEmail, loginAddress, newPassword } from "@/lib/client-login";
 import { site, Result } from "@/lib/model";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 export async function authenticate(_: Result, f: FormData): Promise<Result> {
   if (!ready)
     return {
@@ -37,8 +37,16 @@ export async function authenticate(_: Result, f: FormData): Promise<Result> {
       };
     }
   } else {
-    const email = z.email().safeParse(f.get("email"));
-    if (!email.success) return { error: "Revise o e-mail." };
+    const email = (mode === "recover" ? contactEmail : loginAddress).safeParse(
+      f.get("email"),
+    );
+    if (!email.success)
+      return {
+        error:
+          mode === "recover"
+            ? "Revise o e-mail."
+            : "Confira o usuário ou e-mail e a senha.",
+      };
     if (mode === "recover") {
       const r = await db.auth.resetPasswordForEmail(email.data, {
         redirectTo: site + "/nova-senha",
@@ -59,7 +67,10 @@ export async function authenticate(_: Result, f: FormData): Promise<Result> {
       password,
     });
     if (error)
-      return { error: "Não foi possível entrar. Confira o e-mail e a senha." };
+      return {
+        error:
+          "Não foi possível entrar. Confira o usuário ou e-mail e a senha.",
+      };
   }
   const ctx = await identity();
   if (!ctx) {
@@ -67,6 +78,19 @@ export async function authenticate(_: Result, f: FormData): Promise<Result> {
     return { error: "Acesso indisponível. Entre em contato com a MTS Arts." };
   }
   redirect(ctx.admin ? "/admin" : "/painel");
+}
+export async function changePassword(_: Result, f: FormData): Promise<Result> {
+  const { db } = await access();
+  const password = newPassword.safeParse(f.get("password"));
+  if (!password.success || password.data !== f.get("confirm"))
+    return { error: "Use pelo menos 12 caracteres e repita a mesma senha." };
+  const { error } = await db.auth.updateUser({ password: password.data });
+  if (error)
+    return {
+      error:
+        "Não foi possível trocar a senha. Entre novamente e escolha outra senha.",
+    };
+  return { message: "Senha alterada." };
 }
 export async function logout() {
   const db = await session();

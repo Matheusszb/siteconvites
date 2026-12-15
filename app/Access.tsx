@@ -28,7 +28,7 @@ export default function Access({
           <p>
             {fresh
               ? "Crie uma senha de pelo menos 12 caracteres."
-              : "Informe seu e-mail para receber o link de recuperação."}
+              : "Se você entra com usuário, peça à MTS Arts para redefinir a senha. Se entra com e-mail, informe o endereço abaixo."}
           </p>
         )}
         <Form
@@ -43,13 +43,15 @@ export default function Access({
             </>
           ) : (
             <label>
-              E-mail
+              {login ? "Usuário ou e-mail" : "E-mail"}
               <input
                 name="email"
-                type="email"
-                autoComplete="email"
+                type={login ? "text" : "email"}
+                autoCapitalize="none"
+                spellCheck={false}
+                autoComplete={login ? "username" : "email"}
                 required
-                placeholder="Seu e-mail"
+                placeholder={login ? "Seu usuário ou e-mail" : "Seu e-mail"}
               />
             </label>
           )}

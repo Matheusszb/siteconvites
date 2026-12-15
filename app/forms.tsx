@@ -7,13 +7,17 @@ export function Form({
   label,
   children,
   warning,
+  finishOnSuccess = false,
 }: {
   action: (old: Result, f: FormData) => Promise<Result>;
   label: string;
   children?: React.ReactNode;
   warning?: string;
+  finishOnSuccess?: boolean;
 }) {
   const [state, submit, busy] = useActionState(action, {});
+  if (finishOnSuccess && state.message)
+    return <p role="status">{state.message}</p>;
   return (
     <form
       className="stack"
@@ -95,17 +99,28 @@ export function Phone({
     </label>
   );
 }
-export function Password({ fresh = false }) {
+export function Password({
+  fresh = false,
+  repeat = fresh,
+  optional = false,
+  label = "Senha",
+}: {
+  fresh?: boolean;
+  repeat?: boolean;
+  optional?: boolean;
+  label?: string;
+}) {
   const [show, set] = useState(false);
   return (
     <>
       <label>
-        Senha
+        {label}
         <span className="pass">
           <input
             name="password"
             type={show ? "text" : "password"}
-            required
+            required={!optional}
+            maxLength={fresh ? 128 : undefined}
             minLength={fresh ? 12 : 1}
             autoComplete={fresh ? "new-password" : "current-password"}
           />
@@ -118,7 +133,7 @@ export function Password({ fresh = false }) {
           </button>
         </span>
       </label>
-      {fresh && (
+      {repeat && (
         <label>
           Repita a senha
           <input

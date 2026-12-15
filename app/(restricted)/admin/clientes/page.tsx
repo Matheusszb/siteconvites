@@ -1,7 +1,8 @@
 import { clients, rows } from "@/lib/db";
 import { Profile, mask } from "@/lib/model";
-import { Form, Modal, Phone } from "@/app/forms";
-import { client } from "../actions";
+import { Modal } from "@/app/forms";
+import { accessLabel } from "@/lib/client-login";
+import ClientForm from "./ClientForm";
 import Link from "next/link";
 export const metadata = { title: "Clientes" };
 function Edit({ p }: { p?: Profile }) {
@@ -10,33 +11,7 @@ function Edit({ p }: { p?: Profile }) {
       title={p ? "Editar cliente" : "Novo cliente"}
       button={p ? "Editar" : "+ Novo cliente"}
     >
-      <Form
-        action={client}
-        label={p ? "Salvar alterações" : "Enviar convite de ativação"}
-      >
-        {p && <input type="hidden" name="id" value={p.id} />}
-        <label>
-          Nome
-          <input required name="name" defaultValue={p?.name} maxLength={120} />
-        </label>
-        <label>
-          E-mail de acesso
-          <input required type="email" name="email" defaultValue={p?.email} />
-        </label>
-        <Phone optional value={p?.phone || ""} />
-        {p && (
-          <>
-            <label className="check">
-              <input type="checkbox" defaultChecked={p.active} name="active" />{" "}
-              Acesso ativo
-            </label>
-            <p>
-              Verifique a identidade do titular antes de alterar o e-mail de
-              acesso.
-            </p>
-          </>
-        )}
-      </Form>
+      <ClientForm p={p} />
     </Modal>
   );
 }
@@ -62,7 +37,7 @@ export default async function Clients() {
                 {p.name} · {p.active ? "Ativo" : "Desativado"}
               </h3>
               <p>
-                {p.email} {mask(p.phone || "")}
+                {accessLabel(p.email)} {mask(p.phone || "")}
               </p>
               {events
                 .filter((e) =>
