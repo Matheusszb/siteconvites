@@ -91,10 +91,12 @@ function Cover({ at, view }: { at: string; view: View }) {
 export default function Wedding({
   e,
   preview,
+  demo,
   view = "intro",
 }: {
   e: Details;
   preview: boolean;
+  demo?: { opening: string; response: React.ReactNode };
   view?: View;
 }) {
   const start = new Date(e.starts_at);
@@ -115,19 +117,25 @@ export default function Wedding({
       ? folder + file
       : undefined;
   const still = view === "frame" || view === "share";
+  const opening = demo ? demo.opening : media("abertura.mp4");
   return (
-    <main className={s.wedding} data-view={view}>
+    <main
+      className={s.wedding}
+      data-view={view}
+      data-demo={demo ? "" : undefined}
+    >
       <article
         className={s.paper}
-        data-film={(view === "intro" && media("abertura.mp4")) || undefined}
+        data-film={(view === "intro" && opening) || undefined}
       >
         {!still && (
           <Intro
             poster={
               view === "intro" ? folder + "envelope-fechado.webp" : undefined
             }
-            video={media("abertura.mp4")}
-            music={media("musica.mp3")}
+            video={opening}
+            music={demo ? undefined : media("musica.mp3")}
+            demo={!!demo}
           />
         )}
         <Cover at={e.starts_at} view={view} />
@@ -205,11 +213,13 @@ export default function Wedding({
                       <MapPin />
                       Como chegar
                     </a>
-                    <CalendarLink
-                      at={e.starts_at}
-                      venue={e.venue}
-                      address={e.address}
-                    />
+                    {!demo && (
+                      <CalendarLink
+                        at={e.starts_at}
+                        venue={e.venue}
+                        address={e.address}
+                      />
+                    )}
                   </div>
                 </div>
                 <Art part="right" />
@@ -218,7 +228,7 @@ export default function Wedding({
                 <Art part="base" />
                 <div data-reveal>
                   <h2>Confirmação de presença</h2>
-                  <Confirm e={e} preview={preview} />
+                  {demo ? demo.response : <Confirm e={e} preview={preview} />}
                 </div>
               </section>
               <footer className={s.farewell}>

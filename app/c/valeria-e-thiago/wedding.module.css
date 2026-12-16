@@ -735,6 +735,12 @@
 .first {
   grid-template-columns: 100%;
 }
+.wedding[data-demo] .first {
+  --height: calc(100dvh - 52px - env(safe-area-inset-top));
+}
+.wedding[data-demo] .story [id] {
+  scroll-margin-top: max(10vh, 58px);
+}
 .wedding:is([data-view="intro"], [data-view="cover"]) .scene {
   height: var(--height);
   aspect-ratio: auto;

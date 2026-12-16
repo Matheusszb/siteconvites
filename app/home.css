@@ -31,17 +31,41 @@
 }
 .home nav {
   display: flex;
-  gap: 4vw;
+  gap: 2.6vw;
   align-items: center;
   font: 600 clamp(17px, 1.42vw, 25px) var(--serif);
 }
-.home nav button {
+.home nav :is(button, a) {
+  display: inline-flex;
+  align-items: center;
   height: 52px;
   border-bottom: 2px solid transparent;
 }
-.home nav button:hover,
+.home nav :is(button, a):hover,
 .home nav button[aria-pressed="true"] {
   border-color: #a08242;
+}
+.mobile-models {
+  display: none;
+}
+.gallery-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.18em;
+  min-height: 118px;
+  padding: 26px var(--pad);
+  color: #faf5eb;
+  font: 600 clamp(32px, 3vw, 50px)/1 var(--serif);
+  background: #14381f;
+}
+.gallery-link svg {
+  margin-left: 0.5em;
+  color: #e5cea6;
+  transition: transform 0.25s;
+}
+.gallery-link:hover svg {
+  transform: translateX(5px);
 }
 .customer,
 .calls,
@@ -215,7 +239,8 @@
     font-size: 29px;
   }
   .home nav {
-    gap: 2.6vw;
+    gap: 1.8vw;
+    font-size: 16px;
   }
   .talk {
     font-size: 18px;
@@ -265,6 +290,13 @@
   }
   .home nav {
     display: none;
+  }
+  .mobile-models {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 650;
+    font-size: 13px;
   }
   .photo {
     position: static;
@@ -359,5 +391,19 @@
   }
   .home .brand {
     font-size: 23px;
+  }
+}
+@media (max-width: 370px) {
+  .home .customer svg {
+    display: none;
+  }
+  .home .customer {
+    padding-inline: 8px;
+  }
+  .home .brand {
+    font-size: 20px;
+  }
+  .home .mobile-models {
+    font-size: 12px;
   }
 }

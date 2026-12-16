@@ -7,6 +7,8 @@ import { pages, published } from "@/lib/registry";
 import Link from "next/link";
 import Edit from "./Edit";
 import { Links } from "../../Links";
+import Share from "@/app/modelos/Share";
+import { galleryStatuses, modelPath } from "@/lib/portfolio";
 export const metadata = { title: "Convites" };
 export default async function Events({
   searchParams,
@@ -53,10 +55,20 @@ export default async function Events({
           + Novo convite
         </Link>
       </header>
+      <section className="box">
+        <h2>Modelos criados</h2>
+        <p>Compartilhe o catálogo com quem quer conhecer seus convites.</p>
+        <Share admin />
+      </section>
       <WeddingEntry event={wedding} />
-      {wedding && published(wedding) && (
+      {wedding && galleryStatuses.includes(wedding.status) && (
         <section className="box">
-          <Links e={wedding} />
+          {published(wedding) && <Links e={wedding} />}
+          <Share
+            admin
+            path={modelPath(wedding.id)}
+            title={"Modelo de convite • " + wedding.hosts}
+          />
         </section>
       )}
       {other.length > 0 && (
@@ -75,6 +87,13 @@ export default async function Events({
                   · {pages.includes(e.slug) ? "Com página" : "Sem página"}
                 </p>
                 <Links e={e} />
+                {galleryStatuses.includes(e.status) && (
+                  <Share
+                    admin
+                    path={modelPath(e.id)}
+                    title={"Modelo de convite • " + e.hosts}
+                  />
+                )}
               </div>
               <Link className="btn light" href={"/admin/convites/" + e.id}>
                 Gerenciar

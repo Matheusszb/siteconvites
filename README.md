@@ -74,6 +74,13 @@ Entre em /login e confira o redirecionamento para /admin. Guarde acesso ao paine
 - O cliente entra em /painel. Uma única associação abre diretamente o evento. Em **Lista de convidados**, pode buscar, filtrar, adicionar grupos, editar nomes, corrigir o telefone compartilhado e marcar presença individual. Cancelar remove o grupo inteiro da contagem e mantém o histórico. O registro manual é permitido mesmo após o fechamento público, respeitando os limites. PDF e XLSX exportam a seleção filtrada.
 - As telas abertas consultam novamente os dados a cada 20 segundos enquanto visíveis. Há uma notificação por formulário no banco, privada aos responsáveis autorizados. O aviso de nova confirmação é relativo à tela aberta. Marcar como vista dispensa o aviso naquela sessão da tela.
 
+## Modelos criados
+
+- Compartilhe `/modelos` ou use **Admin → Convites → Copiar link do modelo** para enviar uma única demonstração. O endereço do modelo permanece igual ao editar o cadastro.
+- Convites em rascunho e ativos entram automaticamente no catálogo público, inclusive após o prazo de confirmação. Desativar ou arquivar retira o modelo da lista e interrompe o acesso pelo link. O acesso dos convidados ao evento real continua exigindo status ativo.
+- Apenas os nomes e o tipo de evento aparecem com dados ilustrativos. A demonstração não envia confirmações. Revise os nomes e o tipo antes de salvar e mantenha contatos e endereços fora desses campos.
+- Um cadastro novo usa a apresentação padrão. Ao desenvolver a página personalizada, inclua uma capa `modelo.webp` e, se houver, uma abertura `modelo.mp4` em `public/convites/<slug>/`. Revise os arquivos para remover datas, locais e contatos, inclusive do áudio e de cada quadro do vídeo. Para personalizar também o corpo do modelo, reutilize o componente visual com os dados de exemplo e `DemoResponse`, como no casamento de Valéria e Thiago.
+
 ## Novo convite com o Codex no VS Code
 
 1. Crie o cadastro e defina o slug. Peça ao Codex para criar app/c/meu-evento/page.tsx e os recursos em public/convites/meu-evento/. Crie composição, tipografia e componentes próprios. Use CSS Modules ou um seletor exclusivo na raiz. Não inclua listas, dados privados ou segredos nos arquivos estáticos. Todos os recursos de public podem ser consultados por URL.

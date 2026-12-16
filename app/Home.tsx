@@ -99,7 +99,11 @@ export default function Home() {
                 {x.nav}
               </button>
             ))}
+            <a href="/modelos">Modelos criados</a>
           </nav>
+          <a href="/modelos" className="mobile-models">
+            Modelos
+          </a>
           <Link className="customer" href="/login">
             <UserRound />
             Área do Cliente
@@ -172,6 +176,9 @@ export default function Home() {
           </button>
         ))}
       </section>
+      <a href="/modelos" className="gallery-link">
+        Modelos <em>criados</em> <ChevronRight aria-hidden />
+      </a>
       <footer>
         MTS Arts Convites{" "}
         <span>Desenvolvido por Matheus de Souza Carvalho</span>

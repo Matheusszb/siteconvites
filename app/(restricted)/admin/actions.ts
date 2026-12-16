@@ -183,6 +183,7 @@ export async function save(_: Result, f: FormData): Promise<Result> {
               : "Falha ao gravar o evento.",
     };
   revalidatePath("/admin", "layout");
+  revalidatePath("/modelos", "layout");
   if (!e.id) redirect("/admin/convites/" + data);
   return { message: "Evento atualizado." };
 }
@@ -197,6 +198,7 @@ export async function remove(_: Result, f: FormData): Promise<Result> {
     .select()
     .single();
   if (error) return { error: "Não foi possível excluir o evento." };
+  revalidatePath("/modelos", "layout");
   revalidatePath("/admin", "layout");
   redirect("/admin/convites");
 }

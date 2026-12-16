@@ -4,6 +4,8 @@ import { Form, Phone } from "@/app/forms";
 import { labels, local, EventRow } from "@/lib/model";
 import { pages, reviewOnly } from "@/lib/registry";
 import { save, remove } from "../actions";
+import Share from "@/app/modelos/Share";
+import { galleryStatuses, modelPath } from "@/lib/portfolio";
 export default async function Edit({
   e,
   defaults,
@@ -28,12 +30,27 @@ export default async function Edit({
     members = e ? await rows("event_members", e.id) : [];
   return (
     <div className="box stack">
+      <section>
+        <h2>Modelos criados</h2>
+        <p>
+          Ao salvar como rascunho ou ativo, o modelo exibe os nomes e o tipo de
+          evento com data e local de exemplo. Desative ou arquive para retirá-lo
+          da vitrine.
+        </p>
+        {e && galleryStatuses.includes(e.status) && (
+          <Share
+            admin
+            path={modelPath(e.id)}
+            title={"Modelo de convite • " + e.hosts}
+          />
+        )}
+      </section>
       <p>
         {privateReview
           ? "Prévia privada. Salve o rascunho e vincule os responsáveis. A publicação aguarda o vídeo de abertura."
           : values && pages.includes(values.slug)
             ? "Página personalizada disponível."
-            : "O cadastro não cria a página personalizada. A publicação exige código para o slug."}
+            : "O modelo usa o visual padrão até a arte ficar pronta. O convite para convidados exige uma página personalizada."}
       </p>
       <Form action={save} label="Salvar convite">
         {e && (

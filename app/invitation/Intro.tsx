@@ -4,7 +4,12 @@ import { Music, VolumeOff } from "lucide-react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-type Props = { poster?: string; video?: string; music?: string };
+type Props = {
+  poster?: string;
+  video?: string;
+  music?: string;
+  demo?: boolean;
+};
 async function readyForReveal() {
   const images = Array.from(
     document.querySelectorAll<HTMLImageElement>("[data-cover] img"),
@@ -21,7 +26,7 @@ async function readyForReveal() {
     requestAnimationFrame(() => requestAnimationFrame(resolve)),
   );
 }
-export default function Intro({ poster, video, music }: Props) {
+export default function Intro({ poster, video, music, demo }: Props) {
   const [open, setOpen] = useState(Boolean(poster));
   const [started, start] = useState(false),
     [visible, showVideo] = useState(false);
@@ -157,7 +162,9 @@ export default function Intro({ poster, video, music }: Props) {
             </div>
             {!started && (
               <button className="touch" onClick={begin}>
-                <span>Toque para abrir</span>
+                <span>
+                  {demo ? "Toque para abrir o modelo" : "Toque para abrir"}
+                </span>
               </button>
             )}
             {video && (

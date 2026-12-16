@@ -43,11 +43,13 @@ export function Form({
 export function Modal({
   title,
   button,
+  triggerClass = "btn",
   hideTrigger,
   children,
 }: {
   title: string;
-  button?: string;
+  button?: React.ReactNode;
+  triggerClass?: string;
   hideTrigger?: boolean;
   children: React.ReactNode;
 }) {
@@ -57,7 +59,10 @@ export function Modal({
     <>
       {!hideTrigger && (
         <button
-          className="btn"
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={show}
+          className={triggerClass}
           onClick={() => {
             set(true);
             ref.current?.showModal();
