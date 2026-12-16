@@ -5,7 +5,7 @@ import { labels, local, EventRow } from "@/lib/model";
 import { pages, reviewOnly } from "@/lib/registry";
 import { save, remove } from "../actions";
 import Share from "@/app/modelos/Share";
-import { galleryStatuses, modelPath } from "@/lib/portfolio";
+import { modelPath } from "@/lib/portfolio";
 export default async function Edit({
   e,
   defaults,
@@ -33,11 +33,12 @@ export default async function Edit({
       <section>
         <h2>Modelos criados</h2>
         <p>
-          Ao salvar como rascunho ou ativo, o modelo exibe os nomes e o tipo de
-          evento com data e local de exemplo. Desative ou arquive para retirá-lo
-          da vitrine.
+          Ao salvar, o modelo é atualizado automaticamente com os nomes e o tipo
+          de evento, usando data e local de exemplo. Ele permanece na vitrine
+          mesmo se você desativar, arquivar ou excluir o evento. A remoção do
+          modelo é feita pelo Codex no VS Code.
         </p>
-        {e && galleryStatuses.includes(e.status) && (
+        {e && (
           <Share
             admin
             path={modelPath(e.id)}
@@ -194,7 +195,7 @@ export default async function Edit({
           warning={
             "Excluir " +
             e.title +
-            " e todas as confirmações? Esta ação é permanente."
+            " e todas as confirmações? Esta ação é permanente. O modelo público continuará na seção Modelos criados."
           }
         >
           <input type="hidden" name="id" value={e.id} />

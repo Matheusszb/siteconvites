@@ -77,7 +77,9 @@ Entre em /login e confira o redirecionamento para /admin. Guarde acesso ao paine
 ## Modelos criados
 
 - Compartilhe `/modelos` ou use **Admin → Convites → Copiar link do modelo** para enviar uma única demonstração. O endereço do modelo permanece igual ao editar o cadastro.
-- Convites em rascunho e ativos entram automaticamente no catálogo público, inclusive após o prazo de confirmação. Desativar ou arquivar retira o modelo da lista e interrompe o acesso pelo link. O acesso dos convidados ao evento real continua exigindo status ativo.
+- Todo cadastro mantém uma cópia permanente em `invitation_models`, atualizada automaticamente por um trigger ao inserir ou editar o evento. Rascunhos, ativos, desativados e arquivados aparecem na vitrine. Excluir o evento mantém o modelo e seu link. O acesso dos convidados ao evento real continua exigindo status ativo.
+- A tabela dos modelos não tem chave estrangeira para o evento nem acesso direto por contas do painel. Só contém os nomes, o tipo e o slug da arte, além dos identificadores e controles internos. A demonstração continua usando data e local ilustrativos.
+- Para remover um modelo, peça ao Codex no VS Code para definir `visible = false` em `public.invitation_models`, identificando o registro pelo UUID original do evento. Não apague apenas a linha, pois um novo salvamento poderia recriá-la. A marcação de remoção permanece mesmo se o evento for editado depois. Não existe botão de exclusão de modelos no painel.
 - Apenas os nomes e o tipo de evento aparecem com dados ilustrativos. A demonstração não envia confirmações. Revise os nomes e o tipo antes de salvar e mantenha contatos e endereços fora desses campos.
 - Um cadastro novo usa a apresentação padrão. Ao desenvolver a página personalizada, inclua uma capa `modelo.webp` e, se houver, uma abertura `modelo.mp4` em `public/convites/<slug>/`. Revise os arquivos para remover datas, locais e contatos, inclusive do áudio e de cada quadro do vídeo. Para personalizar também o corpo do modelo, reutilize o componente visual com os dados de exemplo e `DemoResponse`, como no casamento de Valéria e Thiago.
 

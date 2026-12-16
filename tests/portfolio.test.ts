@@ -1,11 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  galleryStatuses,
-  modelPath,
-  sampleInfo,
-  toModel,
-} from "../lib/portfolio";
+import { modelPath, sampleInfo, toModel } from "../lib/portfolio";
 import { proof } from "../app/c/valeria-e-thiago/details";
 
 const wedding = {
@@ -42,7 +37,6 @@ test("cadastro sem pasta própria também tem modelo e link estável", () => {
   assert.equal(item.video, undefined);
   assert.equal(item.olive, false);
   assert.notEqual(item.path, modelPath(crypto.randomUUID()));
-  assert.deepEqual(galleryStatuses, ["draft", "active"]);
 });
 test("o calendário e a localização de exemplo independem do evento original", () => {
   const now = new Date("2028-12-31T23:55:00Z");

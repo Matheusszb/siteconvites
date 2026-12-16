@@ -3,8 +3,6 @@ import type { EventRow } from "./model";
 import { slug as weddingSlug } from "@/app/c/valeria-e-thiago/details";
 import catalog from "./catalog.json";
 
-export const galleryStatuses: EventRow["status"][] = ["draft", "active"];
-
 type Source = Pick<EventRow, "id" | "slug" | "kind" | "hosts">;
 
 export function modelPath(id: string) {

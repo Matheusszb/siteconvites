@@ -6,7 +6,7 @@ Revisão realizada em 16/12/2026 para https://mtsconvites.vercel.app.
 | --- | --- |
 | Página inicial | Aprovada em Chromium e WebKit, nas larguras de 360 e 1440 px. Conteúdo, títulos, imagens e botões identificados. |
 | Navegação e atendimento | Testes existentes aprovados para troca de apresentação, acesso do cliente e WhatsApp. |
-| Catálogo público | Galeria e link individual disponíveis sem login. Cadastro fictício apareceu automaticamente e deixou de abrir após desativação. |
+| Catálogo público | Galeria e link individual disponíveis sem login. Após a mudança de funcionamento, modelos são permanentes e continuam disponíveis ao desativar, arquivar ou excluir o evento. |
 | Privacidade dos modelos | Datas e locais de exemplo, sem telefone privado, endereço original ou chamada de gravação de presença. |
 | Convite | Abertura, capa, atalhos, agenda e endereço cobertos pelos testes de navegador. |
 | Formulário de presença | Testadas validações de nomes, DDD, +55 e grupos de até 20 pessoas na prévia, sem enviar registros reais. |
@@ -19,7 +19,7 @@ Revisão realizada em 16/12/2026 para https://mtsconvites.vercel.app.
 | Operações no banco | Testes de edição, cancelamento, presença individual, exclusão e remoção em cascata aprovados no PostgreSQL isolado. |
 | Exportações | PDF e XLSX baixados pelo painel isolado. Arquivos reabertos e conteúdo do convidado fictício conferido. |
 | Duplicação e limites | Testes existentes de chave de reenvio, idempotência, capacidade e prazo aprovados. |
-| Autorização | RLS ativa nas sete tabelas públicas do projeto real. Testes de acesso negado entre clientes aprovados no PostgreSQL isolado. |
+| Autorização | RLS ativa nas oito tabelas públicas do projeto real, incluindo o registro permanente de modelos. Testes de acesso negado entre clientes e de bloqueio da exclusão de modelos pelo painel aprovados no PostgreSQL isolado. |
 | Segurança de dependências | npm audit completo e de produção sem vulnerabilidades conhecidas na data desta revisão. |
 | Regras e índices | Migração audit_policy_indexes aplicada ao projeto correto. Confirmada uma política por operação e corrigido o índice da chave de notificações. |
 | Saúde do Supabase | Verificações de saúde, desempenho e segurança concluídas. Nenhum alerta crítico reportado. Pendências abaixo. |

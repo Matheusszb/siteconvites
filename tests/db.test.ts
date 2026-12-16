@@ -146,9 +146,62 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
     `update events set deadline=now()-interval '1 day' where id='${e}'; reset role;set role service_role`,
   );
   await assert.rejects(sql(add("'Late'")), /closed/);
+  await sql("reset role;set role service_role");
+  assert.equal(
+    await scalar(`select hosts from invitation_models where id='${e}'`),
+    "QA",
+  );
+  await as(a);
+  // Public samples follow edits in every status and never inherit private data.
+  await sql(
+    `update events set hosts='QA Atualizado',status='archived' where id='${e}'`,
+  );
+  await assert.rejects(
+    sql("select * from invitation_models"),
+    /permission denied/,
+  );
+  await assert.rejects(
+    sql(`delete from invitation_models where id='${e}'`),
+    /permission denied/,
+  );
+  await sql("reset role;set role service_role");
+  assert.equal(
+    await scalar(`select hosts from invitation_models where id='${e}'`),
+    "QA Atualizado",
+  );
+  assert.equal(
+    await scalar(`select visible from invitation_models where id='${e}'`),
+    true,
+  );
+  // A deliberate removal through Codex remains removed after another event save.
+  await sql(`update invitation_models set visible=false where id='${e}'`);
+  await as(a);
+  await sql(`update events set status='draft' where id='${e}'`);
+  await sql("reset role;set role service_role");
+  assert.equal(
+    await scalar(`select visible from invitation_models where id='${e}'`),
+    false,
+  );
   await as(a);
   await sql(`delete from events where id='${e}'`);
   assert.equal(await scalar("select count(*) from guests"), 0);
+  await sql("reset role;set role service_role");
+  assert.equal(
+    await scalar(`select hosts from invitation_models where id='${e}'`),
+    "QA Atualizado",
+  );
+  assert.equal(
+    await scalar(
+      `select count(*) from information_schema.columns where table_name='invitation_models' and column_name in ('venue','address','whatsapp','deadline','starts_at')`,
+    ),
+    0,
+  );
+  await sql("reset role;set role anon");
+  await assert.rejects(
+    sql("select * from invitation_models"),
+    /permission denied/,
+  );
+  await as(a);
 
   // Exercise the seeded draft inside this disposable PostgreSQL instance only.
   const wedding = await scalar(

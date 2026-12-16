@@ -8,7 +8,7 @@ import Link from "next/link";
 import Edit from "./Edit";
 import { Links } from "../../Links";
 import Share from "@/app/modelos/Share";
-import { galleryStatuses, modelPath } from "@/lib/portfolio";
+import { modelPath } from "@/lib/portfolio";
 export const metadata = { title: "Convites" };
 export default async function Events({
   searchParams,
@@ -57,11 +57,15 @@ export default async function Events({
       </header>
       <section className="box">
         <h2>Modelos criados</h2>
-        <p>Compartilhe o catálogo com quem quer conhecer seus convites.</p>
+        <p>
+          Compartilhe o catálogo com quem quer conhecer seus convites. Os
+          modelos permanecem publicados mesmo após a exclusão do evento. A
+          remoção é feita pelo Codex no VS Code.
+        </p>
         <Share admin />
       </section>
       <WeddingEntry event={wedding} />
-      {wedding && galleryStatuses.includes(wedding.status) && (
+      {wedding && (
         <section className="box">
           {published(wedding) && <Links e={wedding} />}
           <Share
@@ -87,13 +91,11 @@ export default async function Events({
                   · {pages.includes(e.slug) ? "Com página" : "Sem página"}
                 </p>
                 <Links e={e} />
-                {galleryStatuses.includes(e.status) && (
-                  <Share
-                    admin
-                    path={modelPath(e.id)}
-                    title={"Modelo de convite • " + e.hosts}
-                  />
-                )}
+                <Share
+                  admin
+                  path={modelPath(e.id)}
+                  title={"Modelo de convite • " + e.hosts}
+                />
               </div>
               <Link className="btn light" href={"/admin/convites/" + e.id}>
                 Gerenciar

@@ -3,7 +3,7 @@ import { cache } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { ready, service } from "@/lib/db";
-import { galleryStatuses, toModel, type Model } from "@/lib/portfolio";
+import { toModel, type Model } from "@/lib/portfolio";
 
 export const models = cache(async () => {
   await connection();
@@ -13,9 +13,9 @@ export const models = cache(async () => {
   const size = 250;
   for (let start = 0; ; start += size) {
     const { data, error } = await db
-      .from("events")
+      .from("invitation_models")
       .select("id,slug,hosts,kind")
-      .in("status", galleryStatuses)
+      .eq("visible", true)
       .order("created_at", { ascending: false })
       .order("id")
       .range(start, start + size - 1);
