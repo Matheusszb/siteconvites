@@ -42,7 +42,7 @@
   border-bottom: 2px solid transparent;
 }
 .home nav :is(button, a):hover,
-.home nav button[aria-pressed="true"] {
+.home nav a[aria-current="page"] {
   border-color: #a08242;
 }
 .mobile-models {
@@ -179,7 +179,7 @@
   padding: 3.7vw var(--pad);
   align-items: stretch;
 }
-.highlights button {
+.highlights a {
   display: flex;
   gap: 1.6vw;
   text-align: left;
@@ -189,13 +189,13 @@
   line-height: 1.5;
   font-weight: 500;
 }
-.highlights button + button {
+.highlights a + a {
   border-left: 1px solid #bda882;
 }
-.highlights button:first-child {
+.highlights a:first-child {
   padding-left: 0;
 }
-.highlights button:last-child {
+.highlights a:last-child {
   padding-right: 0;
 }
 .highlights strong {
@@ -212,7 +212,7 @@
   color: #987328;
   transition: transform 0.3s;
 }
-.highlights button:hover svg {
+.highlights a:hover svg {
   transform: translateY(-5px);
 }
 .home footer {
@@ -260,7 +260,7 @@
   .highlights strong {
     font-size: 2.34vw;
   }
-  .highlights button {
+  .highlights a {
     padding-inline: 1.8vw;
   }
   .pitch p {
@@ -347,15 +347,15 @@
     display: block;
     padding: 14px 7vw 26px;
   }
-  .highlights button,
-  .highlights button + button {
+  .highlights a,
+  .highlights a + a {
     padding: 24px 0;
     gap: 6vw;
     border: 0;
     width: 100%;
     font-size: 15px;
   }
-  .highlights button + button {
+  .highlights a + a {
     border-top: 1px solid #d5c5a8;
   }
   .highlights strong {

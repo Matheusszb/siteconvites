@@ -25,7 +25,11 @@ test("apresentação, acesso e prévia", async ({ page }) => {
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
   }
-  await page.getByRole("button", { name: "Ver experiência" }).click();
+  await page.getByRole("link", { name: "Ver modelos", exact: true }).click();
+  await expect(page).toHaveURL(origin + "/modelos");
+  await expect(page.locator("h1")).toContainText("Modelos");
+  await page.goto(origin);
+  await page.getByRole("button", { name: "Próximo" }).click();
   await expect(page.locator("h1")).toContainText("cinematográfica");
   await page.getByRole("button", { name: "Próximo" }).click();
   await expect(page.locator("h1")).toContainText("convidados");

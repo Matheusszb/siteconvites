@@ -8,7 +8,7 @@ import {
   UserRound,
   ChevronLeft,
   ChevronRight,
-  Play,
+  LayoutGrid,
   X,
 } from "lucide-react";
 import Brand from "./Brand";
@@ -16,7 +16,6 @@ import { motion, useReducedMotion } from "motion/react";
 import { commercialWhatsApp, phone } from "@/lib/model";
 const items = [
   {
-    nav: "Início",
     icon: Feather,
     title: "Design exclusivo",
     description:
@@ -27,7 +26,6 @@ const items = [
     text: "Uma abertura cinematográfica para o seu evento e um painel exclusivo para acompanhar cada confirmação.",
   },
   {
-    nav: "Experiência",
     icon: Clapperboard,
     title: "Abertura cinematográfica",
     description:
@@ -38,7 +36,6 @@ const items = [
     text: "Ao tocar na capa, seu convidado assiste a um vídeo feito para o evento. Em seguida, pode ver o endereço, traçar a rota e confirmar presença.",
   },
   {
-    nav: "Painel do cliente",
     icon: UsersRound,
     title: "Painel do cliente",
     description:
@@ -73,10 +70,6 @@ export default function Home() {
       Falar pelo WhatsApp
     </>
   );
-  function change(i: number) {
-    set(i);
-    window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
-  }
   return (
     <main className="home">
       <div className="stage">
@@ -89,17 +82,12 @@ export default function Home() {
         />
         <header>
           <Brand />
-          <nav aria-label="Apresentação">
-            {items.map((x, i) => (
-              <button
-                key={x.nav}
-                onClick={() => change(i)}
-                aria-pressed={idx === i}
-              >
-                {x.nav}
-              </button>
-            ))}
-            <a href="/modelos">Modelos criados</a>
+          <nav aria-label="Principal">
+            <Link href="/" aria-current="page">
+              Início
+            </Link>
+            <Link href="/modelos">Modelos criados</Link>
+            <Link href="/login">Painel do cliente</Link>
           </nav>
           <a href="/modelos" className="mobile-models">
             Modelos
@@ -146,12 +134,12 @@ export default function Home() {
                 Entrar no painel
               </Link>
             ) : (
-              <button className="play" onClick={() => change(idx + 1)}>
+              <Link className="play" href="/modelos">
                 <span>
-                  <Play fill="currentColor" size={15} />
+                  <LayoutGrid size={18} />
                 </span>
-                {idx ? "Conhecer painel" : "Ver experiência"}
-              </button>
+                Ver modelos
+              </Link>
             )}
           </div>
         </section>
@@ -167,13 +155,13 @@ export default function Home() {
       </div>
       <section className="highlights">
         {items.map(({ title, description, icon: Icon }, i) => (
-          <button key={title} onClick={() => change(i)}>
+          <Link key={title} href={i === 2 ? "/login" : "/modelos"}>
             <Icon />
             <span>
               <strong>{title}</strong>
               {description}
             </span>
-          </button>
+          </Link>
         ))}
       </section>
       <a href="/modelos" className="gallery-link">
