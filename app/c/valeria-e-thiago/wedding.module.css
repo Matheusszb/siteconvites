@@ -373,6 +373,15 @@
   max-width: 80%;
   text-wrap: balance;
 }
+.map {
+  display: block;
+  width: 100%;
+  height: clamp(260px, 72cqw, 360px);
+  margin: 0 auto 7cqw;
+  border: 1px solid #b69a6288;
+  border-radius: 4px;
+  background: var(--ivory);
+}
 .occasion .right {
   bottom: -5%;
   right: -9%;

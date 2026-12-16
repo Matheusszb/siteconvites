@@ -182,6 +182,17 @@ export default function Wedding({
                   <h2>{e.venue}</h2>
                   <address>{e.address}</address>
                   <CopyAddress address={e.address} />
+                  <iframe
+                    className={s.map}
+                    title={"Mapa de localização — " + e.venue}
+                    src={
+                      "https://maps.google.com/maps?hl=pt-BR&z=16&output=embed&q=" +
+                      encodeURIComponent(e.venue + ", " + e.address)
+                    }
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
                   <div className={s.buttons}>
                     <a
                       href={
