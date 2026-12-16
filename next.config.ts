@@ -23,6 +23,16 @@ if (
 )
   writeFileSync(file, json);
 const config: NextConfig = {
+  env: {
+    // Expose only the chosen mode. A partial Turnstile configuration must
+    // never silently select a different verifier.
+    NEXT_PUBLIC_RSVP_BOTID:
+      process.env.VERCEL === "1" &&
+      !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY &&
+      !process.env.TURNSTILE_SECRET_KEY
+        ? "1"
+        : "0",
+  },
   poweredByHeader: false,
   devIndicators: false,
   async headers() {

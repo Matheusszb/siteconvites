@@ -32,7 +32,7 @@ Sem credenciais é possível abrir a apresentação, o login e a recuperação, 
 
 | Variável | Uso |
 | --- | --- |
-| NEXT_PUBLIC_SITE_URL | Origem canônica sem barra final. O domínio pretendido é https://convitesmtsarts.vercel.app e precisa ser confirmado na Vercel. |
+| NEXT_PUBLIC_SITE_URL | Origem canônica sem barra final. Em produção, use https://mtsconvites.vercel.app. |
 | NEXT_PUBLIC_SUPABASE_URL | URL do projeto dedicado. |
 | NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Chave publicável do mesmo projeto. |
 | SUPABASE_SECRET_KEY | Chave secreta de servidor com permissão administrativa. Nunca use o prefixo público. |
@@ -40,7 +40,7 @@ Sem credenciais é possível abrir a apresentação, o login e a recuperação, 
 | NEXT_PUBLIC_TURNSTILE_SITE_KEY | Chave pública de um widget Cloudflare Turnstile para o domínio autorizado. |
 | TURNSTILE_SECRET_KEY | Segredo do widget, só no servidor. |
 
-O formulário público exige [validação pelo Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), inclusive hostname igual ao da origem configurada e ação rsvp. Sem o par de chaves, bloqueia o envio. Use um domínio de homologação com chaves próprias para o teste completo. Configure limites de requisição no provedor de hospedagem e no Auth. Não faça logs de senhas, tokens, nomes ou telefones.
+O formulário público exige verificação no servidor antes da gravação. Com as duas chaves Turnstile, usa [Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), confere o domínio configurado e exige a ação rsvp. Na Vercel, quando ambas estão ausentes no build, usa [BotID Basic](https://vercel.com/docs/botid) nos envios para `/c/*`. Uma chave isolada ou uma verificação recusada bloqueia o envio. Fora da Vercel, configure as duas chaves. Após alterações, faça um novo deploy e confira a proteção no painel em Configurações. Não faça logs de senhas, tokens, nomes ou telefones.
 
 ## Primeiro administrador
 
@@ -78,8 +78,9 @@ Entre em /login e confira o redirecionamento para /admin. Guarde acesso ao paine
 
 1. Crie o cadastro e defina o slug. Peça ao Codex para criar app/c/meu-evento/page.tsx e os recursos em public/convites/meu-evento/. Crie composição, tipografia e componentes próprios. Use CSS Modules ou um seletor exclusivo na raiz. Não inclua listas, dados privados ou segredos nos arquivos estáticos. Todos os recursos de public podem ser consultados por URL.
 2. Use o exemplo funcional abaixo. A consulta exige o slug da pasta e o status ativo, ou uma prévia autorizada. A aplicação só gera um índice de arquivos existentes, nunca o visual de um convite. O componente RSVP herda os estilos e permite personalizar .btn, dialog, .step e os campos sob o seletor do evento.
-3. Reinicie o servidor após criar, renomear ou remover páginas e mídias. O next.config.ts atualiza lib/catalog.json na inicialização e no build. Não edite o índice à mão. A revisão do código da página deve conferir se o slug consultado corresponde ao da pasta. Ao mudar o slug do cadastro, mova também a página, os caminhos e seus recursos.
-4. Revise a prévia administrativa, o prazo e os vínculos. Publique o código antes de mudar o registro para ativo. Abra o link final em uma janela sem sessão e valide o fluxo completo em homologação.
+3. A celebração usa o tipo de evento do cadastro. Casamentos, aniversários infantis e festas de 15 anos têm movimentos próprios. O componente herda as fontes `--type`, `--plain` e `--script` e a paleta do convite. Para personalizar, defina `--rsvp-primary`, `--rsvp-accent`, `--rsvp-background` e as cores `--rsvp-confetti-1` a `--rsvp-confetti-3` na raiz do tema. O perfil infantil também aceita as cores 4 e 5.
+4. Reinicie o servidor após criar, renomear ou remover páginas e mídias. O next.config.ts atualiza lib/catalog.json na inicialização e no build. Não edite o índice à mão. A revisão do código da página deve conferir se o slug consultado corresponde ao da pasta. Ao mudar o slug do cadastro, mova também a página, os caminhos e seus recursos.
+5. Revise a prévia administrativa, o prazo e os vínculos. Publique o código antes de mudar o registro para ativo. Abra o link final em uma janela sem sessão e valide o fluxo completo em homologação.
 
 ```tsx
 import { accepting } from '@/lib/model'

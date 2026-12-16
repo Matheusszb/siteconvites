@@ -1,0 +1,518 @@
+/* The host invitation supplies its button, paper, ink and typography. */
+.trigger,
+.dialog {
+  --primary: var(--rsvp-primary, var(--button-color, var(--green)));
+  --accent: var(--rsvp-accent, var(--gold, var(--primary)));
+  --edge: var(--fine, var(--accent));
+  --light: var(--ivory, #fffefa);
+}
+.trigger {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.face {
+  position: relative;
+  isolation: isolate;
+  box-shadow: 0 6px 15px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+.face::before,
+.face::after,
+.sheen {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.face::before {
+  box-shadow: 0 12px 26px -4px var(--primary);
+  opacity: 0.25;
+}
+.face::after {
+  border: 1px solid var(--edge);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--edge) 55%, transparent);
+  opacity: 0;
+}
+.sheen {
+  overflow: hidden;
+}
+.sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #fff3cd14 28%,
+    #fffbe937 50%,
+    #fffbe910 62%,
+    transparent
+  );
+  transform: translateX(-145%) skewX(-26deg);
+}
+.dialog .submit:disabled[aria-busy="true"] {
+  opacity: 0.9;
+  cursor: progress;
+  letter-spacing: 0.035em;
+  text-transform: none;
+}
+.submit svg {
+  flex: none;
+}
+.dialog form fieldset:has([role="alert"]) {
+  gap: 13px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .face {
+    animation: pulse 2.5s ease-in-out infinite;
+    transition:
+      transform 0.34s cubic-bezier(0.2, 0.86, 0.34, 1.48),
+      background 0.23s ease;
+  }
+  .face::before {
+    animation: depth 2.5s ease-in-out infinite;
+  }
+  .face::after {
+    animation: ripple 2.5s cubic-bezier(0.24, 0.55, 0.25, 1) infinite;
+  }
+  .sheen::before {
+    animation: sweep 4s ease-in-out infinite;
+  }
+  .trigger:is([data-paused], [aria-expanded="true"]) .face,
+  .trigger:is([data-paused], [aria-expanded="true"]) .face::before,
+  .trigger:is([data-paused], [aria-expanded="true"]) .face::after,
+  .trigger:is([data-paused], [aria-expanded="true"]) .sheen::before {
+    animation-play-state: paused;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    button.trigger[aria-haspopup]:hover .face {
+      transform: translateY(-3px);
+    }
+  }
+  button.trigger[aria-haspopup]:active .face,
+  .dialog .submit:not(:disabled):active,
+  .actions button:active {
+    transform: translateY(1px) scale(0.945);
+    transition: transform 0.09s ease-out;
+  }
+}
+@keyframes pulse {
+  50% {
+    scale: 1.05;
+  }
+}
+@keyframes depth {
+  50% {
+    opacity: 0.49;
+  }
+}
+@keyframes ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.65;
+  }
+  80%,
+  100% {
+    transform: scale(1.105, 1.62);
+    opacity: 0;
+  }
+}
+@keyframes sweep {
+  0%,
+  10% {
+    transform: translateX(-145%) skewX(-26deg);
+  }
+  38%,
+  100% {
+    transform: translateX(330%) skewX(-26deg);
+  }
+}
+
+/* A single native dialog retains focus and the backdrop across both states.
+   The stationary top layer lets the particles span the entire viewport. */
+dialog.dialog[open]:is(
+    [data-phase="leaving"],
+    [data-phase="success"]
+  )::backdrop {
+  background: #17200f99;
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+/* WebKit can report support without painting blur on a native backdrop.
+   The dialog itself is in the top layer and stays sharp. */
+@supports (-webkit-backdrop-filter: blur(1px)) and selector(:has(*)) {
+  main:has(.dialog[open]:not([data-phase="form"])) {
+    filter: blur(8px);
+    transition: filter 0.5s ease;
+  }
+  dialog.dialog[open]:not([data-phase="form"])::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+dialog.dialog[open][data-phase="success"] {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.card {
+  position: relative;
+  width: min(92vw, 465px);
+  max-height: 92vh;
+  max-height: calc(
+    94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(28px, 4.8vh, 44px) clamp(23px, 7vw, 43px) 36px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  outline: 1px solid color-mix(in srgb, var(--edge) 60%, transparent);
+  outline-offset: -8px;
+  background: var(--rsvp-background, var(--ground, var(--light)));
+  box-shadow: 0 26px 85px -22px #0b150a80;
+  text-align: center;
+  font-family: var(--plain, inherit);
+  color: var(--ink, inherit);
+  overflow-wrap: anywhere;
+}
+.dialog .card .close {
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  border-radius: 50%;
+}
+.medallion {
+  position: relative;
+  margin: 0 auto 16px;
+  width: clamp(68px, 10vh, 86px);
+  aspect-ratio: 1;
+  color: var(--accent);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff9, transparent 79%);
+  box-shadow: 0 5px 15px -10px var(--accent);
+}
+.medallion svg {
+  width: 100%;
+  height: 100%;
+}
+.tick {
+  stroke: var(--primary);
+  stroke-dasharray: 1;
+}
+.medallion::before,
+.medallion::after,
+.particles [data-shape="star"] {
+  clip-path: polygon(
+    50% 0,
+    60% 38%,
+    100% 50%,
+    60% 62%,
+    50% 100%,
+    40% 62%,
+    0 50%,
+    40% 38%
+  );
+}
+.medallion::before,
+.medallion::after {
+  content: "";
+  background: var(--edge);
+  position: absolute;
+  right: -10px;
+  top: 0;
+  width: 17px;
+  height: 22px;
+}
+.medallion::after {
+  left: -8px;
+  top: 75%;
+  width: 12px;
+  height: 15px;
+}
+.card .title {
+  margin: 0;
+  outline: none;
+  font: 600 clamp(27px, 8.5vw, 39px)/1.08 var(--type, var(--serif));
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.dialog .card .thanks {
+  margin: 14px auto 0;
+  font: 500 clamp(14px, 3.7vw, 15px)/1.65 var(--plain, sans-serif);
+  text-wrap: pretty;
+}
+.ornament {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  margin: 16px 0 8px;
+}
+.ornament::before,
+.ornament::after {
+  content: "";
+  height: 1px;
+  width: 24%;
+  background: linear-gradient(to right, transparent, var(--edge));
+}
+.ornament::after {
+  transform: rotate(180deg);
+}
+.ornament i {
+  width: 7px;
+  height: 7px;
+  background: var(--edge);
+  transform: rotate(45deg);
+}
+.event strong {
+  display: block;
+  font: 400 clamp(30px, 9vw, 39px)/1.26 var(--script, var(--type, var(--serif)));
+  color: var(--primary);
+  text-wrap: balance;
+}
+.event time {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.details {
+  margin: 12px auto;
+  font-size: 14px;
+}
+.details summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 700;
+  min-height: 44px;
+}
+.details summary::-webkit-details-marker {
+  display: none;
+}
+.details summary:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.details[open] svg {
+  transform: rotate(180deg);
+}
+.details ol {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 10px;
+  list-style: decimal;
+  text-align: left;
+  padding-left: 22px;
+}
+.details code {
+  display: block;
+  font-size: 12px;
+}
+.actions a {
+  display: inline-block;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-weight: 700;
+}
+.dialog .actions p {
+  font-size: 13px;
+  margin-block: 6px 16px;
+}
+@media (max-height: 680px) {
+  .card {
+    padding-block: 22px 26px;
+  }
+  .medallion {
+    width: 58px;
+    margin-bottom: 10px;
+  }
+  .ornament,
+  .details {
+    margin-block: 6px;
+  }
+  .ornament img {
+    width: 34px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open]::backdrop {
+    transition:
+      background-color 0.45s,
+      -webkit-backdrop-filter 0.5s,
+      backdrop-filter 0.5s;
+  }
+  .dialog[data-phase="leaving"] {
+    animation: leave 0.21s ease-in forwards;
+    pointer-events: none;
+  }
+  .card {
+    animation: unfold 0.58s cubic-bezier(0.16, 0.82, 0.28, 1) backwards;
+  }
+  .medallion {
+    animation: pop 0.64s 0.16s cubic-bezier(0.18, 0.8, 0.32, 1) backwards;
+  }
+  .tick {
+    animation: draw 0.46s 0.48s cubic-bezier(0.45, 0, 0.2, 1) backwards;
+  }
+  .medallion::before,
+  .medallion::after {
+    animation: glint 0.82s 0.91s backwards;
+  }
+  .medallion::after {
+    animation-delay: 1.04s;
+  }
+  .card :is(.title, .thanks, .event, .details, .actions) {
+    animation: rise 0.53s cubic-bezier(0.22, 0.75, 0.28, 1) backwards;
+  }
+  .card .title {
+    animation-delay: 0.94s;
+  }
+  .card .thanks {
+    animation-delay: 1.06s;
+  }
+  .card .event {
+    animation-delay: 1.18s;
+  }
+  .card .details {
+    animation-delay: 1.3s;
+  }
+  .card .actions {
+    animation-delay: 1.42s;
+  }
+  .card :is(.details, .actions):focus-within {
+    animation: none;
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.48);
+  }
+  56% {
+    opacity: 1;
+    transform: scale(1.075);
+  }
+  80% {
+    transform: scale(0.983);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes glint {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-45deg);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.28);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(13px);
+  }
+}
+
+.particles {
+  --confetti-1: var(--rsvp-confetti-1, var(--olive, var(--primary)));
+  --confetti-2: var(--rsvp-confetti-2, var(--edge));
+  --confetti-3: var(--rsvp-confetti-3, var(--light));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.particles[data-theme="kids"] {
+  --confetti-4: var(--rsvp-confetti-4, var(--primary));
+  --confetti-5: var(--rsvp-confetti-5, var(--accent));
+}
+@supports (color: oklch(from red l c h)) {
+  .particles[data-theme="kids"] {
+    --confetti-4: var(
+      --rsvp-confetti-4,
+      oklch(from var(--primary) 0.75 0.15 calc(h + 65))
+    );
+    --confetti-5: var(
+      --rsvp-confetti-5,
+      oklch(from var(--accent) 0.8 0.15 calc(h - 55))
+    );
+  }
+}
+.particles i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 12px;
+  background: currentColor;
+  border-radius: 1px;
+}
+.particles [data-shape="petal"] {
+  border-radius: 80% 0 80% 0;
+}
+.particles [data-shape="disc"],
+.particles [data-shape="light"] {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.particles [data-shape="light"] {
+  width: 4px;
+  height: 4px;
+  box-shadow: 0 0 7px 2px currentColor;
+}
+.particles [data-shape="star"] {
+  width: 13px;
+  height: 16px;
+}
+.particles[data-theme="debutante"] i {
+  filter: drop-shadow(0 0 4px currentColor);
+}

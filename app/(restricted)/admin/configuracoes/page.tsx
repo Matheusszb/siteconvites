@@ -17,11 +17,13 @@ export default async function Settings() {
             : "Número inválido"}
         </p>
         <p>
-          Proteção Turnstile ·{" "}
+          Proteção das confirmações ·{" "}
           {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY &&
           process.env.TURNSTILE_SECRET_KEY
-            ? "Configurada"
-            : "Pendente"}
+            ? "Cloudflare Turnstile"
+            : process.env.NEXT_PUBLIC_RSVP_BOTID === "1"
+              ? "Vercel BotID básico"
+              : "Pendente"}
         </p>
         <p>Configure as integrações nas variáveis de ambiente do projeto.</p>
       </section>

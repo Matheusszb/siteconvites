@@ -7,6 +7,11 @@
   --type: "Cormorant Garamond", Georgia, serif;
   --script: "Great Vibes", cursive;
   --plain: "Manrope Variable", sans-serif;
+  --rsvp-primary: #414f2d;
+  --rsvp-background:
+    url("/convites/valeria-e-thiago/peonia-superior.webp") -34px -34px / min(38vw, 154px) auto no-repeat,
+    url("/convites/valeria-e-thiago/peonia-inferior.webp") right -42px bottom -46px / 120px auto no-repeat,
+    var(--ground);
   --grain: url("/convites/valeria-e-thiago/papel.webp");
   --ground:
     linear-gradient(
@@ -440,15 +445,16 @@
   text-wrap: balance;
 }
 .wedding :global(.btn) {
-  background: #414f2d;
+  background: var(--rsvp-primary);
   color: #fffbef;
-  border-color: #414f2d;
+  border-color: var(--rsvp-primary);
+}
+.reply button[aria-haspopup="dialog"] {
   margin-top: 8cqw;
 }
 .wedding :global(.btn):hover {
   background: #56623a;
   filter: none;
-  transform: translateY(-1px);
 }
 .reply small,
 .wedding dialog,
@@ -650,38 +656,6 @@
   top: 6px;
   right: 5px;
 }
-.reply dialog:has([data-receipt]) h2 {
-  display: none;
-}
-.reply [data-receipt] {
-  text-align: center;
-  align-items: center;
-  gap: 14px;
-  padding-top: 5px;
-  outline: none;
-}
-.reply [data-receipt] :is(p, li) {
-  overflow-wrap: anywhere;
-  max-width: 100%;
-}
-.reply [data-receipt] h3 {
-  font: 600 30px/1.1 var(--type);
-}
-.reply [data-receipt] ol {
-  list-style: decimal;
-  text-align: left;
-  padding-left: 22px;
-  max-width: 100%;
-}
-.reply [data-receipt] img {
-  margin-inline: auto;
-}
-.reply dialog:has([data-receipt]) {
-  background:
-    url("/convites/valeria-e-thiago/peonia-superior.webp") -35px -35px/130px
-      auto no-repeat,
-    var(--ground);
-}
 @media (prefers-reduced-motion: no-preference) {
   .wedding [data-reveal] {
     transition:
@@ -692,7 +666,7 @@
     opacity: 0;
     transform: translateY(30px) scale(0.97);
   }
-  .reply dialog[open] {
+  .reply dialog[open][data-phase="form"] {
     animation: enter 0.33s ease-out;
   }
   @supports (animation-timeline: view()) {

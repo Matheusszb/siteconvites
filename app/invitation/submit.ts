@@ -1,14 +1,35 @@
 "use server";
 import { ready, eventById, service } from "@/lib/db";
 import { available } from "@/lib/registry";
-import { EventRow, group, Result, site } from "@/lib/model";
+import { EventRow, group, site } from "@/lib/model";
+import { publicRequestKey } from "@/lib/rsvp-key";
 import { whatsapp } from "@/lib/whatsapp";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 async function challenge(token: string) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!token || !secret || token.length > 2048) return false;
   try {
+    if (process.env.NEXT_PUBLIC_RSVP_BOTID === "1") {
+      if (
+        secret ||
+        process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
+        process.env.VERCEL !== "1" ||
+        process.env.NODE_ENV !== "production"
+      )
+        return false;
+      const { checkBotId } = await import("botid/server");
+      const verdict = await checkBotId({
+        advancedOptions: { checkLevel: "basic" },
+      });
+      return verdict.isHuman && !verdict.isBot;
+    }
+    if (
+      !token ||
+      !secret ||
+      !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
+      token.length > 2048
+    )
+      return false;
     const res = await fetch(
       "https://challenges.cloudflare.com/turnstile/v0/siteverify",
       {
@@ -27,7 +48,15 @@ async function challenge(token: string) {
     return false;
   }
 }
-export async function submit(data: unknown): Promise<Result> {
+export type Confirmation = Pick<EventRow, "kind" | "hosts" | "starts_at"> & {
+  code: string;
+  names: string[];
+  url?: string;
+};
+
+export async function submit(
+  data: unknown,
+): Promise<Confirmation | { error: string }> {
   const parsed = group
     .extend({
       manual: z.boolean(),
@@ -48,12 +77,14 @@ export async function submit(data: unknown): Promise<Result> {
         "Não foi possível validar a verificação de segurança. Tente novamente.",
     };
   const db = service();
-  const { data: e } = await db
+  const { data: e, error: readError } = await db
     .from("events")
     .select("*")
     .eq("id", id)
     .eq("slug", slug)
     .maybeSingle();
+  if (readError)
+    return { error: "Não foi possível consultar o evento. Tente novamente." };
   if (!e || (!manual && !available(e as EventRow)))
     return {
       error:
@@ -66,22 +97,30 @@ export async function submit(data: unknown): Promise<Result> {
     slug_check: slug,
     names,
     tel,
-    request_key,
+    request_key: manual ? request_key : publicRequestKey(e.id, names, tel),
     actor,
   });
-  if (error || !code)
+  if (error?.message === "conflict")
+    return {
+      error:
+        "Já existe um registro com esses dados. Confira os nomes ou fale com os responsáveis pelo evento.",
+    };
+  if (error || typeof code !== "string" || !code)
     return {
       error:
         error?.message === "capacity"
           ? "Não há vagas suficientes para esse grupo."
           : error?.message === "closed"
             ? "Confirmações encerradas."
-            : "Não foi possível confirmar a gravação. Confira com os responsáveis antes de reenviar.",
+            : "Não foi possível confirmar a gravação. Tente novamente com os mesmos dados.",
     };
   if (manual) revalidatePath("/painel", "layout");
   return {
     code,
     names,
+    kind: e.kind,
+    hosts: e.hosts,
+    starts_at: e.starts_at,
     url: manual ? undefined : whatsapp(e as EventRow, names, tel),
   };
 }

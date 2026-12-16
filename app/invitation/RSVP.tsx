@@ -1,10 +1,11 @@
 "use client";
 import { Modal, Phone } from "../forms";
 import { useState, useRef, useEffect } from "react";
-import { group, Result } from "@/lib/model";
-import { submit } from "./submit";
-import { LoaderCircle, Minus, Plus } from "lucide-react";
-import Image from "next/image";
+import { group } from "@/lib/model";
+import { submit, type Confirmation } from "./submit";
+import { LoaderCircle, Minus, Plus, X } from "lucide-react";
+import Receipt from "./Receipt";
+import s from "./rsvp.module.css";
 import Script from "next/script";
 type Props = {
   id: string;
@@ -55,83 +56,44 @@ function Fields({
   preview,
   wedding,
   closed,
-}: Props) {
+  onSaved,
+}: Props & { onSaved?: (result: Confirmation) => void }) {
   const [n, count] = useState(1),
     [names, set] = useState<string[]>([]),
-    [state, report] = useState<Result>({}),
+    [error, setError] = useState(""),
+    [code, setCode] = useState(""),
     [busy, lock] = useState(false),
     [attempt, retry] = useState(0);
   const uid = useRef(""),
     sending = useRef(false);
   const receipt = useRef<HTMLDivElement>(null);
+  const alert = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
-    if (state.code) {
+    if (error) alert.current?.scrollIntoView({ block: "center" });
+  }, [error]);
+  useEffect(() => {
+    if (code) {
       receipt.current?.focus({ preventScroll: true });
       receipt.current?.closest("dialog")?.scrollTo(0, 0);
     }
-  }, [state.code]);
-  if (state.code)
+  }, [code]);
+  if (manual && code)
     return (
-      <div
-        className="stack"
-        role="status"
-        ref={receipt}
-        tabIndex={-1}
-        data-receipt
-      >
-        {wedding ? (
-          <>
-            <Image
-              unoptimized
-              src={wedding.seal}
-              width={86}
-              height={115}
-              alt="V & T"
-            />
-            <h3>Presença confirmada com sucesso!</h3>
-            <p>
-              Estamos muito felizes em compartilhar esse momento especial com
-              você!
-            </p>
-            <strong>Quantidade de pessoas: {state.names?.length}</strong>
-            <ol>
-              {state.names?.map((name, index) => (
-                <li key={index}>{name}</li>
-              ))}
-            </ol>
-          </>
-        ) : (
-          <h3>Presença registrada!</h3>
-        )}
+      <div className="stack" role="status" ref={receipt} tabIndex={-1}>
+        <h3>Presença registrada!</h3>
         <p>
           Código de confirmação
           <br />
-          {state.code}
+          {code}
         </p>
-        {state.url && (
-          <>
-            <p>
-              Para enviar a mensagem, toque em Enviar no WhatsApp. Sua presença
-              já está registrada.
-            </p>
-            <a
-              className="btn"
-              href={state.url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {wedding
-                ? "Enviar confirmação pelo WhatsApp"
-                : "Continuar no WhatsApp"}
-            </a>
-          </>
-        )}
       </div>
     );
+
   async function send(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
     if (sending.current || closed) return;
-    const f = new FormData(ev.currentTarget);
+    const form = ev.currentTarget;
+    const f = new FormData(form);
     uid.current ||= crypto.randomUUID();
     const parsed = group.safeParse({
       names: Array.from({ length: n }, (_, i) => names[i] || ""),
@@ -139,57 +101,43 @@ function Fields({
       request_key: uid.current,
     });
     if (!parsed.success)
-      return report({
-        error:
-          "Preencha todos os nomes e um telefone brasileiro válido com DDD.",
-      });
+      return setError(
+        "Preencha todos os nomes e um telefone brasileiro válido com DDD.",
+      );
     if (preview)
-      return report({
-        error: "Prévia sem gravação. Nenhuma confirmação foi enviada.",
-      });
+      return setError("Prévia sem gravação. Nenhuma confirmação foi enviada.");
     const token = String(f.get("cf-turnstile-response") || "");
-    if (!manual && !token)
-      return report({
-        error: key
+    if (!manual && !token && process.env.NEXT_PUBLIC_RSVP_BOTID !== "1")
+      return setError(
+        key
           ? "Conclua a verificação de segurança."
           : "Confirmação indisponível. Consulte os responsáveis.",
-      });
+      );
     sending.current = true;
+    setError("");
     lock(true);
     try {
-      const payload = parsed.data;
-      if (!manual) {
-        const hash = await crypto.subtle.digest(
-          "SHA-256",
-          new TextEncoder().encode(
-            JSON.stringify([id, payload.names, payload.tel]),
-          ),
-        );
-        const k = "mts-" + Array.from(new Uint8Array(hash)).join("-");
-        try {
-          payload.request_key = sessionStorage.getItem(k) || uid.current;
-          sessionStorage.setItem(k, payload.request_key);
-        } catch {}
-      }
       const result = await submit({
-        ...payload,
+        ...parsed.data,
         manual,
         id,
         slug,
         token,
         website: f.get("website"),
       });
-      report(result);
-      if (result.url) window.open(result.url, "_blank", "noopener,noreferrer");
+      if ("error" in result) {
+        setError(result.error);
+      } else {
+        if (manual) setCode(result.code);
+        else if (form.closest("dialog")?.open) onSaved?.(result);
+        return;
+      }
     } catch {
-      report({
-        error: "Falha de conexão. Tente novamente com os mesmos dados.",
-      });
-    } finally {
-      sending.current = false;
-      lock(false);
-      retry((x) => x + 1);
+      setError("Falha de conexão. Tente novamente com os mesmos dados.");
     }
+    sending.current = false;
+    lock(false);
+    retry((x) => x + 1);
   }
   return (
     <form method="post" className="stack" onSubmit={send}>
@@ -252,17 +200,26 @@ function Fields({
           </small>
         )}
         {!manual && !preview && key && <Challenge attempt={attempt} />}
-        {state.error && <p role="alert">{state.error}</p>}
+        {error && (
+          <p role="alert" ref={alert}>
+            {error}
+          </p>
+        )}
         {closed && (
           <p role="status">
             O período de confirmação de presença foi encerrado.
           </p>
         )}
-        <button className="btn" disabled={closed} aria-busy={busy}>
+        <button
+          className={manual ? "btn" : "btn " + s.submit}
+          disabled={busy || closed}
+          aria-busy={busy}
+          aria-live="polite"
+        >
           {busy ? (
             <>
               <LoaderCircle aria-hidden className="animate-spin" size={18} />
-              Registrando…
+              {manual ? "Registrando…" : "Confirmando presença..."}
             </>
           ) : manual ? (
             "Adicionar à lista"
@@ -276,13 +233,116 @@ function Fields({
     </form>
   );
 }
-export default function RSVP(props: Props) {
+function InvitationRSVP(props: Props) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const [confirmation, save] = useState<Confirmation>();
+  const [revealed, reveal] = useState(false);
+
+  useEffect(() => {
+    const button = trigger.current;
+    if (!button || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      button.toggleAttribute("data-paused", !entry.isIntersecting);
+    });
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [props.closed]);
+
+  useEffect(() => {
+    if (!confirmation) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      reveal(true);
+      return;
+    }
+    // Keep the form mounted and locked until its exit finishes.
+    const timer = setTimeout(() => reveal(true), 210);
+    return () => clearTimeout(timer);
+  }, [confirmation]);
+
+  function close() {
+    dialog.current?.close();
+  }
   return (
-    <Modal
-      hideTrigger={props.closed}
-      title={props.manual ? "Adicionar convidados" : "Confirmar Presença"}
-    >
-      <Fields {...props} />
-    </Modal>
+    <>
+      {!props.closed && (
+        <button
+          type="button"
+          className={s.trigger}
+          ref={trigger}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={(ev) => {
+            const panel = dialog.current!;
+            panel.style.setProperty(
+              "--button-color",
+              getComputedStyle(ev.currentTarget.firstElementChild!)
+                .backgroundColor,
+            );
+            setOpen(true);
+            panel.showModal();
+            panel.scrollTop = 0;
+          }}
+        >
+          <span className={"btn " + s.face}>
+            <span className={s.sheen} aria-hidden />
+            Confirmar Presença
+          </span>
+        </button>
+      )}
+      <dialog
+        ref={dialog}
+        className={s.dialog}
+        aria-label={revealed ? "Presença confirmada!" : "Confirmar Presença"}
+        data-phase={revealed ? "success" : confirmation ? "leaving" : "form"}
+        onClose={() => {
+          setOpen(false);
+          save(undefined);
+          reveal(false);
+          trigger.current?.focus({ preventScroll: true });
+        }}
+      >
+        {revealed && confirmation ? (
+          <Receipt
+            result={confirmation}
+            seal={props.wedding?.seal}
+            close={close}
+          />
+        ) : (
+          <>
+            <button
+              type="button"
+              className="close"
+              aria-label="Fechar"
+              onClick={close}
+            >
+              <X />
+            </button>
+            <h2>Confirmar Presença</h2>
+            {open && (
+              <Fields
+                {...props}
+                onSaved={(result) => {
+                  save(result);
+                  if (result.url)
+                    window.open(result.url, "_blank", "noopener,noreferrer");
+                }}
+              />
+            )}
+          </>
+        )}
+      </dialog>
+    </>
   );
+}
+
+export default function RSVP(props: Props) {
+  if (props.manual)
+    return (
+      <Modal title="Adicionar convidados" hideTrigger={props.closed}>
+        <Fields {...props} />
+      </Modal>
+    );
+  return <InvitationRSVP {...props} />;
 }

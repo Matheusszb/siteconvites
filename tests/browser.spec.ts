@@ -77,6 +77,31 @@ test("apresentação, acesso e prévia", async ({ page }) => {
 });
 
 const url = origin + "/previa/valeria-e-thiago";
+test("o botão pulsa sem mover a área de toque e respeita movimento reduzido", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(url + "?modo=capa");
+  const trigger = page.getByRole("button", {
+    name: "Confirmar Presença",
+    exact: true,
+  });
+  await trigger.scrollIntoViewIfNeeded();
+  const face = trigger.locator(".btn");
+  await expect(face).toHaveCSS("animation-duration", "2.5s");
+  await expect(trigger).toHaveCSS("animation-name", "none");
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(face).toHaveCSS("animation-play-state", "paused");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(face).toHaveCSS("animation-name", "none");
+  await trigger.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
 test("atalhos, calendário e endereço no celular", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(url + "?modo=capa");
@@ -209,6 +234,8 @@ test("formulário em tela estreita valida grupos sem enviar a prévia", async ({
       await inputs.nth(i).fill("Teste " + String.fromCharCode(65 + i));
     await submit.click();
     await expect(dialog.getByRole("alert")).toContainText("sem gravação");
+    await expect(dialog.locator("[data-receipt], [data-shape]")).toHaveCount(0);
+    await expect(submit).toBeEnabled();
     await expect(tel).toHaveValue("(11) 98888-7777");
     expect(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(
       true,
