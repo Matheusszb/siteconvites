@@ -12,6 +12,7 @@ import { date, zone } from "@/lib/model";
 import catalog from "@/lib/catalog.json";
 import Countdown from "@/app/Countdown";
 import Intro from "@/app/invitation/Intro";
+import { Modal } from "@/app/forms";
 import {
   CalendarLink,
   CalendarMonth,
@@ -170,12 +171,10 @@ export default function Wedding({
                     <MailCheck />
                     Presença
                   </Jump>
-                  {!demo && (
-                    <Jump href="#presentes">
-                      <Gift />
-                      Presentes
-                    </Jump>
-                  )}
+                  <Jump href="#presentes">
+                    <Gift />
+                    Presentes
+                  </Jump>
                 </nav>
                 <Art part="left" />
               </section>
@@ -232,27 +231,45 @@ export default function Wedding({
                 </div>
                 <Art part="right" />
               </section>
-              {!demo && (
-                <section
-                  id="presentes"
-                  className={s.gifts}
-                  aria-labelledby="gift-title"
-                >
-                  <div data-reveal>
-                    <Gift
-                      className={s.giftIcon}
-                      size={36}
-                      strokeWidth={1.2}
-                      aria-hidden
-                    />
-                    <p className={s.giftCaption}>
-                      Com carinho, para o nosso novo lar
-                    </p>
-                    <h2 id="gift-title">Sugestões de presentes</h2>
-                    <p>
-                      Sua presença é o nosso maior presente. Se desejar nos
-                      presentear, preparamos algumas sugestões com carinho.
-                    </p>
+              <section
+                id="presentes"
+                className={s.gifts}
+                aria-labelledby="gift-title"
+              >
+                <div data-reveal>
+                  <Gift
+                    className={s.giftIcon}
+                    size={36}
+                    strokeWidth={1.2}
+                    aria-hidden
+                  />
+                  <p className={s.giftCaption}>
+                    Com carinho, para o nosso novo lar
+                  </p>
+                  <h2 id="gift-title">Sugestões de presentes</h2>
+                  <p>
+                    Sua presença é o nosso maior presente. Se desejar nos
+                    presentear, preparamos algumas sugestões com carinho.
+                  </p>
+                  {demo ? (
+                    <Modal
+                      title="Sugestões de presentes"
+                      triggerClass={s.giftButton}
+                      button={
+                        <>
+                          <Gift size={22} aria-hidden />
+                          Ver sugestões de presentes
+                          <ArrowUpRight size={19} aria-hidden />
+                        </>
+                      }
+                    >
+                      <p>
+                        Este é um exemplo da seção de presentes. No seu convite,
+                        o botão abre a lista que você escolher para o seu
+                        evento.
+                      </p>
+                    </Modal>
+                  ) : (
                     <a
                       className={s.giftButton}
                       href="https://noivos.casar.com/valeria-e-thiago-2027-01-16"
@@ -263,10 +280,14 @@ export default function Wedding({
                       Ver sugestões de presentes
                       <ArrowUpRight size={19} aria-hidden />
                     </a>
-                    <small>A lista abre em uma nova aba no Casar.com.</small>
-                  </div>
-                </section>
-              )}
+                  )}
+                  <small>
+                    {demo
+                      ? "Demonstração da lista de presentes."
+                      : "A lista abre em uma nova aba no Casar.com."}
+                  </small>
+                </div>
+              </section>
               <section id="presenca" className={s.reply}>
                 <Art part="base" />
                 <div data-reveal>

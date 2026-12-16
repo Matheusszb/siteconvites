@@ -398,6 +398,18 @@
   font: 400 11px/1.6 var(--plain);
   color: #ead7b7;
 }
+.gifts dialog {
+  text-align: left;
+  color: var(--ink);
+  background: var(--ground);
+}
+.gifts dialog h2 {
+  font-size: 28px;
+  padding-right: 40px;
+}
+.gifts dialog p:not(.giftCaption) {
+  color: var(--ink);
+}
 @media (prefers-reduced-motion: no-preference) {
   .giftButton {
     transition:
