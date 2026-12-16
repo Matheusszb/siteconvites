@@ -149,8 +149,8 @@ export default function Wedding({
               <section id="celebracao" className={s.verse}>
                 <Art part="right" />
                 <blockquote data-reveal>
-                  “Para que o povo veja e saiba, e todos vejam e saibam, que a
-                  mão do SENHOR fez isso.”<cite>Isaías 41:20</cite>
+                  “Para que todos vejam e saibam, considerem e juntamente
+                  entendam que a mão do Senhor fez isso.”<cite>Isaías 41:20</cite>
                 </blockquote>
                 <Divider />
                 <p data-reveal>{message}</p>
