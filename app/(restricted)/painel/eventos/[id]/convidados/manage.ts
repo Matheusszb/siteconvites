@@ -4,10 +4,15 @@ import { name, phone, Result } from "@/lib/model";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 export async function manage(_: Result, f: FormData): Promise<Result> {
-  if (f.get("op") === "cancel" && f.get("confirmed") !== "yes")
-    return { error: "Confirme o cancelamento." };
+  if (
+    ["cancel", "delete"].includes(String(f.get("op"))) &&
+    f.get("confirmed") !== "yes"
+  )
+    return { error: "Confirme a operação." };
   const { db, event } = await eventById(String(f.get("event")));
-  const op = z.enum(["edit", "cancel", "attendance"]).parse(f.get("op")),
+  const op = z
+      .enum(["edit", "cancel", "attendance", "delete"])
+      .parse(f.get("op")),
     gid = z.uuid().parse(f.get("guest"));
   const parsed = z.object({ name, phone }).safeParse(Object.fromEntries(f));
   if (op === "edit" && !parsed.success)
@@ -23,6 +28,7 @@ export async function manage(_: Result, f: FormData): Promise<Result> {
   if (error)
     return { error: "Não foi possível atualizar. Recarregue a lista." };
   revalidatePath("/painel", "layout");
+  revalidatePath("/admin", "layout");
   return op === "edit" ? { message: "Dados atualizados." } : {};
 }
 

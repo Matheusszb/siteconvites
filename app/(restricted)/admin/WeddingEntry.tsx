@@ -6,9 +6,17 @@ import { reviewOnly } from "@/lib/registry";
 import { ExternalLink } from "lucide-react";
 import s from "./WeddingEntry.module.css";
 import { Form } from "@/app/forms";
-import { connectWedding } from "./wedding";
+import { connectWedding, disconnectWedding } from "./wedding";
+import { rows, clients } from "@/lib/db";
 
-export default function WeddingEntry({ event }: { event?: EventRow }) {
+export default async function WeddingEntry({ event }: { event?: EventRow }) {
+  const members = event ? await rows("event_members", event.id) : [];
+  const people = members.length ? await clients() : [];
+  const linked = members.length > 0;
+  const names = members.map(
+    (m) =>
+      people.find((p) => p.id === m.user_id)?.name || "Responsável cadastrado",
+  );
   const url = event ? "/c/" + slug + "?preview=1" : "/previa/" + slug;
   const status = event
     ? event.status === "active" && reviewOnly(slug)
@@ -55,13 +63,29 @@ export default function WeddingEntry({ event }: { event?: EventRow }) {
             </Link>
           )}
         </div>
-        {!reviewOnly(slug) && (
+        <div className={s.membership}>
+          <p>
+            {linked
+              ? "Vinculado a " + names.join(", ")
+              : "Sem responsáveis vinculados"}
+          </p>
           <Form
-            action={connectWedding}
-            label="Ativar e vincular Valéria e Thiago"
-            finishOnSuccess
-          />
-        )}
+            key={linked ? "linked" : "unlinked"}
+            action={linked ? disconnectWedding : connectWedding}
+            label={
+              linked ? "Desvincular responsáveis" : "Vincular Valéria e Thiago"
+            }
+            warning={
+              linked
+                ? "Desvincular os responsáveis deste convite? Eles deixarão de ter acesso ao painel deste evento. O convite e as confirmações serão mantidos."
+                : undefined
+            }
+          >
+            {event && (
+              <input type="hidden" name="updated_at" value={event.updated_at} />
+            )}
+          </Form>
+        </div>
       </div>
     </section>
   );

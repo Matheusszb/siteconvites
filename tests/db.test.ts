@@ -99,6 +99,7 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
   assert.equal(await scalar("select count(*) from events"), 1);
   assert.equal(await scalar("select count(*) from guests"), 3);
   assert.equal(await scalar("select count(*) from notifications"), 2);
+
   assert.equal(
     await scalar("select distinct phone from rsvp_submissions"),
     "11988887777",
@@ -228,6 +229,67 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
   assert.equal(await scalar("select count(*) from guests"), 6);
   assert.equal(await scalar("select count(*) from rsvp_submissions"), 2);
   assert.equal(await scalar("select count(*) from notifications"), 2);
+  const large = await scalar(
+    "select id from rsvp_submissions where quantity=5",
+  );
+  const lead = await scalar(
+    `select id from guests where submission_id='${large}' and position=1`,
+  );
+  await as(c);
+  await assert.rejects(
+    sql(`select manage_guest('${wedding}','${lead}','delete')`),
+    /denied/,
+  );
+  await as(b);
+  await sql(`select manage_guest('${wedding}','${lead}','delete')`);
+  assert.equal(
+    await scalar(`select quantity from rsvp_submissions where id='${large}'`),
+    4,
+  );
+  assert.equal(
+    await scalar(`select contact from rsvp_submissions where id='${large}'`),
+    "Bia",
+  );
+  assert.equal(
+    await scalar(
+      `select string_agg(position::text,',' order by position) from guests where submission_id='${large}'`,
+    ),
+    "1,2,3,4",
+  );
+  const newLead = await scalar(
+    `select id from guests where submission_id='${large}' and position=1`,
+  );
+  await sql(`select manage_guest('${wedding}','${newLead}','cancel')`);
+  await sql(
+    `select manage_guest('${wedding}','${newLead}','edit','Bia Atualizada','11988886666')`,
+  );
+  assert.equal(
+    await scalar(`select contact from rsvp_submissions where id='${large}'`),
+    "Bia Atualizada",
+  );
+  for (const guest of (
+    await db.query<{ id: string }>(
+      `select id from guests where submission_id='${large}' order by position`,
+    )
+  ).rows)
+    await sql(`select manage_guest('${wedding}','${guest.id}','delete')`);
+  assert.equal(await scalar("select count(*) from guests"), 1);
+  assert.equal(await scalar("select count(*) from rsvp_submissions"), 1);
+  assert.equal(await scalar("select count(*) from notifications"), 1);
+  await as(a);
+  await sql(
+    `select save_event(to_jsonb(e),'{}'::uuid[]) from events e where id='${wedding}'`,
+  );
+  await as(b);
+  assert.equal(await scalar("select count(*) from events"), 0);
+  await as(a);
+  await sql(
+    `select save_event(to_jsonb(e),array['${b}']::uuid[]) from events e where id='${wedding}'`,
+  );
+  await as(b);
+  assert.equal(await scalar("select count(*) from events"), 1);
+  assert.equal(await scalar("select status from events"), "active");
+  await sql("reset role;set role service_role");
   await sql(
     `delete from rsvp_submissions where event_id='${wedding}' and id='${removeId}'`,
   );

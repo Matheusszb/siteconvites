@@ -139,49 +139,61 @@ export default function List({
                         value={String(!g.attended)}
                       />
                     </Form>
-                    <Modal title="Editar convidado" button="Editar">
-                      <Form action={manage} label="Salvar alterações">
-                        {fields}
-                        <input type="hidden" name="op" value="edit" />
-                        <label>
-                          Nome completo
-                          <input required name="name" defaultValue={g.name} />
-                        </label>
-                        <Phone label="Telefone do grupo" value={r?.phone} />
-                      </Form>
-                      <Form
-                        action={manage}
-                        label="Cancelar confirmação do grupo"
-                        warning={
-                          "Cancelar a confirmação de todo o grupo de " +
-                          r?.contact +
-                          " (" +
-                          r?.quantity +
-                          " pessoas)?"
-                        }
-                      >
-                        {fields}
-                        <input type="hidden" name="op" value="cancel" />
-                      </Form>
-                    </Modal>
                   </div>
                 )}
-                {g.position === 1 && r && (
+                <Modal title="Editar convidado" button="Editar">
+                  <Form action={manage} label="Salvar alterações">
+                    {fields}
+                    <input type="hidden" name="op" value="edit" />
+                    <label>
+                      Nome completo
+                      <input required name="name" defaultValue={g.name} />
+                    </label>
+                    <Phone label="Telefone do grupo" value={r?.phone} />
+                  </Form>
                   <Form
-                    action={removeGroup}
-                    label="Excluir confirmação"
+                    action={manage}
+                    label="Cancelar confirmação do grupo"
                     warning={
-                      "Excluir permanentemente a confirmação de " +
-                      r.contact +
-                      " e os " +
-                      r.quantity +
-                      " nomes deste grupo? Esta ação não pode ser desfeita."
+                      "Cancelar a confirmação de todo o grupo de " +
+                      r?.contact +
+                      " (" +
+                      r?.quantity +
+                      " pessoas)?"
                     }
                   >
-                    <input type="hidden" name="event" value={event.id} />
-                    <input type="hidden" name="submission" value={r.id} />
+                    {fields}
+                    <input type="hidden" name="op" value="cancel" />
                   </Form>
-                )}
+                  {g.position === 1 && r && (
+                    <Form
+                      action={removeGroup}
+                      label="Excluir grupo inteiro"
+                      warning={
+                        "Excluir permanentemente a confirmação de " +
+                        r.contact +
+                        " e os " +
+                        r.quantity +
+                        " nomes deste grupo? Esta ação não pode ser desfeita."
+                      }
+                    >
+                      <input type="hidden" name="event" value={event.id} />
+                      <input type="hidden" name="submission" value={r.id} />
+                    </Form>
+                  )}
+                </Modal>
+                <Form
+                  action={manage}
+                  label="Excluir convidado"
+                  warning={
+                    "Excluir permanentemente " +
+                    g.name +
+                    "? Apenas esta pessoa será removida. Se for a última do grupo, a confirmação também será excluída."
+                  }
+                >
+                  {fields}
+                  <input type="hidden" name="op" value="delete" />
+                </Form>
               </div>
             </article>
           );

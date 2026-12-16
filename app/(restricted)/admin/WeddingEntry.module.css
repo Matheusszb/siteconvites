@@ -30,6 +30,19 @@
 .entry > div > form .btn {
   width: 100%;
 }
+.membership {
+  margin-top: 18px;
+  border-top: 1px solid #e7e5dd;
+  padding-top: 14px;
+}
+.entry .membership > p {
+  font-size: 14px;
+  margin-bottom: 12px;
+  color: #36573c;
+}
+.membership :global(.btn) {
+  width: 100%;
+}
 .entry > div h2 {
   font: 600 clamp(27px, 3vw, 36px)/1.18 var(--serif);
   margin: 5px 0 16px;
