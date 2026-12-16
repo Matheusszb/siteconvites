@@ -13,8 +13,11 @@ export async function authenticate(_: Result, f: FormData): Promise<Result> {
     mode = f.get("mode"),
     password = String(f.get("password") || "");
   if (mode === "new") {
-    if (password.length < 12 || password !== f.get("confirm"))
-      return { error: "Use pelo menos 12 caracteres e repita a mesma senha." };
+    if (
+      !newPassword.safeParse(password).success ||
+      password !== f.get("confirm")
+    )
+      return { error: "Use de 12 a 128 caracteres e repita a mesma senha." };
     const token = f.get("token"),
       type = f.get("type");
     if (

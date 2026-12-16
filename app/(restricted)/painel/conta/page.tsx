@@ -2,6 +2,7 @@ import { access } from "@/lib/db";
 import { accessLabel, usesUsername } from "@/lib/client-login";
 import { changePassword } from "@/app/auth";
 import { Form, Password } from "@/app/forms";
+export const metadata = { title: "Minha conta" };
 export default async function Account() {
   const { p } = await access();
   return (

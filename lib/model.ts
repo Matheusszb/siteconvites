@@ -1,6 +1,6 @@
 import { z } from "zod";
 export const site = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://convitesmtsarts.vercel.app"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://mtsconvites.vercel.app"
 ).replace(/\/$/, "");
 export const zone = "America/Sao_Paulo";
 export function date(s: string, time = false) {

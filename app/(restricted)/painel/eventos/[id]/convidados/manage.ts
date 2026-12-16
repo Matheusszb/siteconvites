@@ -10,10 +10,15 @@ export async function manage(_: Result, f: FormData): Promise<Result> {
   )
     return { error: "Confirme a operação." };
   const { db, event } = await eventById(String(f.get("event")));
-  const op = z
-      .enum(["edit", "cancel", "attendance", "delete"])
-      .parse(f.get("op")),
-    gid = z.uuid().parse(f.get("guest"));
+  const input = z
+    .object({
+      op: z.enum(["edit", "cancel", "attendance", "delete"]),
+      guest: z.uuid(),
+    })
+    .safeParse(Object.fromEntries(f));
+  if (!input.success)
+    return { error: "Operação ou convidado inválido. Recarregue a lista." };
+  const { op, guest: gid } = input.data;
   const parsed = z.object({ name, phone }).safeParse(Object.fromEntries(f));
   if (op === "edit" && !parsed.success)
     return { error: "Confira o nome e o telefone com DDD." };

@@ -190,11 +190,12 @@ export async function save(_: Result, f: FormData): Promise<Result> {
 export async function remove(_: Result, f: FormData): Promise<Result> {
   const { db } = await access(true);
   if (f.get("confirmed") !== "yes") return { error: "Confirme a exclusão." };
-  const id = z.uuid().parse(f.get("id"));
+  const id = z.uuid().safeParse(f.get("id"));
+  if (!id.success) return { error: "Convite inválido. Recarregue a lista." };
   const { error } = await db
     .from("events")
     .delete()
-    .eq("id", id)
+    .eq("id", id.data)
     .select()
     .single();
   if (error) return { error: "Não foi possível excluir o evento." };
