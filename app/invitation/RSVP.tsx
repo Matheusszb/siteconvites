@@ -1,6 +1,6 @@
 "use client";
 import { Modal, Phone } from "../forms";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import { group } from "@/lib/model";
 import { submit, type Confirmation } from "./submit";
 import { LoaderCircle, Minus, Plus, X } from "lucide-react";
@@ -59,7 +59,7 @@ function Fields({
   onSaved,
 }: Props & { onSaved?: (result: Confirmation) => void }) {
   const [n, count] = useState(1),
-    [names, set] = useState<string[]>([]),
+    [invalid, setInvalid] = useState<number | "tel" | null>(null),
     [error, setError] = useState(""),
     [code, setCode] = useState(""),
     [busy, lock] = useState(false),
@@ -68,8 +68,18 @@ function Fields({
     sending = useRef(false);
   const receipt = useRef<HTMLDivElement>(null);
   const alert = useRef<HTMLParagraphElement>(null);
+  const errorId = useId();
+  function clearError() {
+    setInvalid(null);
+    setError("");
+  }
   useEffect(() => {
-    if (error) alert.current?.scrollIntoView({ block: "center" });
+    if (!error || !alert.current) return;
+    const field = alert.current
+      .closest("form")
+      ?.querySelector<HTMLInputElement>('input[aria-invalid="true"]');
+    field?.focus({ preventScroll: true });
+    (field ?? alert.current).scrollIntoView({ block: "center" });
   }, [error]);
   useEffect(() => {
     if (code) {
@@ -96,14 +106,32 @@ function Fields({
     const f = new FormData(form);
     uid.current ||= crypto.randomUUID();
     const parsed = group.safeParse({
-      names: Array.from({ length: n }, (_, i) => names[i] || ""),
+      names: f.getAll("guest"),
       tel: f.get("phone"),
       request_key: uid.current,
     });
-    if (!parsed.success)
+    if (!parsed.success) {
+      const [field, index] = parsed.error.issues[0].path;
+      if (field === "names" && typeof index === "number") {
+        setInvalid(index);
+        const who = index
+          ? "o nome do acompanhante " + index
+          : manual
+            ? "o nome do responsável"
+            : "seu nome";
+        return setError(
+          "Informe " + who + " com pelo menos duas letras e sem números.",
+        );
+      }
+      if (field === "tel") {
+        setInvalid("tel");
+        return setError("Informe o telefone com DDD, como (32) 98888-7777.");
+      }
       return setError(
-        "Preencha todos os nomes e um telefone brasileiro válido com DDD.",
+        "Não foi possível validar o grupo. Reabra o formulário e tente novamente.",
       );
+    }
+    setInvalid(null);
     if (preview)
       return setError("Prévia sem gravação. Nenhuma confirmação foi enviada.");
     const token = String(f.get("cf-turnstile-response") || "");
@@ -139,8 +167,24 @@ function Fields({
     lock(false);
     retry((x) => x + 1);
   }
+  const warning = error && (
+    <p
+      role="alert"
+      id={errorId}
+      ref={alert}
+      className={invalid !== null ? s.fieldError : undefined}
+    >
+      {error}
+    </p>
+  );
   return (
-    <form method="post" className="stack" onSubmit={send}>
+    <form
+      method="post"
+      className="stack"
+      noValidate
+      onSubmit={send}
+      onInput={clearError}
+    >
       <fieldset disabled={busy} className="stack">
         <legend>
           {manual
@@ -154,7 +198,10 @@ function Fields({
             type="button"
             aria-label="Diminuir"
             disabled={n <= 1}
-            onClick={() => count(n - 1)}
+            onClick={() => {
+              clearError();
+              count(n - 1);
+            }}
           >
             <Minus />
           </button>
@@ -163,34 +210,46 @@ function Fields({
             type="button"
             aria-label="Aumentar"
             disabled={n >= limit}
-            onClick={() => count(n + 1)}
+            onClick={() => {
+              clearError();
+              count(n + 1);
+            }}
           >
             <Plus />
           </button>
         </div>
         {Array.from({ length: n }, (_, i) => (
-          <label key={i}>
-            {i
-              ? "Nome completo do acompanhante " + i
-              : manual
-                ? "Nome completo do responsável"
-                : "Seu nome completo"}
-            <input
-              required
-              minLength={2}
-              maxLength={120}
-              value={names[i] || ""}
-              onChange={(e) => {
-                const next = [...names];
-                next[i] = e.target.value;
-                set(next);
-              }}
-            />
-          </label>
+          <div key={i}>
+            <label>
+              {i
+                ? "Nome completo do acompanhante " + i
+                : manual
+                  ? "Nome completo do responsável"
+                  : "Seu nome completo"}
+              <input
+                name="guest"
+                autoComplete={i || manual ? "off" : "name"}
+                aria-invalid={invalid === i || undefined}
+                aria-describedby={invalid === i ? errorId : undefined}
+                required
+                minLength={2}
+                maxLength={120}
+              />
+            </label>
+            {invalid === i && warning}
+          </div>
         ))}
-        <Phone
-          label={manual ? "Telefone do grupo" : "Seu telefone / WhatsApp"}
-        />
+        <div>
+          <Phone
+            label={
+              manual
+                ? "Telefone do grupo"
+                : "Seu telefone / WhatsApp" + (n > 1 ? " (um por grupo)" : "")
+            }
+            errorId={invalid === "tel" ? errorId : undefined}
+          />
+          {invalid === "tel" && warning}
+        </div>
         <input name="website" hidden autoComplete="off" tabIndex={-1} />
         {!manual && (
           <small>
@@ -200,11 +259,7 @@ function Fields({
           </small>
         )}
         {!manual && !preview && key && <Challenge attempt={attempt} />}
-        {error && (
-          <p role="alert" ref={alert}>
-            {error}
-          </p>
-        )}
+        {invalid === null && warning}
         {closed && (
           <p role="status">
             O período de confirmação de presença foi encerrado.

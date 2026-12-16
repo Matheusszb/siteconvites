@@ -17,8 +17,16 @@ export const digits = (s: string) => s.replace(/\D/g, "");
 export const commercialWhatsApp = digits(
   process.env.NEXT_PUBLIC_COMMERCIAL_WHATSAPP?.trim() || "32984821127",
 ).replace(/^55(?=\d{10,11}$)/, "");
+// Strip dialing prefixes before formatting. A national DDD can itself be 55.
+function nationalNumber(s: string) {
+  const n = digits(s);
+  if (/^55\d{10,11}$/.test(n)) return n.slice(2);
+  if (s.trimStart().startsWith("+")) return "+" + n;
+  return n.replace(/^0(?=[1-9]\d{9,10}$)/, "");
+}
 export const mask = (s: string) => {
-  const n = digits(s).slice(0, 11);
+  const n = nationalNumber(s);
+  if (n.startsWith("+")) return n;
   return n.length <= 2
     ? n
     : "(" +
@@ -28,8 +36,9 @@ export const mask = (s: string) => {
 };
 export const phone = z
   .string()
-  .regex(/^[0-9() -]+$/)
-  .transform(digits)
+  .trim()
+  .regex(/^\+?[0-9() .-]+$/)
+  .transform(nationalNumber)
   .refine(
     (n) =>
       /^(?:1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])(?:9\d{8}|[2-5]\d{7})$/.test(
@@ -39,6 +48,7 @@ export const phone = z
 export const name = z
   .string()
   .trim()
+  .overwrite((s) => s.replace(/\s+/gu, " "))
   .min(2)
   .max(120)
   .regex(/^\p{L}[\p{L}\p{M} .’'-]+$/u);

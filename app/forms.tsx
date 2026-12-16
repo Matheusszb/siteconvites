@@ -91,6 +91,7 @@ export function Phone({
   label = "Telefone",
   field = "phone",
   optional = false,
+  errorId = "",
 }) {
   const [v, set] = useState(mask(value || ""));
   return (
@@ -100,6 +101,8 @@ export function Phone({
         type="tel"
         name={field}
         autoComplete="tel-national"
+        aria-invalid={errorId ? true : undefined}
+        aria-describedby={errorId || undefined}
         placeholder="(11) 99999-9999"
         required={!optional}
         value={v}

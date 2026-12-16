@@ -63,6 +63,9 @@
 .dialog form fieldset:has([role="alert"]) {
   gap: 13px;
 }
+.fieldError {
+  padding-top: 9px;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .face {

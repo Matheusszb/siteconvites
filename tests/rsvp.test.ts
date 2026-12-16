@@ -2,7 +2,38 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { publicRequestKey } from "../lib/rsvp-key";
 import { celebrationStyle } from "../app/invitation/celebration";
-import { group } from "../lib/model";
+import { group, mask, phone } from "../lib/model";
+
+test("dois convidados usam o mesmo contato nacional, com ou sem prefixo", () => {
+  const request_key = crypto.randomUUID();
+  for (const raw of [
+    "32988887777",
+    "032988887777",
+    "+55 (32) 98888-7777",
+    "5532988887777",
+  ]) {
+    assert.equal(phone.parse(raw), "32988887777");
+    assert.equal(mask(raw), "(32) 98888-7777");
+    let typed = "";
+    for (const digit of raw.replace(/[^\d+]/g, "")) typed = mask(typed + digit);
+    const result = group.parse({
+      names: ["Ana Luísa", "José\u00a0Silva"],
+      tel: typed,
+      request_key,
+    });
+    assert.deepEqual(result.names, ["Ana Luísa", "José Silva"]);
+    assert.equal(result.tel, "32988887777");
+  }
+  assert.equal(mask("55987654321"), "(55) 98765-4321");
+  assert.equal(mask("+55 55 3333-4444"), "(55) 3333-4444");
+  for (const input of [
+    "329888877771",
+    "+1 3298888777",
+    "3298888",
+    "00988887777",
+  ])
+    assert(!phone.safeParse(mask(input)).success);
+});
 
 test("reenvio público usa a mesma chave por evento, nomes e telefone", () => {
   const id = crypto.randomUUID();

@@ -214,19 +214,33 @@ test("formulário em tela estreita valida grupos sem enviar a prévia", async ({
   await inputs.first().fill("99");
   await tel.fill("11988887777");
   await submit.click();
-  await expect(dialog.getByRole("alert")).toContainText("Preencha todos");
+  await expect(dialog.getByRole("alert")).toContainText("seu nome");
+  await expect(inputs.first()).toBeFocused();
   await inputs.first().fill("Ana Souza");
   await tel.fill("1198");
   await submit.click();
-  await expect(dialog.getByRole("alert")).toContainText("Preencha todos");
+  await expect(dialog.getByRole("alert")).toContainText("telefone com DDD");
+  await expect(tel).toBeFocused();
   await tel.fill("11988887777");
-  for (const n of [1, 3, 5, 20]) {
+  for (const n of [1, 2, 3, 5, 20]) {
     while ((await inputs.count()) < n + 1) await more.click();
     await expect(inputs).toHaveCount(n + 1);
     await expect(inputs.first()).toHaveValue("Ana Souza");
+    if (n === 2) {
+      await tel.fill("+55 (32) 98888-7777");
+      await expect(tel).toHaveValue("(32) 98888-7777");
+      await inputs.nth(1).fill("Teste 2");
+      await submit.click();
+      await expect(dialog.getByRole("alert")).toContainText("acompanhante 1");
+      await expect(inputs.nth(1)).toBeFocused();
+      await inputs.nth(1).fill("João Gonçalves");
+      await submit.click();
+      await expect(dialog.getByRole("alert")).toContainText("sem gravação");
+      await tel.fill("11988887777");
+    }
     if (n === 3) {
       await submit.click();
-      expect(await inputs.nth(1).evaluate((el) => el.matches(":invalid"))).toBe(
+      expect(await inputs.nth(2).evaluate((el) => el.matches(":invalid"))).toBe(
         true,
       );
     }
