@@ -4,6 +4,8 @@ import {
   MapPin,
   CalendarDays,
   MailCheck,
+  Gift,
+  ArrowUpRight,
 } from "lucide-react";
 import Image from "next/image";
 import { date, zone } from "@/lib/model";
@@ -168,6 +170,12 @@ export default function Wedding({
                     <MailCheck />
                     Presença
                   </Jump>
+                  {!demo && (
+                    <Jump href="#presentes">
+                      <Gift />
+                      Presentes
+                    </Jump>
+                  )}
                 </nav>
                 <Art part="left" />
               </section>
@@ -224,6 +232,41 @@ export default function Wedding({
                 </div>
                 <Art part="right" />
               </section>
+              {!demo && (
+                <section
+                  id="presentes"
+                  className={s.gifts}
+                  aria-labelledby="gift-title"
+                >
+                  <div data-reveal>
+                    <Gift
+                      className={s.giftIcon}
+                      size={36}
+                      strokeWidth={1.2}
+                      aria-hidden
+                    />
+                    <p className={s.giftCaption}>
+                      Com carinho, para o nosso novo lar
+                    </p>
+                    <h2 id="gift-title">Sugestões de presentes</h2>
+                    <p>
+                      Sua presença é o nosso maior presente. Se desejar nos
+                      presentear, preparamos algumas sugestões com carinho.
+                    </p>
+                    <a
+                      className={s.giftButton}
+                      href="https://noivos.casar.com/valeria-e-thiago-2027-01-16"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Gift size={22} aria-hidden />
+                      Ver sugestões de presentes
+                      <ArrowUpRight size={19} aria-hidden />
+                    </a>
+                    <small>A lista abre em uma nova aba no Casar.com.</small>
+                  </div>
+                </section>
+              )}
               <section id="presenca" className={s.reply}>
                 <Art part="base" />
                 <div data-reveal>
