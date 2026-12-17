@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { EventRow } from "./model";
 import { slug as weddingSlug } from "@/app/c/valeria-e-thiago/details";
 import catalog from "./catalog.json";
+import { beachSlug } from "./beach";
 
 type Source = Pick<EventRow, "id" | "slug" | "kind" | "hosts">;
 
@@ -31,6 +32,7 @@ export function toModel(row: Source) {
     hosts: row.hosts,
     kind: row.kind,
     olive,
+    beach: row.slug === beachSlug,
     cover,
     video,
   };

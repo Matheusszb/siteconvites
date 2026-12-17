@@ -26,7 +26,7 @@ declare global {
   }
 }
 const key = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-function Challenge({ attempt }: { attempt: number }) {
+export function Challenge({ attempt }: { attempt: number }) {
   const el = useRef<HTMLDivElement>(null),
     [loaded, set] = useState(false);
   useEffect(() => {

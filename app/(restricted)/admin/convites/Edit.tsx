@@ -5,6 +5,7 @@ import { labels, local, EventRow } from "@/lib/model";
 import { pages, reviewOnly } from "@/lib/registry";
 import { save, remove } from "../actions";
 import Share from "@/app/modelos/Share";
+import { beachSlug } from "@/lib/beach";
 import { modelPath } from "@/lib/portfolio";
 export default async function Edit({
   e,
@@ -30,6 +31,12 @@ export default async function Edit({
     members = e ? await rows("event_members", e.id) : [];
   return (
     <div className="box stack">
+      {values?.slug === beachSlug && (
+        <p>
+          Para liberar as rotas de navegação, substitua a região pelo endereço
+          completo da casa.
+        </p>
+      )}
       <section>
         <h2>Modelos criados</h2>
         <p>

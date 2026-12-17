@@ -3,6 +3,26 @@ import { eventById, service } from "@/lib/db";
 import { name, phone, Result } from "@/lib/model";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { answers, beachSlug } from "@/lib/beach";
+export async function updateAnswers(_: Result, f: FormData): Promise<Result> {
+  const { event } = await eventById(String(f.get("event")));
+  const input = answers
+    .extend({ submission: z.uuid() })
+    .safeParse(Object.fromEntries(f));
+  if (!input.success || event.slug !== beachSlug)
+    return { error: "Revise as respostas do grupo." };
+  const { arrival, guess, submission } = input.data;
+  const { error } = await service()
+    .from("rsvp_submissions")
+    .update({ arrival, guess: guess || null })
+    .eq("id", submission)
+    .eq("event_id", event.id)
+    .select("id")
+    .single();
+  if (error) return { error: "Não foi possível atualizar o grupo." };
+  revalidatePath("/painel", "layout");
+  return { message: "Respostas atualizadas." };
+}
 export async function manage(_: Result, f: FormData): Promise<Result> {
   if (
     ["cancel", "delete"].includes(String(f.get("op"))) &&

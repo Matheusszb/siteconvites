@@ -5,6 +5,8 @@ import { Modal, Phone, Form } from "@/app/forms";
 import RSVP from "@/app/invitation/RSVP";
 import { manage, removeGroup } from "./manage";
 import { Download } from "lucide-react";
+import { arrivals, beachSlug } from "@/lib/beach";
+import { updateAnswers } from "./manage";
 export default function List({
   guests,
   list,
@@ -18,9 +20,12 @@ export default function List({
     [filter, choose] = useState(""),
     [error, warn] = useState("");
   const groups = new Map(list.map((r) => [r.id, r]));
+  const beach = event.slug === beachSlug;
+  const [arrival, setArrival] = useState("");
   const filtered = guests
     .filter(
       (g) =>
+        (!arrival || groups.get(g.submission_id)?.arrival === arrival) &&
         g.name
           .toLocaleLowerCase("pt-BR")
           .includes(search.trim().toLocaleLowerCase("pt-BR")) &&
@@ -49,6 +54,9 @@ export default function List({
             g.attended ? "Sim" : "Não",
             String(r?.quantity ?? ""),
             r?.created_at ? date(r.created_at, true) : "",
+            ...(beach
+              ? [r?.arrival ? arrivals[r.arrival] : "", r?.guess || ""]
+              : []),
           ];
         }),
       );
@@ -77,10 +85,26 @@ export default function List({
             <option value="absent">Ainda não chegaram</option>
           </select>
         </label>
+        {beach && (
+          <label>
+            Previsão de chegada
+            <select
+              value={arrival}
+              onChange={(e) => setArrival(e.target.value)}
+            >
+              <option value="">Todas</option>
+              {Object.entries(arrivals).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       <div className="actions">
         <RSVP manual slug={event.slug} limit={event.per_group} id={event.id} />
-        {["PDF", "XLSX"].map((t) => (
+        {(beach ? ["PDF", "CSV", "XLSX"] : ["PDF", "XLSX"]).map((t) => (
           <button
             disabled={!filtered.length}
             key={t}
@@ -110,6 +134,8 @@ export default function List({
             <article key={g.id} className="row">
               <div>
                 <h3>{g.name}</h3>
+                {beach && r?.arrival && <p>Chegada · {arrivals[r.arrival]}</p>}
+                {beach && r?.guess && <p>Palpite · {r.guess}</p>}
                 <p>
                   Grupo de {r?.contact} · {mask(r?.phone || "")}
                 </p>
@@ -151,6 +177,40 @@ export default function List({
                     </label>
                     <Phone label="Telefone do grupo" value={r?.phone} />
                   </Form>
+                  {beach && r && (
+                    <Form
+                      action={updateAnswers}
+                      label="Salvar respostas do grupo"
+                    >
+                      <input type="hidden" name="event" value={event.id} />
+                      <input type="hidden" name="submission" value={r.id} />
+                      <label>
+                        Chegada
+                        <select
+                          required
+                          name="arrival"
+                          defaultValue={r.arrival ?? ""}
+                        >
+                          <option disabled value="">
+                            Selecione
+                          </option>
+                          {Object.entries(arrivals).map(([k, v]) => (
+                            <option key={k} value={k}>
+                              {v}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Palpite sobre a surpresa
+                        <input
+                          name="guess"
+                          defaultValue={r.guess ?? ""}
+                          maxLength={400}
+                        />
+                      </label>
+                    </Form>
+                  )}
                   <Form
                     action={manage}
                     label="Cancelar confirmação do grupo"

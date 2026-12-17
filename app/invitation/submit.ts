@@ -4,6 +4,7 @@ import { available } from "@/lib/registry";
 import { EventRow, group, site } from "@/lib/model";
 import { publicRequestKey } from "@/lib/rsvp-key";
 import { whatsapp } from "@/lib/whatsapp";
+import { arrivals, answers, beachSlug } from "@/lib/beach";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 async function challenge(token: string) {
@@ -92,14 +93,22 @@ export async function submit(
     };
   if (names.length > e.per_group)
     return { error: "O grupo excede o limite do evento." };
-  const { data: code, error } = await db.rpc("record_group", {
-    eid: id,
-    slug_check: slug,
-    names,
-    tel,
-    request_key: manual ? request_key : publicRequestKey(e.id, names, tel),
-    actor,
-  });
+  const beach = !manual && slug === beachSlug;
+  const extra = beach ? answers.safeParse(data).data : undefined;
+  if (beach && !extra)
+    return { error: "Revise a previsão de chegada e o palpite." };
+  const { data: code, error } = await db.rpc(
+    extra ? "record_beach_group" : "record_group",
+    {
+      eid: id,
+      names,
+      tel,
+      request_key: manual ? request_key : publicRequestKey(e.id, names, tel),
+      ...(extra
+        ? { arrival_choice: extra.arrival, prediction: extra.guess || null }
+        : { slug_check: slug, actor }),
+    },
+  );
   if (error?.message === "conflict")
     return {
       error:
@@ -115,12 +124,21 @@ export async function submit(
             : "Não foi possível confirmar a gravação. Tente novamente com os mesmos dados.",
     };
   if (manual) revalidatePath("/painel", "layout");
+  let url = manual ? undefined : whatsapp(e as EventRow, names, tel);
+  if (extra && url)
+    url += encodeURIComponent(
+      "\nChegada: " +
+        arrivals[extra.arrival] +
+        (extra.guess ? "\nPalpite: " + extra.guess : "") +
+        "\nCódigo: " +
+        code,
+    );
   return {
     code,
     names,
     kind: e.kind,
     hosts: e.hosts,
     starts_at: e.starts_at,
-    url: manual ? undefined : whatsapp(e as EventRow, names, tel),
+    url,
   };
 }

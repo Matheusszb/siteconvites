@@ -81,6 +81,38 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
     `select save_event('{"title":"Teste","kind":"Teste","slug":"teste","hosts":"QA","venue":"Local","address":"Rua X","starts_at":"2099-01-01","deadline":"2098-01-01","status":"active","accepting":true,"capacity":3,"per_group":2}',array['${b}','${d}']::uuid[])`,
   );
   const k = crypto.randomUUID();
+  const beach = await scalar(
+    "select id from events where slug='eremilson-e-carlos'",
+  );
+  const toast = (id = beach, arrival = "morning") =>
+    `select record_beach_group('${id}',array['Ana','Bia'],'11912345678','${k}','${arrival}','Viagem')`;
+  await sql("reset role; set role anon");
+  await assert.rejects(sql(toast()), /permission denied/);
+  await sql("reset role; set role service_role");
+  assert.equal(
+    await scalar(`select visible from invitation_models where id='${beach}'`),
+    false,
+  );
+  await assert.rejects(sql(toast()), /closed/);
+  await assert.rejects(sql(toast(e)), /missing/);
+  await sql(
+    `update events set status='active',starts_at='2099-02-01',deadline='2099-01-01' where id='${beach}'`,
+  );
+  await assert.rejects(sql(toast(beach, "invalid")), /check constraint/);
+  assert.equal(await scalar("select count(*) from guests"), 0);
+  const ticket = await scalar(toast());
+  assert.equal(await scalar(toast()), ticket);
+  await assert.rejects(sql(toast(beach, "start")), /conflict/);
+  assert.deepEqual(
+    (await db.query("select arrival,guess,quantity from rsvp_submissions"))
+      .rows,
+    [{ arrival: "morning", guess: "Viagem", quantity: 2 }],
+  );
+  await as(b);
+  assert.equal(await scalar("select count(*) from rsvp_submissions"), 0);
+  await sql(
+    `reset role; delete from rsvp_submissions where event_id='${beach}'`,
+  );
   const add = (names: string, key = crypto.randomUUID() as string) =>
     `select record_group('${e}','teste',array[${names}],'11988887777','${key}')`;
   await sql("reset role; set role anon");

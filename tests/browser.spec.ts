@@ -264,3 +264,48 @@ test("formulário em tela estreita valida grupos sem enviar a prévia", async ({
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
 });
+
+test("três brindes e revisão sem gravação na prévia móvel", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const writes: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.url().startsWith(origin + "/previa/"))
+      writes.push(r.url());
+  });
+  await page.goto(origin + "/previa/eremilson-e-carlos");
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await press("Viver essa experiência");
+  for (const label of [
+    "Vamos ao próximo brinde",
+    "Preparado para o último brinde?",
+    "Revelar meu convite",
+  ]) {
+    await press("Toque nas taças para brindar");
+    await press(label);
+  }
+  await press("Descobrir todos os detalhes");
+  await expect(page.getByRole("link", { name: "Waze" })).toHaveCount(0);
+  await press("Toque para descobrir");
+  await expect(
+    page.getByText("Sua presença já é um grande presente!"),
+  ).toBeVisible();
+  await press("Confirmar minha presença");
+  const modal = page.getByRole("dialog");
+  await modal.getByLabel("Nome completo").fill("Ana Silva");
+  await modal.getByLabel("Número de WhatsApp").fill("11988887777");
+  await modal.getByRole("combobox").selectOption("2");
+  await modal.getByLabel("Nome do acompanhante 1").fill("Pedro Silva");
+  await modal.getByLabel("Ainda vou decidir.").check();
+  await press("Revisar dados");
+  await expect(modal).toContainText("Pedro Silva");
+  await press("Simular confirmação");
+  await expect(modal).toContainText("SEM VALIDADE");
+  const download = page.waitForEvent("download");
+  await press("Salvar ingresso");
+  expect((await download).suggestedFilename()).toMatch(/\.png$/);
+  expect(writes).toEqual([]);
+});

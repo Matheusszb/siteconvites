@@ -4,6 +4,7 @@ import { sampleInfo, type Model } from "@/lib/portfolio";
 import Countdown from "@/app/Countdown";
 import Intro from "@/app/invitation/Intro";
 import Wedding from "@/app/c/valeria-e-thiago/Wedding";
+import Birthday from "@/app/c/eremilson-e-carlos/Birthday";
 import { model } from "../data";
 import DemoResponse from "../DemoResponse";
 import Share from "../Share";
@@ -98,7 +99,20 @@ export default async function Sample({ params }: Props) {
           </a>
         )}
       </header>
-      {item.olive && item.video ? (
+      {item.beach ? (
+        <Birthday
+          preview
+          e={{
+            ...info,
+            id: "",
+            venue: "Casa de praia",
+            address: "Praia do Forte, Mata de São João, BA",
+            per_group: 5,
+            accepting: false,
+          }}
+          demo={<DemoResponse deadline={info.deadline} />}
+        />
+      ) : item.olive && item.video ? (
         <Wedding
           preview
           e={{
