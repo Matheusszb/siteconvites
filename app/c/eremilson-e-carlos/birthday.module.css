@@ -420,38 +420,43 @@
 .seal {
   position: absolute;
   z-index: 1;
+  display: grid;
+  place-items: center;
   border: 1px solid #d9bc80ce;
-  background: #102b49de;
+  background: #102b49;
   color: #f2daaa;
   box-shadow:
     0 3px 15px #102b4940,
     inset 0 0 0 3px #102b49,
     inset 0 0 0 4px #d9bc8052;
-  transition: opacity 0.45s;
 }
+/* Anchor to the 720 × 1280 image, including the stills. The ivory
+   reveal covers these badges along with the final video frame. */
 .insignia {
-  top: 5.8%;
-  left: 4%;
-  width: clamp(45px, 14%, 74px);
+  top: 0.6%;
+  left: 1.1%;
+  width: max(40px, 13.5%);
   aspect-ratio: 1;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
+  border-radius: 32%;
 }
 .insignia .mark {
   width: 80%;
 }
 .seal {
-  bottom: 5.2%;
-  right: 4%;
-  font-size: clamp(9px, 1.3dvh, 13px);
-  padding: 0.65em 1.05em;
+  bottom: 0.55%;
+  right: 1.1%;
+  width: max(90px, 28%);
+  height: max(32px, 4.5%);
+  font-size: max(10px, calc(var(--film-width) * 0.03));
   letter-spacing: 0.14em;
   font-weight: 600;
-  border-radius: 3rem;
+  border-radius: 999px;
 }
-.stage[data-ending] :is(.insignia, .seal) {
-  opacity: 0;
+@media (max-height: 560px) {
+  .insignia,
+  .seal {
+    border-radius: 9px;
+  }
 }
 .stage[data-cinema] .skip {
   left: max(12px, env(safe-area-inset-left));
