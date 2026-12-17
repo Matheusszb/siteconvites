@@ -55,6 +55,51 @@ test("abertura em vídeo aceita apenas um brinde por rodada", async ({
   await expect(page.getByText("Descobrir todos os detalhes")).toBeVisible();
 });
 
+test("o toque inicia o vídeo mesmo com movimento reduzido e permite retomar uma cena bloqueada", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    // Simulate a browser that only grants playback inside the click handler.
+    const play = HTMLVideoElement.prototype.play;
+    let tapped = false;
+    document.addEventListener(
+      "click",
+      () => {
+        tapped = true;
+      },
+      true,
+    );
+    window.addEventListener("click", () => {
+      tapped = false;
+    });
+    HTMLVideoElement.prototype.play = function () {
+      if (!tapped)
+        return Promise.reject(new DOMException("Blocked", "NotAllowedError"));
+      return play.call(this);
+    };
+  });
+  await page.goto(origin + "/previa/eremilson-e-carlos");
+  await page.getByRole("button", { name: "Viver essa experiência" }).click();
+  const movie = page.locator("[data-active] video");
+  const moving = async () => {
+    await expect(movie).toHaveCSS("opacity", "1");
+    await expect
+      .poll(() => movie.evaluate((v: HTMLVideoElement) => v.currentTime))
+      .toBeGreaterThan(0.2);
+  };
+  await moving();
+  await movie.evaluate((v: HTMLVideoElement) => {
+    v.currentTime = v.duration - 0.2;
+  });
+  await page.getByRole("button", { name: "Reproduzir vídeo" }).click();
+  await expect(movie).toHaveAttribute("src", /02-chegada-casa\.mp4$/);
+  await moving();
+  await page.getByRole("button", { name: "Pular abertura" }).click();
+  await expect(page.getByText("Descobrir todos os detalhes")).toBeVisible();
+});
+
 test("apresentação, acesso e prévia", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -332,7 +377,8 @@ test("três brindes e revisão sem gravação na prévia móvel", async ({
   await page.goto(origin + "/previa/eremilson-e-carlos");
   const press = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
-  await press("Viver essa experiência");
+  await press("Ver sem vídeos");
+  await expect(page.locator("[data-active] video")).toHaveCount(0);
   for (const label of [
     "Vamos ao próximo brinde",
     "Preparado para o último brinde?",

@@ -297,6 +297,23 @@
   animation-delay: 1.96s;
   font-size: 15px;
 }
+.retry {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.withoutVideo {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.retry .withoutVideo {
+  background: #001f38db;
+  border-radius: 24px;
+}
 .skip {
   display: flex;
   align-items: center;
@@ -1013,6 +1030,7 @@
     scroll-behavior: auto !important;
   }
   .flash,
+  .gold:after,
   .pair:after {
     display: none;
   }

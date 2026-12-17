@@ -1,7 +1,7 @@
 "use client";
 import "@fontsource-variable/montserrat";
 import { useState, useEffect, useRef, useReducer } from "react";
-import { ArrowRight, Volume2, VolumeX, ChevronRight } from "lucide-react";
+import { ArrowRight, Volume2, VolumeX, ChevronRight, Play } from "lucide-react";
 import {
   art,
   template,
@@ -143,6 +143,13 @@ function Soundtrack(music: string) {
   };
 }
 
+function playClip(video: HTMLVideoElement) {
+  video.muted = true;
+  video.playsInline = true;
+  if (video.error) video.load();
+  return video.play();
+}
+
 function Words({ text }: { text: string }) {
   return text.split(" ").map((word, i) => (
     <span
@@ -174,7 +181,8 @@ export default function Birthday({
     sound = useRef<ReturnType<typeof Soundtrack> | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [ending, setEnding] = useState(false);
-  const [failed, setFailed] = useState<number | null>(null);
+  const [stills, setStills] = useState(false);
+  const [blocked, setBlocked] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [reduced, reduce] = useState(true);
   const mutedByGuest = useRef(false);
@@ -197,11 +205,29 @@ export default function Birthday({
         : -1;
   const scene = ready ? 3 : film;
   const cinema = scene >= 0;
-  const animated = !reduced;
-  const useFilm =
-    animated && film >= 0 && failed !== index && !!films[film]?.src;
+  const useFilm = !stills && film >= 0 && !!films[film]?.src;
+  const retry = useFilm && blocked === index && !ending;
   const upcoming = lobby ? 0 : story ? (round === 2 ? 4 : 3) : film + 1;
-  const next = () => dispatch({ from: index });
+  // Mobile browsers can require play() in the tap itself, before the transition.
+  function playFromTap(target: number) {
+    const v = video.current;
+    if (!v) return;
+    setBlocked(null);
+    void playClip(v).catch(() => {
+      if (video.current === v) setBlocked(target);
+    });
+  }
+  function start(withStills: boolean) {
+    if (leaving) return;
+    setStills(withStills);
+    if (!withStills) playFromTap(index + 1);
+    if (!playing && !mutedByGuest.current) toggle();
+    setLeaving(true);
+  }
+  function next() {
+    if (ready || (story && round === 2)) playFromTap(index + 1);
+    dispatch({ from: index });
+  }
   const date = new Date(e.starts_at)
     .toLocaleDateString("pt-BR", { timeZone: "America/Fortaleza" })
     .replaceAll("/", ".");
@@ -267,7 +293,7 @@ export default function Birthday({
     return () => clearTimeout(timer);
   }, [reveal, ending, reduced, index]);
   useEffect(() => {
-    if (film < 0 || ending) return;
+    if (film < 0 || ending || retry) return;
     const move = () => dispatch({ from: index });
     const strike = () => {
       if (struck.current === index) return;
@@ -281,25 +307,25 @@ export default function Birthday({
         stalled = 0,
         frame = 0,
         active = true;
-      const fallback = () => {
-        if (active) setFailed(index);
+      const requestTap = () => {
+        if (active) setBlocked(index);
       };
-      if (v.error) fallback();
-      else void v.play().catch(fallback);
+      if (v.paused) void playClip(v).catch(requestTap);
       const guard = setInterval(() => {
         if (document.hidden || v.ended) return;
-        if (v.paused && v.readyState >= 2) void v.play().catch(fallback);
+        if (v.paused && v.readyState >= 2) void playClip(v).catch(requestTap);
         if (v.currentTime === last) {
-          if (++stalled >= 5) fallback();
+          if (++stalled >= 8) requestTap();
         } else stalled = 0;
         last = v.currentTime;
       }, 1000);
       function sync() {
         if (clink && v.currentTime >= contactSeconds) strike();
-        else if (reveal && v.duration - v.currentTime <= 0.94) setEnding(true);
+        else if (reveal && !reduced && v.duration - v.currentTime <= 0.94)
+          setEnding(true);
         else frame = requestAnimationFrame(sync);
       }
-      if (clink || reveal) sync();
+      if (clink || (reveal && !reduced)) sync();
       return () => {
         active = false;
         clearInterval(guard);
@@ -316,7 +342,7 @@ export default function Birthday({
       clearTimeout(timer);
       clearTimeout(ring);
     };
-  }, [index, useFilm, film, clink, reveal, reduced, ending]);
+  }, [index, useFilm, film, clink, reveal, reduced, ending, retry]);
   useEffect(() => {
     if (ready) new Image().src = portraits[round];
   }, [ready, round, portraits]);
@@ -342,7 +368,8 @@ export default function Birthday({
             replay={() => {
               sound.current?.pause();
               setPlaying(false);
-              setFailed(null);
+              setStills(false);
+              setBlocked(null);
               setEnding(false);
               setLeaving(false);
               setCut(-1);
@@ -375,7 +402,7 @@ export default function Birthday({
                 // Keep the last frame under the next shot until its first frame has painted.
                 const previous =
                   i === scene - 1 && (scene < 3 || (ready && round === 0));
-                const preload = i === upcoming && animated && !clink && !ready;
+                const preload = i === upcoming && !stills && !clink && !ready;
                 if (!current && !previous && !preload) return null;
                 const play = current && useFilm;
                 return (
@@ -386,11 +413,13 @@ export default function Birthday({
                     data-past={previous || undefined}
                   >
                     <img alt="" src={poster} />
-                    {animated &&
+                    {!stills &&
                       (play || preload || previous || ready) &&
                       src && (
                         <video
-                          ref={play ? video : undefined}
+                          ref={
+                            current || (preload && !cinema) ? video : undefined
+                          }
                           src={src}
                           poster={poster}
                           playsInline
@@ -398,13 +427,15 @@ export default function Birthday({
                           preload={lobby ? "metadata" : "auto"}
                           onPlaying={(ev) => {
                             ev.currentTarget.style.opacity = "1";
+                            if (video.current === ev.currentTarget)
+                              setBlocked(null);
                           }}
                           onEnded={
                             play
                               ? () => (reveal ? setEnding(true) : next())
                               : undefined
                           }
-                          onError={play ? () => setFailed(index) : undefined}
+                          onError={play ? () => setBlocked(index) : undefined}
                           onTimeUpdate={
                             play && film < 3
                               ? (ev) => {
@@ -454,16 +485,35 @@ export default function Birthday({
                 </time>
                 <button
                   className={s.gold}
-                  onClick={() => {
-                    if (!playing && !mutedByGuest.current) toggle();
-                    setLeaving(true);
-                  }}
+                  disabled={!loaded || leaving}
+                  onClick={() => start(false)}
                 >
-                  Viver essa experiência <ArrowRight />
+                  Viver essa experiência {reduced ? <Play /> : <ArrowRight />}
+                </button>
+                {reduced && loaded && (
+                  <button
+                    className={s.withoutVideo}
+                    onClick={() => start(true)}
+                  >
+                    Ver sem vídeos
+                  </button>
+                )}
+              </div>
+            )}
+            {retry && (
+              <div className={s.retry}>
+                <button className={s.gold} onClick={() => playFromTap(index)}>
+                  <Play /> Reproduzir vídeo
+                </button>
+                <button
+                  className={s.withoutVideo}
+                  onClick={() => setStills(true)}
+                >
+                  Continuar sem vídeos
                 </button>
               </div>
             )}
-            {film >= 0 && film < 3 && (
+            {!retry && film >= 0 && film < 3 && (
               <p
                 key={film}
                 role="status"
