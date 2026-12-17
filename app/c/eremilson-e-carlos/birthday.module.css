@@ -31,7 +31,7 @@
   color: var(--blue);
   border-radius: 50px;
 }
-.root :is(a, button, input, select, textarea):focus-visible {
+.root :is(a, button, input, select, textarea, iframe):focus-visible {
   outline: 3px solid #19b7c5;
   outline-offset: 4px;
 }
@@ -1112,6 +1112,61 @@
   font-style: italic;
   font-size: clamp(32px, 4vw, 50px);
   color: var(--green);
+}
+.venueName {
+  font-weight: 650;
+  color: var(--green);
+}
+.address {
+  margin-top: -17px;
+  text-wrap: balance !important;
+}
+.locationMap {
+  display: block;
+  width: min(100%, 940px);
+  height: clamp(280px, 45svh, 410px);
+  border-radius: 18px;
+  border: 1px solid #a57934;
+  padding: 5px;
+  background: #fffaf0;
+  box-shadow: 0 10px 28px #102b4914;
+}
+.directions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: min(100%, 830px);
+  gap: 12px;
+}
+.directions .outline {
+  padding-inline: 6px;
+  gap: 8px;
+}
+.directions .outline:first-child {
+  background: var(--blue);
+  color: var(--light);
+  border-color: var(--blue);
+}
+.directions .outline svg {
+  width: 18px;
+}
+@media (max-width: 355px) {
+  .directions button svg {
+    display: none;
+  }
+}
+.copyNotice:empty {
+  margin-top: -22px;
+}
+@media (max-width: 800px) {
+  .directions {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 470px;
+    gap: 10px;
+  }
+  .directions .outline {
+    font-size: clamp(11px, 3.2vw, 13px);
+    gap: 5px;
+  }
 }
 .clock {
   position: relative;

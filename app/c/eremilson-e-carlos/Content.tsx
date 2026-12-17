@@ -6,6 +6,7 @@ import {
   GlassWater,
   CalendarPlus,
   MapPin,
+  Map,
   Share2,
   RotateCcw,
   ChevronLeft,
@@ -142,6 +143,7 @@ function calendar(e: Party) {
     "DTSTART:" + utc(new Date(e.starts_at)),
     "SUMMARY:Aniversário de Eremilson & Carlos",
     "LOCATION:" + place,
+    ...(e.location ? ["GEO:" + e.location.coordinates.replace(",", ";")] : []),
     "END:VEVENT",
     "END:VCALENDAR",
     "",
@@ -171,7 +173,8 @@ export default function Details({
   const [notice, setNotice] = useState(""),
     [floating, setFloat] = useState(false);
   const address = e.address.trim() === area ? "" : e.address.trim(),
-    q = encodeURIComponent(address);
+    pin = !demo && e.location,
+    q = encodeURIComponent(pin ? pin.coordinates : address);
   const open = !demo && (preview || accepting(e));
   function show() {
     panel.current?.showModal();
@@ -193,13 +196,22 @@ export default function Details({
   }
   useEffect(() => {
     const root = container.current!;
+    const venue = root.querySelector("." + s.venue);
     function scroll() {
+      const rect = venue?.getBoundingClientRect();
+      const nearMap =
+        rect &&
+        rect.top < window.innerHeight &&
+        rect.bottom > window.innerHeight - 110;
       setFloat(
         window.scrollY > window.innerHeight * 0.65 &&
+          !nearMap &&
           root.getBoundingClientRect().bottom > window.innerHeight + 170,
       );
     }
+    scroll();
     window.addEventListener("scroll", scroll, { passive: true });
+    window.addEventListener("resize", scroll);
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries)
         if (entry.isIntersecting) {
@@ -213,6 +225,7 @@ export default function Details({
     return () => {
       observer.disconnect();
       window.removeEventListener("scroll", scroll);
+      window.removeEventListener("resize", scroll);
     };
   }, []);
   const program = [
@@ -326,16 +339,37 @@ export default function Details({
           <h2>
             Nosso encontro será em {demo ? "Praia do Forte" : "Porto das Dunas"}
           </h2>
-          <p>
-            {e.venue} · {demo ? "Mata de São João, Bahia" : "Aquiraz, Ceará"}
+          <p className={s.venueName}>
+            {e.venue}
+            {!pin &&
+              (demo ? " · Mata de São João, Bahia" : " · Aquiraz, Ceará")}
           </p>
           {address ? (
             <>
-              <p>{address}</p>
-              <div className={s.actions}>
+              <p className={s.address}>{address}</p>
+              {pin && (
+                <iframe
+                  className={s.locationMap}
+                  title="Mapa da casa de praia em Porto das Dunas"
+                  src={
+                    "https://maps.google.com/maps?q=" +
+                    q +
+                    "&z=16&hl=pt-BR&output=embed"
+                  }
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  allowFullScreen
+                />
+              )}
+              <div className={pin ? s.directions : s.actions}>
                 <a
                   className={s.outline}
-                  href={"https://www.google.com/maps/search/?api=1&query=" + q}
+                  href={
+                    pin
+                      ? "https://www.google.com/maps/dir/?api=1&destination=" +
+                        q
+                      : "https://www.google.com/maps/search/?api=1&query=" + q
+                  }
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -344,19 +378,35 @@ export default function Details({
                 </a>
                 <a
                   className={s.outline}
-                  href={"https://waze.com/ul?q=" + q + "&navigate=yes"}
+                  href={
+                    "https://www.waze.com/ul?" +
+                    (pin ? "ll=" : "q=") +
+                    q +
+                    "&navigate=yes"
+                  }
                   target="_blank"
                   rel="noreferrer"
                 >
                   <Navigation />
                   Waze
                 </a>
+                {pin && (
+                  <a
+                    className={s.outline}
+                    href={pin.apple}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Map />
+                    Apple Maps
+                  </a>
+                )}
                 <button className={s.outline} onClick={() => share(true)}>
                   <Copy />
                   Copiar endereço
                 </button>
               </div>
-              <span role="status">
+              <span className={s.copyNotice} role="status">
                 {notice.startsWith("Endereço") && notice}
               </span>
             </>

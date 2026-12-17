@@ -11,6 +11,7 @@ export const area = "Porto das Dunas, Aquiraz, Ceará";
 export type Party = {
   id: string;
   address: string;
+  location?: { coordinates: string; apple: string };
   starts_at: string;
   venue: string;
   per_group: number;

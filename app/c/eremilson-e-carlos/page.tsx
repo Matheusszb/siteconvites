@@ -2,6 +2,7 @@ import { invitation } from "@/app/invitation/public";
 import { site } from "@/lib/model";
 import { beachSlug } from "@/lib/beach";
 import { folder } from "./details";
+import { withLocation } from "./location";
 import Birthday from "./Birthday";
 export const viewport = {
   width: "device-width",
@@ -32,6 +33,9 @@ export default async function Page({
 }) {
   const preview = (await searchParams).preview === "1";
   return (
-    <Birthday e={await invitation(beachSlug, preview)} preview={preview} />
+    <Birthday
+      e={withLocation(await invitation(beachSlug, preview))}
+      preview={preview}
+    />
   );
 }

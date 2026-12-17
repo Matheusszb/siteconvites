@@ -2,6 +2,10 @@ import { identity } from "@/lib/db";
 import { notFound } from "next/navigation";
 import Birthday from "@/app/c/eremilson-e-carlos/Birthday";
 import { proof } from "@/app/c/eremilson-e-carlos/details";
+import {
+  houseAddress,
+  withLocation,
+} from "@/app/c/eremilson-e-carlos/location";
 export const viewport = {
   width: "device-width",
   initialScale: 1,
@@ -19,5 +23,7 @@ export default async function Preview() {
     !(await identity())?.admin
   )
     notFound();
-  return <Birthday e={proof} preview />;
+  return (
+    <Birthday e={withLocation({ ...proof, address: houseAddress })} preview />
+  );
 }

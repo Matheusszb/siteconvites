@@ -342,7 +342,29 @@ test("três brindes e revisão sem gravação na prévia móvel", async ({
     await press(label);
   }
   await press("Descobrir todos os detalhes");
-  await expect(page.getByRole("link", { name: "Waze" })).toHaveCount(0);
+  const pin = "-3.851714%2C-38.391689";
+  const map = page.getByTitle("Mapa da casa de praia em Porto das Dunas");
+  await expect(map).toBeVisible();
+  await expect(map).toHaveAttribute(
+    "src",
+    "https://maps.google.com/maps?q=" + pin + "&z=16&hl=pt-BR&output=embed",
+  );
+  await expect(
+    page.getByText("Via Local, 19, Casa, Aquiraz, Ceará 61700-000"),
+  ).toBeVisible();
+  for (const [name, href] of [
+    [
+      "Google Maps",
+      "https://www.google.com/maps/dir/?api=1&destination=" + pin,
+    ],
+    ["Waze", "https://www.waze.com/ul?ll=" + pin + "&navigate=yes"],
+    ["Apple Maps", "https://maps.apple/p/.VFtgGsMUtPR9C"],
+  ]) {
+    await expect(page.getByRole("link", { name, exact: true })).toHaveAttribute(
+      "href",
+      href,
+    );
+  }
   await press("Toque para descobrir");
   await expect(
     page.getByText("Sua presença já é um grande presente!"),
