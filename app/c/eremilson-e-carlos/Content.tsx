@@ -17,16 +17,22 @@ import {
   Navigation,
   TicketCheck,
 } from "lucide-react";
-import { area, art, media, files, scenes, when, type Party } from "./details";
+import { art, firstNames, when, type Celebration } from "./presentation";
 import { Leaves, Mark, Ornament, Sparkles } from "./Art";
-import { beachSlug } from "@/lib/beach";
 import { site, accepting } from "@/lib/model";
 import Countdown from "@/app/Countdown";
 import Response from "./Response";
 import s from "./birthday.module.css";
 
-const house = files.filter((f) => /^casa-\d+\.webp$/.test(f)).map(media);
-function Gallery({ items, title }: { items: string[]; title: string }) {
+function Gallery({
+  items,
+  title,
+  sample,
+}: {
+  items: string[];
+  title: string;
+  sample: boolean;
+}) {
   const [active, set] = useState(0),
     dialog = useRef<HTMLDialogElement>(null),
     touch = useRef(0);
@@ -73,15 +79,26 @@ function Gallery({ items, title }: { items: string[]; title: string }) {
         if (Math.abs(dx) > 50) shift(dx > 0 ? -1 : 1);
       }}
     >
-      <button
-        className={s.enlarge}
-        aria-label={"Ampliar galeria · " + title}
-        onClick={() => dialog.current?.showModal()}
-      >
-        {picture}
-        <ZoomIn />
-      </button>
-      {controls}
+      {sample ? (
+        <button
+          className={s.outline}
+          onClick={() => dialog.current?.showModal()}
+        >
+          Ver fotos ilustrativas
+        </button>
+      ) : (
+        <>
+          <button
+            className={s.enlarge}
+            aria-label={"Ampliar galeria · " + title}
+            onClick={() => dialog.current?.showModal()}
+          >
+            {picture}
+            <ZoomIn />
+          </button>
+          {controls}
+        </>
+      )}
       <dialog className={s.lightbox} ref={dialog} aria-label={title}>
         <button
           className={s.circle}
@@ -124,7 +141,7 @@ function Gift() {
     </section>
   );
 }
-function calendar(e: Party) {
+function calendar(e: Celebration) {
   const utc = (at: Date) =>
     at
       .toISOString()
@@ -138,12 +155,17 @@ function calendar(e: Party) {
     "VERSION:2.0",
     "PRODID:-//MTS Arts//Convites//PT-BR",
     "BEGIN:VEVENT",
-    "UID:" + beachSlug + "@mtsarts.com.br",
+    "UID:" + e.slug + "@mtsarts.com.br",
     "DTSTAMP:" + utc(new Date()),
     "DTSTART:" + utc(new Date(e.starts_at)),
-    "SUMMARY:Aniversário de Eremilson & Carlos",
+    "SUMMARY:" +
+      (e.sample ? "Demonstração • " : "") +
+      "Aniversário de " +
+      firstNames(e).join(" & "),
     "LOCATION:" + place,
-    ...(e.location ? ["GEO:" + e.location.coordinates.replace(",", ";")] : []),
+    ...(e.location && !e.sample
+      ? ["GEO:" + e.location.coordinates.replace(",", ";")]
+      : []),
     "END:VEVENT",
     "END:VCALENDAR",
     "",
@@ -152,39 +174,47 @@ function calendar(e: Party) {
   a.href = URL.createObjectURL(
     new Blob([content], { type: "text/calendar;charset=utf-8" }),
   );
-  a.download = beachSlug + ".ics";
+  a.download = e.slug + ".ics";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
 export default function Details({
   e,
   preview,
-  demo,
   replay,
 }: {
-  e: Party;
+  e: Celebration;
   preview: boolean;
-  demo?: React.ReactNode;
   replay: () => void;
 }) {
   const { date, day, hour } = when(e.starts_at);
+  const { sample, gallery: house, district, city } = e;
+  const hosts = firstNames(e).join(" & ");
   const panel = useRef<HTMLDialogElement>(null),
     container = useRef<HTMLDivElement>(null);
   const [notice, setNotice] = useState(""),
     [floating, setFloat] = useState(false);
-  const address = e.address.trim() === area ? "" : e.address.trim(),
-    pin = !demo && e.location,
+  const address =
+      e.address.trim() === district + ", " + city ? "" : e.address.trim(),
+    pin = e.location,
     q = encodeURIComponent(pin ? pin.coordinates : address);
-  const open = !demo && (preview || accepting(e));
+  const open = sample || preview || accepting(e);
   function show() {
     panel.current?.showModal();
     panel.current?.scrollTo(0, 0);
   }
   async function share(location = false) {
-    const url = preview ? window.location.href : site + "/c/" + beachSlug;
+    const url = sample
+      ? window.location.origin + window.location.pathname
+      : preview
+        ? window.location.href
+        : site + "/c/" + e.slug;
     try {
       if (!location && navigator.share) {
-        await navigator.share({ title: "Eremilson & Carlos", url });
+        await navigator.share({
+          title: sample ? "Modelo de convite • " + hosts : hosts,
+          url,
+        });
         return;
       }
       await navigator.clipboard.writeText(location ? address : url);
@@ -261,8 +291,11 @@ export default function Details({
               <br />à beira-mar
             </h1>
             <Ornament />
-            <p>Eremilson Moura {!demo && <em>— 33 anos</em>}</p>
-            <p>Carlos A Botella {!demo && <em>— 62 anos</em>}</p>
+            {e.hosts.map((h) => (
+              <p key={h.name}>
+                {h.name} <em>— {h.age} anos</em>
+              </p>
+            ))}
           </div>
           <div>
             <time dateTime={e.starts_at}>
@@ -271,7 +304,7 @@ export default function Details({
               {day} • {hour}
             </time>
             <p>
-              {e.venue} · {demo ? "Praia do Forte" : "Porto das Dunas"}
+              {e.venue} · {district}
             </p>
           </div>
         </div>
@@ -305,21 +338,19 @@ export default function Details({
             E temos uma novidade muito especial para compartilhar com vocês.
           </p>
           <p>Esperamos sua presença!</p>
-          <h3>Eremilson &amp; Carlos</h3>
+          <h3>{hosts}</h3>
         </section>
         <section className={s.clock}>
-          <img loading="lazy" src={demo ? art("praia") : scenes[0]} alt="" />
+          <img loading="lazy" src={e.scenery[0]} alt="" />
           <h2>Contando os dias para brindarmos juntos</h2>
           <Countdown at={e.starts_at} ended="Chegou o grande dia!" />
-          {!demo && (
-            <button className={s.outline} onClick={() => calendar(e)}>
-              <CalendarPlus />
-              Adicionar ao calendário
-            </button>
-          )}
+          <button className={s.outline} onClick={() => calendar(e)}>
+            <CalendarPlus />
+            Adicionar ao calendário
+          </button>
         </section>
         <section className={s.plan}>
-          <img loading="lazy" src={demo ? art("piscina") : scenes[2]} alt="" />
+          <img loading="lazy" src={e.scenery[1]} alt="" />
           <div>
             <h2>Programação da festa</h2>
             {program.map((item) => (
@@ -336,21 +367,27 @@ export default function Details({
         </section>
         <section className={s.venue}>
           <MapPin />
-          <h2>
-            Nosso encontro será em {demo ? "Praia do Forte" : "Porto das Dunas"}
-          </h2>
+          <h2>Nosso encontro será em {district}</h2>
           <p className={s.venueName}>
             {e.venue}
-            {!pin &&
-              (demo ? " · Mata de São João, Bahia" : " · Aquiraz, Ceará")}
+            {!pin && " · " + city}
           </p>
+          {sample && (
+            <small>
+              Endereço fictício. O mapa e as rotas mostram a praia como exemplo.
+            </small>
+          )}
           {address ? (
             <>
               <p className={s.address}>{address}</p>
               {pin && (
                 <iframe
                   className={s.locationMap}
-                  title="Mapa da casa de praia em Porto das Dunas"
+                  title={
+                    sample
+                      ? "Mapa ilustrativo de " + district
+                      : "Mapa da casa de praia em " + district
+                  }
                   src={
                     "https://maps.google.com/maps?q=" +
                     q +
@@ -380,7 +417,7 @@ export default function Details({
                   className={s.outline}
                   href={
                     "https://www.waze.com/ul?" +
-                    (pin ? "ll=" : "q=") +
+                    (pin && !sample ? "ll=" : "q=") +
                     q +
                     "&navigate=yes"
                   }
@@ -413,12 +450,12 @@ export default function Details({
           ) : (
             <p>A localização completa será disponibilizada em breve.</p>
           )}
-          {demo ? null : house.length ? (
-            <Gallery items={house} title="Casa de praia" />
+          {house.length ? (
+            <Gallery items={house} title="Casa de praia" sample={sample} />
           ) : (
             <a
               className={s.outline}
-              href="https://www.airbnb.com.br/rooms/18499529"
+              href={e.galleryLink}
               target="_blank"
               rel="noreferrer"
             >
@@ -431,18 +468,17 @@ export default function Details({
       <section className={s.end}>
         <Mark />
         <h2>Esperamos sua presença!</h2>
-        {demo ??
-          (open ? (
-            <button className={s.gold} onClick={show}>
-              Confirmar minha presença <TicketCheck />
-            </button>
-          ) : (
-            <p>Confirmações encerradas.</p>
-          ))}
+        {open ? (
+          <button className={s.gold} onClick={show}>
+            Confirmar minha presença <TicketCheck />
+          </button>
+        ) : (
+          <p>Confirmações encerradas.</p>
+        )}
         <div className={s.actions}>
           <button onClick={() => share()}>
             <Share2 />
-            Compartilhar convite
+            {sample ? "Compartilhar modelo" : "Compartilhar convite"}
           </button>
           <button onClick={replay}>
             <RotateCcw />
@@ -460,7 +496,7 @@ export default function Details({
           <TicketCheck />
         </button>
       )}
-      {!demo && <Response panel={panel} preview={preview} e={e} />}
+      <Response panel={panel} preview={preview || sample} e={e} />
     </div>
   );
 }

@@ -4,6 +4,13 @@ import { slug as weddingSlug } from "@/app/c/valeria-e-thiago/details";
 import catalog from "./catalog.json";
 import { beachSlug } from "./beach";
 
+import {
+  art,
+  clips,
+  template,
+  type Celebration,
+} from "@/app/c/eremilson-e-carlos/presentation";
+
 type Source = Pick<EventRow, "id" | "slug" | "kind" | "hosts">;
 
 export function modelPath(id: string) {
@@ -14,9 +21,29 @@ export function modelPath(id: string) {
   return "/modelos/" + key;
 }
 
-// Only names and the event category belong in a public sample. In particular,
-// never spread a database row into a model or use the original sharing image.
+const beachHosts = [
+  { name: "Elisa Monteiro", age: 35 },
+  { name: "Caio Martins", age: 40 },
+] as const;
+
+export function modelHosts(row: Pick<Source, "slug" | "hosts">) {
+  return row.slug === beachSlug
+    ? beachHosts.map((h) => h.name.split(" ")[0]).join(" & ")
+    : row.hosts;
+}
+
+// The gallery, metadata and share links use the same fictional names.
 export function toModel(row: Source) {
+  if (row.slug === beachSlug)
+    return {
+      path: modelPath(row.id),
+      hosts: modelHosts(row),
+      kind: "Aniversário",
+      olive: false,
+      beach: true,
+      cover: art("modelo"),
+      video: template + clips[0] + ".mp4",
+    };
   const olive = row.slug === weddingSlug;
   const files = (catalog as Record<string, string[]>)[row.slug] || [];
   const media = (name: string) =>
@@ -32,7 +59,7 @@ export function toModel(row: Source) {
     hosts: row.hosts,
     kind: row.kind,
     olive,
-    beach: row.slug === beachSlug,
+    beach: false,
     cover,
     video,
   };
@@ -48,5 +75,38 @@ export function sampleInfo(now = new Date()) {
     deadline: year + "-09-10T23:59:59-03:00",
     venue: "Parque Ibirapuera",
     address: "Av. Pedro Álvares Cabral • São Paulo, SP",
+  };
+}
+
+// Deliberately accepts no event row. The map points to a public beach.
+export function beachSample(now = new Date()): Celebration {
+  const district = "Praia do Forte";
+  const city = "Mata de São João, Bahia";
+  const place = district + ", " + city;
+  return {
+    ...sampleInfo(now),
+    id: "",
+    slug: "modelo-brindes",
+    sample: true,
+    hosts: beachHosts,
+    district,
+    city,
+    state: "Mata de São João, BA",
+    venue: "Casa de praia",
+    address: "Alameda das Marés, 120, " + place,
+    location: {
+      coordinates: place,
+      apple: "https://maps.apple.com/?q=" + encodeURIComponent(place),
+    },
+    per_group: 5,
+    accepting: false,
+    portraits: ["elisa", "caio", "encontro"].map(art),
+    films: clips.map((name) => ({
+      src: template + name + ".mp4",
+      poster: art(name),
+    })),
+    scenery: [art("praia"), art("piscina")],
+    gallery: [art("praia"), art("piscina")],
+    music: template + "mar.mp3",
   };
 }

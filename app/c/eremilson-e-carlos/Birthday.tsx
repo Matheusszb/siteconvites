@@ -4,15 +4,12 @@ import { useState, useEffect, useRef, useReducer } from "react";
 import { ArrowRight, Volume2, VolumeX, ChevronRight } from "lucide-react";
 import {
   art,
-  media,
-  posters,
-  clips,
-  files,
-  portraits,
+  template,
+  firstNames,
   contactSeconds,
   when,
-  type Party,
-} from "./details";
+  type Celebration,
+} from "./presentation";
 import Details from "./Content";
 import s from "./birthday.module.css";
 
@@ -48,34 +45,26 @@ const captions = [
 const toasts = [
   [
     "Um brinde à vida!",
-    "Eremilson Moura",
-    "33 anos",
     "Às conquistas, aos sonhos realizados e aos novos caminhos que ainda estão por vir.",
     "Vamos ao próximo brinde",
   ],
   [
     "Um brinde às boas histórias!",
-    "Carlos A Botella",
-    "62 anos",
     "Às experiências vividas, às boas lembranças e aos muitos momentos que ainda vamos celebrar.",
     "Preparado para o último brinde?",
   ],
   [
     "O terceiro brinde…",
-    "",
-    "",
     "Temos uma novidade muito especial que queremos compartilhar com você.",
     "Revelar meu convite",
   ],
 ];
 import { Leaves, Mark, Ornament } from "./Art";
-function Soundtrack(demo: boolean) {
-  const track = new Audio(
-    media(files.includes("musica.mp3") ? "musica.mp3" : "mar.mp3"),
-  );
+function Soundtrack(music: string) {
+  const track = new Audio(music);
   track.loop = true;
-  const crystal = media(demo ? "cristal.mp3" : "brinde.mp3");
-  const light = media("brilho.mp3");
+  const crystal = template + "brinde.mp3";
+  const light = template + "brilho.mp3";
   if (typeof AudioContext === "undefined") {
     const effects = [new Audio(crystal), new Audio(light)];
     track.volume = 0.64;
@@ -170,16 +159,17 @@ function Words({ text }: { text: string }) {
 export default function Birthday({
   e,
   preview = false,
-  demo,
 }: {
-  e: Party;
+  e: Celebration;
   preview?: boolean;
-  demo?: React.ReactNode;
 }) {
   const [index, dispatch] = useReducer(transition, 0),
     stage = sequence[index];
   const round = Math.max(0, Math.min(2, Math.floor((index - 4) / 3)));
-  const [title, name, age, words, cta] = toasts[round];
+  const [title, words, cta] = toasts[round];
+  const { portraits, films } = e;
+  const host = e.hosts[round];
+  const [first, second] = firstNames(e);
   const [playing, setPlaying] = useState(false),
     sound = useRef<ReturnType<typeof Soundtrack> | null>(null);
   const [leaving, setLeaving] = useState(false);
@@ -206,13 +196,10 @@ export default function Birthday({
         ? index - 1
         : -1;
   const scene = ready ? 3 : film;
-  const cinema = !demo && scene >= 0;
-  const animated = !demo && !reduced;
+  const cinema = scene >= 0;
+  const animated = !reduced;
   const useFilm =
-    animated &&
-    film >= 0 &&
-    failed !== index &&
-    files.includes(clips[film] + ".mp4");
+    animated && film >= 0 && failed !== index && !!films[film]?.src;
   const upcoming = lobby ? 0 : story ? (round === 2 ? 4 : 3) : film + 1;
   const next = () => dispatch({ from: index });
   const date = new Date(e.starts_at)
@@ -228,7 +215,7 @@ export default function Birthday({
       return;
     }
     try {
-      sound.current ??= Soundtrack(!!demo);
+      sound.current ??= Soundtrack(e.music);
       void sound.current
         .start()
         .then(() => setPlaying(true))
@@ -331,10 +318,10 @@ export default function Birthday({
     };
   }, [index, useFilm, film, clink, reveal, reduced, ending]);
   useEffect(() => {
-    if (ready && !demo) new Image().src = portraits[round];
-  }, [ready, round, demo]);
+    if (ready) new Image().src = portraits[round];
+  }, [ready, round, portraits]);
   return (
-    <main className={s.root} data-sample={demo ? "" : undefined}>
+    <main className={s.root} data-sample={e.sample ? "" : undefined}>
       <button
         className={s.audio}
         disabled={reveal && ending}
@@ -351,7 +338,6 @@ export default function Birthday({
         {main ? (
           <Details
             e={e}
-            demo={demo}
             preview={preview}
             replay={() => {
               sound.current?.pause();
@@ -374,80 +360,77 @@ export default function Birthday({
             data-leaving={leaving || undefined}
             data-ending={ending || undefined}
           >
-            {(lobby || (demo && !story)) && (
+            {lobby && (
               <img
                 className={s.scene}
                 alt=""
                 fetchPriority="high"
-                src={art(lobby || film === 0 ? "praia" : "piscina")}
+                src={art("praia")}
                 onLoad={() => setLoaded(true)}
               />
             )}
-            {!demo && (
-              <div className={s.frame} aria-hidden>
-                {clips.map((clip, i) => {
-                  const current = scene === i;
-                  // Keep the last frame under the next shot until its first frame has painted.
-                  const previous =
-                    i === scene - 1 && (scene < 3 || (ready && round === 0));
-                  const preload =
-                    i === upcoming && animated && !clink && !ready;
-                  if (!current && !previous && !preload) return null;
-                  const play = current && useFilm;
-                  return (
-                    <div
-                      key={i === 3 ? clip + (story ? round + 1 : round) : clip}
-                      className={s.shot}
-                      data-active={current || undefined}
-                      data-past={previous || undefined}
-                    >
-                      <img alt="" src={posters[i]} />
-                      {animated &&
-                        (play || preload || previous || ready) &&
-                        files.includes(clip + ".mp4") && (
-                          <video
-                            ref={play ? video : undefined}
-                            src={media(clip + ".mp4")}
-                            poster={posters[i]}
-                            playsInline
-                            muted
-                            preload={lobby ? "metadata" : "auto"}
-                            onPlaying={(ev) => {
-                              ev.currentTarget.style.opacity = "1";
-                            }}
-                            onEnded={
-                              play
-                                ? () => (reveal ? setEnding(true) : next())
-                                : undefined
-                            }
-                            onError={play ? () => setFailed(index) : undefined}
-                            onTimeUpdate={
-                              play && film < 3
-                                ? (ev) => {
-                                    const v = ev.currentTarget;
-                                    if (v.duration - v.currentTime < 0.65)
-                                      setCut(index);
-                                  }
-                                : undefined
-                            }
-                          />
-                        )}
-                    </div>
-                  );
-                })}
-                {cinema && (
-                  <>
-                    <div className={s.insignia}>
-                      <Mark />
-                    </div>
-                    <time className={s.seal} dateTime={e.starts_at}>
-                      {date}
-                    </time>
-                    {contact === index && <div className={s.glint} />}
-                  </>
-                )}
-              </div>
-            )}
+            <div className={s.frame} aria-hidden>
+              {films.map(({ src, poster }, i) => {
+                const current = scene === i;
+                // Keep the last frame under the next shot until its first frame has painted.
+                const previous =
+                  i === scene - 1 && (scene < 3 || (ready && round === 0));
+                const preload = i === upcoming && animated && !clink && !ready;
+                if (!current && !previous && !preload) return null;
+                const play = current && useFilm;
+                return (
+                  <div
+                    key={i === 3 ? "brinde" + (story ? round + 1 : round) : i}
+                    className={s.shot}
+                    data-active={current || undefined}
+                    data-past={previous || undefined}
+                  >
+                    <img alt="" src={poster} />
+                    {animated &&
+                      (play || preload || previous || ready) &&
+                      src && (
+                        <video
+                          ref={play ? video : undefined}
+                          src={src}
+                          poster={poster}
+                          playsInline
+                          muted
+                          preload={lobby ? "metadata" : "auto"}
+                          onPlaying={(ev) => {
+                            ev.currentTarget.style.opacity = "1";
+                          }}
+                          onEnded={
+                            play
+                              ? () => (reveal ? setEnding(true) : next())
+                              : undefined
+                          }
+                          onError={play ? () => setFailed(index) : undefined}
+                          onTimeUpdate={
+                            play && film < 3
+                              ? (ev) => {
+                                  const v = ev.currentTarget;
+                                  if (v.duration - v.currentTime < 0.65)
+                                    setCut(index);
+                                }
+                              : undefined
+                          }
+                        />
+                      )}
+                  </div>
+                );
+              })}
+              {cinema && (
+                <>
+                  <div className={s.insignia}>
+                    <Mark />
+                  </div>
+                  <time className={s.seal} dateTime={e.starts_at}>
+                    {date}
+                  </time>
+                  {contact === index && <div className={s.glint} />}
+                </>
+              )}
+            </div>
             <div className={s.shade} />
             {(lobby || cinema || (story && round < 2)) && <Leaves />}
             {lobby && (
@@ -460,14 +443,14 @@ export default function Birthday({
                 </div>
                 <Ornament />
                 <h1>
-                  Eremilson <em>&amp;</em> Carlos
+                  {first} <em>&amp;</em> {second}
                 </h1>
                 <time
                   className={s.date}
                   dateTime={e.starts_at}
                   aria-label={when(e.starts_at).date}
                 >
-                  {demo ? when(e.starts_at).date : date}
+                  {date}
                 </time>
                 <button
                   className={s.gold}
@@ -504,7 +487,7 @@ export default function Birthday({
                 ))}
               </div>
             )}
-            {(ready || (clink && demo)) && (
+            {ready && (
               <div className={s.toast}>
                 {round === 2 && (
                   <p>Alguns momentos guardam surpresas especiais…</p>
@@ -516,12 +499,7 @@ export default function Birthday({
                   className={s.glasses}
                 >
                   <span>Toque nas taças para brindar</span>
-                  <span className={s.pair}>
-                    {demo &&
-                      [0, 1].map((i) => (
-                        <img key={i} src={art("tacas-confirmacao")} alt="" />
-                      ))}
-                  </span>
+                  <span className={s.pair} />
                 </button>
               </div>
             )}
@@ -530,35 +508,22 @@ export default function Birthday({
                 {round === 2 ? (
                   <img
                     className={s.together}
-                    src={demo ? art("praia") : portraits[round]}
-                    alt={
-                      demo ? "" : "Eremilson e Carlos sorrindo um para o outro"
-                    }
+                    src={portraits[round]}
+                    alt={first + " e " + second + " sorrindo um para o outro"}
                   />
                 ) : (
                   <div className={s.arch}>
-                    <img
-                      src={
-                        demo
-                          ? art(round ? "piscina" : "praia")
-                          : portraits[round]
-                      }
-                      alt={demo ? "" : name}
-                    />
+                    <img src={portraits[round]} alt={host?.name} />
                   </div>
                 )}
                 <div className={s.story}>
                   <h2>
                     <Words text={title} />
                   </h2>
-                  {name && (
+                  {host && (
                     <>
-                      <h3>{name}</h3>
-                      {demo ? (
-                        <Ornament />
-                      ) : (
-                        <span className={s.date}>{age}</span>
-                      )}
+                      <h3>{host.name}</h3>
+                      <span className={s.date}>{host.age} anos</span>
                     </>
                   )}
                   <p>

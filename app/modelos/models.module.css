@@ -111,6 +111,17 @@
 .visual img[src="/atelie.webp"] {
   object-position: 95% center;
 }
+.visual:has(img[src="/modelos/brindes/monograma-ec.webp"]) {
+  background:
+    linear-gradient(#001f3970, #00172866),
+    url("/modelos/brindes/praia.webp") center / cover;
+}
+.visual img[src="/modelos/brindes/monograma-ec.webp"] {
+  object-fit: contain;
+  object-position: center;
+  padding: 0 17%;
+  filter: drop-shadow(0 4px 10px #00172b66);
+}
 .visual:hover img {
   transform: scale(1.045);
 }

@@ -1,5 +1,5 @@
 import { TreePalm } from "lucide-react";
-import { art } from "./details";
+import { art } from "./presentation";
 import s from "./birthday.module.css";
 export function Leaves() {
   return (

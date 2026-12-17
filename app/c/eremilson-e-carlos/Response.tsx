@@ -4,15 +4,22 @@ import { Challenge } from "@/app/invitation/RSVP";
 import { submit } from "@/app/invitation/submit";
 import { Phone } from "@/app/forms";
 import { group, mask } from "@/lib/model";
-import { answers, arrivals, beachSlug } from "@/lib/beach";
-import { art, when, type Party } from "./details";
+import { answers, arrivals } from "@/lib/beach";
+import { art, firstNames, when, type Celebration } from "./presentation";
 import { Sparkles } from "./Art";
 import s from "./birthday.module.css";
 const schema = group.extend(answers.shape);
 type Data = ReturnType<typeof schema.parse>;
 type Receipt = { code: string; url?: string };
+const examples = [
+  "Ana Martins",
+  "Pedro Martins",
+  "Lara Martins",
+  "Luís Martins",
+  "Bia Martins",
+];
 const key = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-async function saveImage(e: Party, info: Data, code: string) {
+async function saveImage(e: Celebration, info: Data, code: string) {
   const c = document.createElement("canvas");
   c.width = 1080;
   c.height = 1833;
@@ -39,7 +46,7 @@ async function saveImage(e: Party, info: Data, code: string) {
     ctx.fillText(str, 540, y, 930);
   }
   line("TRÊS BRINDES À BEIRA-MAR", 419, 45);
-  line("Eremilson & Carlos", 538, 91, true);
+  line(firstNames(e).join(" & "), 538, 91, true);
   ctx.drawImage(glass, 340, 586, 400, 400);
   const words = info.names[0].split(" ");
   let rows = [""];
@@ -64,11 +71,11 @@ async function saveImage(e: Party, info: Data, code: string) {
   );
   const { date, hour } = when(e.starts_at);
   line(date + " • " + hour, 1450, 53, true);
-  line("Porto das Dunas · Aquiraz, CE", 1532, 44, true);
+  line(e.district + " · " + e.state, 1532, 44, true);
   line("CÓDIGO DE CONFIRMAÇÃO", 1640, 25);
   line(code, 1708, 32);
   const a = document.createElement("a");
-  a.download = "ingresso-" + beachSlug + ".png";
+  a.download = "ingresso-" + e.slug + ".png";
   a.href = c.toDataURL("image/png");
   a.click();
 }
@@ -77,7 +84,7 @@ export default function Response({
   preview,
   panel,
 }: {
-  e: Party;
+  e: Celebration;
   preview: boolean;
   panel: RefObject<HTMLDialogElement | null>;
 }) {
@@ -87,6 +94,11 @@ export default function Response({
     [error, warn] = useState(""),
     [busy, setBusy] = useState(false),
     [attempt, retry] = useState(0);
+  const { hour, date } = when(e.starts_at);
+  const options = {
+    ...arrivals,
+    start: "Às " + hour + ", para o início da festa.",
+  };
   const lock = useRef(false),
     heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -100,6 +112,20 @@ export default function Response({
     if (lock.current) return;
     const f = new FormData(ev.currentTarget);
     warn("");
+    if (e.sample) {
+      if (review) setReceipt({ code: "MODELO • SEM VALIDADE" });
+      else {
+        const example = answers.safeParse(Object.fromEntries(f));
+        if (!example.success) return warn("Escolha uma previsão de chegada.");
+        setReview({
+          ...example.data,
+          names: examples.slice(0, count),
+          tel: "00000000000",
+          request_key: crypto.randomUUID(),
+        });
+      }
+      return;
+    }
     if (!review) {
       const result = schema.safeParse({
         ...Object.fromEntries(f),
@@ -142,7 +168,7 @@ export default function Response({
         ...review,
         token,
         id: e.id,
-        slug: beachSlug,
+        slug: e.slug,
         manual: false,
         website: f.get("website"),
       });
@@ -184,7 +210,9 @@ export default function Response({
       </h2>
       {preview && (
         <p className={s.demo}>
-          Prévia sem gravação. Nenhuma confirmação será enviada.
+          {e.sample
+            ? "Dados fictícios. Nenhuma confirmação será enviada."
+            : "Prévia sem gravação. Nenhuma confirmação será enviada."}
         </p>
       )}
       {receipt && review ? (
@@ -198,7 +226,10 @@ export default function Response({
             {review.names[0]}, estamos muito felizes em celebrar esse momento
             com você.
           </p>
-          <p>Nos encontramos no dia 27 de março!</p>
+          <p>
+            Nos encontramos no dia {date.split(" de ").slice(0, 2).join(" de ")}
+            !
+          </p>
           <strong>
             {review.names.length}{" "}
             {review.names.length === 1 ? "pessoa" : "pessoas"}
@@ -235,13 +266,22 @@ export default function Response({
               Nome completo
               <input
                 name="guest"
-                autoComplete="name"
+                autoComplete={e.sample ? "off" : "name"}
+                readOnly={e.sample}
+                defaultValue={e.sample ? examples[0] : undefined}
                 required
                 minLength={2}
                 maxLength={120}
               />
             </label>
-            <Phone label="Número de WhatsApp" />
+            {e.sample ? (
+              <label>
+                Número de WhatsApp
+                <input type="tel" readOnly value="(00) 00000-0000" />
+              </label>
+            ) : (
+              <Phone label="Número de WhatsApp" />
+            )}
             <label>
               Total de pessoas, incluindo você
               <select
@@ -259,6 +299,8 @@ export default function Response({
                 <input
                   name="guest"
                   autoComplete="off"
+                  readOnly={e.sample}
+                  defaultValue={e.sample ? examples[i + 1] : undefined}
                   required
                   minLength={2}
                   maxLength={120}
@@ -267,21 +309,35 @@ export default function Response({
             ))}
             <fieldset>
               <legend>Horário previsto de chegada</legend>
-              {Object.entries(arrivals).map(([k, v]) => (
+              {Object.entries(options).map(([k, v]) => (
                 <label key={k} className={s.radio}>
-                  <input type="radio" name="arrival" value={k} required />
+                  <input
+                    type="radio"
+                    name="arrival"
+                    value={k}
+                    defaultChecked={e.sample && k === "start"}
+                    required
+                  />
                   {v}
                 </label>
               ))}
             </fieldset>
             <label>
               Qual você acha que será a surpresa do terceiro brinde? (opcional)
-              <textarea rows={2} name="guess" maxLength={400} />
+              <textarea
+                rows={2}
+                name="guess"
+                maxLength={400}
+                readOnly={e.sample}
+                defaultValue={e.sample ? "Uma viagem especial!" : undefined}
+              />
             </label>
-            <small>
-              Os responsáveis pelo evento usarão os dados para organizar a lista
-              de convidados.
-            </small>
+            {!e.sample && (
+              <small>
+                Os responsáveis pelo evento usarão os dados para organizar a
+                lista de convidados.
+              </small>
+            )}
           </fieldset>
           {review && (
             <div className={s.review}>
@@ -293,7 +349,7 @@ export default function Response({
                   Acompanhante {i + 1} · {n}
                 </p>
               ))}
-              <p>{arrivals[review.arrival]}</p>
+              <p>{options[review.arrival]}</p>
               {review.guess && <p>Palpite · {review.guess}</p>}
               <button
                 type="button"

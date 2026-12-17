@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { commercialWhatsApp, phone, site, zone } from "@/lib/model";
-import { sampleInfo, type Model } from "@/lib/portfolio";
+import { beachSample, sampleInfo, type Model } from "@/lib/portfolio";
 import Countdown from "@/app/Countdown";
 import Intro from "@/app/invitation/Intro";
 import Wedding from "@/app/c/valeria-e-thiago/Wedding";
@@ -20,8 +20,9 @@ export const viewport = {
 export async function generateMetadata({ params }: Props) {
   const item = await model((await params).key);
   const title = item.hosts + " • Modelo de convite";
-  const description =
-    "Demonstração de convite digital da MTS Arts. As datas e o local são ilustrativos.";
+  const description = item.beach
+    ? "Convite de aniversário à beira-mar com três brindes interativos. Nomes, retratos, data e local de exemplo."
+    : "Demonstração de convite digital da MTS Arts. As datas e o local são ilustrativos.";
   return {
     title,
     description,
@@ -100,18 +101,7 @@ export default async function Sample({ params }: Props) {
         )}
       </header>
       {item.beach ? (
-        <Birthday
-          preview
-          e={{
-            ...info,
-            id: "",
-            venue: "Casa de praia",
-            address: "Praia do Forte, Mata de São João, BA",
-            per_group: 5,
-            accepting: false,
-          }}
-          demo={<DemoResponse deadline={info.deadline} />}
-        />
+        <Birthday preview e={beachSample()} />
       ) : item.olive && item.video ? (
         <Wedding
           preview
@@ -131,7 +121,12 @@ export default async function Sample({ params }: Props) {
         <Stationery item={item} info={info} />
       )}
       <footer className={s.end}>
-        <p>Datas e locais ilustrativos. Este modelo não recebe confirmações.</p>
+        <p>
+          {item.beach
+            ? "Nomes, retratos, datas e local de exemplo."
+            : "Datas e locais ilustrativos."}{" "}
+          Este modelo não recebe confirmações.
+        </p>
         <Share path={item.path} title={"Modelo de convite • " + item.hosts} />
       </footer>
     </>

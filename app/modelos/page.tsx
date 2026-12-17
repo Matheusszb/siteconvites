@@ -48,7 +48,11 @@ export default async function Gallery() {
               >
                 <Image
                   unoptimized
-                  src={m.cover || "/atelie.webp"}
+                  src={
+                    m.beach
+                      ? "/modelos/brindes/monograma-ec.webp"
+                      : m.cover || "/atelie.webp"
+                  }
                   fill
                   loading={index === 0 ? "eager" : "lazy"}
                   alt=""

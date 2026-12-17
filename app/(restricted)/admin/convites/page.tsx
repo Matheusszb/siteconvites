@@ -8,7 +8,7 @@ import Link from "next/link";
 import Edit from "./Edit";
 import { Links } from "../../Links";
 import Share from "@/app/modelos/Share";
-import { modelPath } from "@/lib/portfolio";
+import { modelHosts, modelPath } from "@/lib/portfolio";
 export const metadata = { title: "Convites" };
 export default async function Events({
   searchParams,
@@ -94,7 +94,7 @@ export default async function Events({
                 <Share
                   admin
                   path={modelPath(e.id)}
-                  title={"Modelo de convite • " + e.hosts}
+                  title={"Modelo de convite • " + modelHosts(e)}
                 />
               </div>
               <Link className="btn light" href={"/admin/convites/" + e.id}>

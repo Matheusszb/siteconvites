@@ -6,7 +6,7 @@ import { pages, reviewOnly } from "@/lib/registry";
 import { save, remove } from "../actions";
 import Share from "@/app/modelos/Share";
 import { beachSlug } from "@/lib/beach";
-import { modelPath } from "@/lib/portfolio";
+import { modelHosts, modelPath } from "@/lib/portfolio";
 export default async function Edit({
   e,
   defaults,
@@ -40,16 +40,17 @@ export default async function Edit({
       <section>
         <h2>Modelos criados</h2>
         <p>
-          Ao salvar, o modelo é atualizado automaticamente com os nomes e o tipo
-          de evento, usando data e local de exemplo. Ele permanece na vitrine
-          mesmo se você desativar, arquivar ou excluir o evento. A remoção do
-          modelo é feita pelo Codex no VS Code.
+          {values?.slug === beachSlug
+            ? "Este modelo usa nomes, retratos, datas e localização de exemplo."
+            : "Ao salvar, o modelo é atualizado automaticamente com os nomes e o tipo de evento, usando data e local de exemplo."}{" "}
+          Ele permanece na vitrine mesmo se você desativar, arquivar ou excluir
+          o evento. A remoção do modelo é feita pelo Codex no VS Code.
         </p>
         {e && (
           <Share
             admin
             path={modelPath(e.id)}
-            title={"Modelo de convite • " + e.hosts}
+            title={"Modelo de convite • " + modelHosts(e)}
           />
         )}
       </section>

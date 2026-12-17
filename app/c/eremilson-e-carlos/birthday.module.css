@@ -3,8 +3,8 @@
   --gold: #d9b56d;
   --light: #fff8e4;
   --green: #006755;
-  --paper: url("/convites/eremilson-e-carlos/textura-areia.webp");
-  --navy: url("/convites/eremilson-e-carlos/textura-azul.webp");
+  --paper: url("/modelos/brindes/textura-areia.webp");
+  --navy: url("/modelos/brindes/textura-azul.webp");
   background: var(--blue) var(--navy) center/700px;
   color: var(--light);
   font:
@@ -19,6 +19,14 @@
 }
 .root[data-sample] :is(.stage, .cover) {
   min-height: calc(100dvh - 52px - env(safe-area-inset-top));
+}
+.root[data-sample] .stage {
+  --available: calc(100dvh - 52px - env(safe-area-inset-top));
+  --film-width: min(100vw, calc(var(--available) * 0.5625));
+  --film-height: min(177.7778vw, var(--available));
+}
+.root[data-sample] .arch img {
+  object-position: 50% 30%;
 }
 .root[data-sample] .audio {
   top: calc(65px + env(safe-area-inset-top));
@@ -1023,8 +1031,7 @@
   width: min(88vw, 44svh, 445px);
   min-width: min(86vw, 290px);
   aspect-ratio: 820/1392;
-  background: url("/convites/eremilson-e-carlos/ingresso-base.webp") center/100%
-    100%;
+  background: url("/modelos/brindes/ingresso-base.webp") center/100% 100%;
   filter: drop-shadow(0 18px 28px #00121fc9);
   animation: flip 1.3s cubic-bezier(0.22, 0.7, 0.18, 1) both;
   overflow: hidden;
@@ -1622,8 +1629,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%) rotate(-90deg);
-    background: url("/convites/eremilson-e-carlos/ingresso-base.webp")
-      center/100% 100%;
+    background: url("/modelos/brindes/ingresso-base.webp") center/100% 100%;
     z-index: -1;
   }
   .pass > div,
