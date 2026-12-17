@@ -1,6 +1,60 @@
 import { test, expect } from "@playwright/test";
 const origin = "http://127.0.0.1:3000";
 test.setTimeout(150000);
+test("abertura em vídeo aceita apenas um brinde por rodada", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(origin + "/previa/eremilson-e-carlos");
+  await page.evaluate(() => {
+    document.addEventListener(
+      "play",
+      (event) => {
+        const video = event.target;
+        if (video instanceof HTMLVideoElement) video.playbackRate = 3;
+      },
+      true,
+    );
+  });
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await press("Viver essa experiência");
+  const movie = page.locator("[data-active] video");
+  for (const file of ["01-praia", "02-chegada-casa", "03-piscina-tacas"]) {
+    await expect(movie).toHaveAttribute("src", new RegExp(file + "\\.mp4$"), {
+      timeout: 10000,
+    });
+    await expect(movie).toHaveJSProperty("paused", false);
+  }
+  const progress = page.getByRole("progressbar");
+  for (const [i, label] of [
+    "Vamos ao próximo brinde",
+    "Preparado para o último brinde?",
+    "Revelar meu convite",
+  ].entries()) {
+    const toast = page.getByRole("button", {
+      name: "Toque nas taças para brindar",
+    });
+    await expect(toast).toBeEnabled();
+    await expect(movie).toHaveJSProperty("paused", true);
+    await expect(progress).toHaveAttribute("aria-valuenow", String(i));
+    await page.mouse.dblclick(190, 410);
+    await expect(movie).toHaveAttribute("src", /04-brinde\.mp4$/);
+    await expect(toast).toHaveCount(0);
+    await expect(page.getByRole("button", { name: label })).toBeVisible();
+    await expect(progress).toHaveAttribute("aria-valuenow", String(i + 1));
+    await press(label);
+  }
+  await expect(movie).toHaveAttribute("src", /05-revelacao\.mp4$/);
+  await expect(progress).toHaveCount(0);
+  await expect(page.locator("[data-ending]")).toBeVisible();
+  await expect(page.getByText("Descobrir todos os detalhes")).toBeVisible();
+  await press("Rever a abertura");
+  await press("Pular abertura");
+  await expect(page.getByText("Descobrir todos os detalhes")).toBeVisible();
+});
+
 test("apresentação, acesso e prévia", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

@@ -1,20 +1,13 @@
 "use client";
 import "@fontsource-variable/montserrat";
 import { useState, useEffect, useRef, useReducer } from "react";
-import {
-  ArrowRight,
-  Volume2,
-  VolumeX,
-  Check,
-  ChevronRight,
-} from "lucide-react";
+import { ArrowRight, Volume2, VolumeX, ChevronRight } from "lucide-react";
 import {
   art,
   media,
-  scenes,
+  posters,
   clips,
   files,
-  photo,
   portraits,
   contactSeconds,
   when,
@@ -76,31 +69,35 @@ const toasts = [
   ],
 ];
 import { Leaves, Mark, Ornament } from "./Art";
-function Soundtrack() {
+function Soundtrack(demo: boolean) {
   const track = new Audio(
     media(files.includes("musica.mp3") ? "musica.mp3" : "mar.mp3"),
   );
+  track.loop = true;
+  const crystal = media(demo ? "cristal.mp3" : "brinde.mp3");
+  const light = media("brilho.mp3");
   if (typeof AudioContext === "undefined") {
-    const glass = new Audio(media("cristal.mp3"));
-    track.loop = true;
+    const effects = [new Audio(crystal), new Audio(light)];
     track.volume = 0.64;
     const pause = () => {
       track.pause();
-      glass.pause();
+      effects.forEach((effect) => effect.pause());
     };
     return {
       start: () => {
-        glass.muted = true;
-        void glass
-          .play()
-          .then(() => {
-            glass.pause();
-            glass.currentTime = 0;
-            glass.muted = false;
-          })
-          .catch(() => {
-            glass.muted = false;
-          });
+        for (const effect of effects) {
+          effect.muted = true;
+          void effect
+            .play()
+            .then(() => {
+              effect.pause();
+              effect.currentTime = 0;
+            })
+            .catch(() => {})
+            .finally(() => {
+              effect.muted = false;
+            });
+        }
         return track.play();
       },
       pause,
@@ -108,10 +105,11 @@ function Soundtrack() {
       lower: (v: boolean) => {
         track.volume = v ? 0.25 : 0.64;
       },
-      ring: () => {
+      cue: (kind: "ring" | "light") => {
         if (!track.paused) {
-          glass.currentTime = 0;
-          void glass.play().catch(() => {});
+          const effect = effects[kind === "ring" ? 0 : 1];
+          effect.currentTime = 0;
+          void effect.play().catch(() => {});
         }
       },
     };
@@ -119,32 +117,34 @@ function Soundtrack() {
   const ctx = new AudioContext();
   const gain = ctx.createGain();
   gain.connect(ctx.destination);
-  track.loop = true;
   ctx.createMediaElementSource(track).connect(gain);
-  let crystal: AudioBuffer | undefined;
-  void fetch(media("cristal.mp3"))
-    .then((r) => r.arrayBuffer())
-    .then((b) => ctx.decodeAudioData(b))
-    .then((b) => {
-      crystal = b;
-    })
-    .catch(() => {});
+  const buffers = new Map<string, AudioBuffer>();
+  for (const url of [crystal, light]) {
+    void fetch(url)
+      .then((r) => r.arrayBuffer())
+      .then((b) => ctx.decodeAudioData(b))
+      .then((b) => buffers.set(url, b))
+      .catch(() => {});
+  }
+  let effect: AudioBufferSourceNode | undefined;
   return {
     start: async () => {
       await Promise.all([ctx.resume(), track.play()]);
     },
     pause: () => {
       track.pause();
+      effect?.stop();
       void ctx.suspend();
     },
     lower: (v: boolean) =>
       gain.gain.setTargetAtTime(v ? 0.25 : 0.64, ctx.currentTime, 0.4),
-    ring: () => {
-      if (crystal && ctx.state === "running") {
-        const node = ctx.createBufferSource();
-        node.buffer = crystal;
-        node.connect(ctx.destination);
-        node.start();
+    cue: (kind: "ring" | "light") => {
+      const buffer = buffers.get(kind === "ring" ? crystal : light);
+      if (buffer && !track.paused && ctx.state === "running") {
+        effect = ctx.createBufferSource();
+        effect.buffer = buffer;
+        effect.connect(ctx.destination);
+        effect.start();
       }
     },
     close: () => {
@@ -152,6 +152,19 @@ function Soundtrack() {
       void ctx.close();
     },
   };
+}
+
+function Words({ text }: { text: string }) {
+  return text.split(" ").map((word, i) => (
+    <span
+      key={i}
+      className={s.word}
+      style={{ animationDelay: i * 0.075 + 0.14 + "s" }}
+    >
+      {i > 0 ? " " : ""}
+      {word}
+    </span>
+  ));
 }
 
 export default function Birthday({
@@ -169,45 +182,53 @@ export default function Birthday({
   const [title, name, age, words, cta] = toasts[round];
   const [playing, setPlaying] = useState(false),
     sound = useRef<ReturnType<typeof Soundtrack> | null>(null);
+  const [leaving, setLeaving] = useState(false);
   const [ending, setEnding] = useState(false);
   const [failed, setFailed] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [reduced, reduce] = useState(false);
+  const [reduced, reduce] = useState(true);
+  const mutedByGuest = useRef(false);
+  const [contact, setContact] = useState(-1);
+  const struck = useRef(-1);
   const screen = useRef<HTMLDivElement>(null),
     video = useRef<HTMLVideoElement>(null);
-  const film =
-    stage === "clink"
-      ? 3
-      : stage === "reveal"
-        ? 4
-        : index >= 1 && index <= 3
-          ? index - 1
-          : -1;
-  const file = clips[film] + ".mp4";
+  const main = stage === "ticket",
+    lobby = stage === "welcome",
+    story = stage === "story",
+    ready = stage === "ready",
+    clink = stage === "clink",
+    reveal = stage === "reveal";
+  const film = clink
+    ? 3
+    : reveal
+      ? 4
+      : index >= 1 && index <= 3
+        ? index - 1
+        : -1;
+  const scene = ready ? 3 : film;
+  const cinema = !demo && scene >= 0;
+  const animated = !demo && !reduced;
   const useFilm =
-    !demo && film >= 0 && !reduced && failed !== index && files.includes(file);
-  const frames = demo
-    ? scenes.map((_, i) => art(i === 0 ? "praia" : "piscina"))
-    : scenes;
+    animated &&
+    film >= 0 &&
+    failed !== index &&
+    files.includes(clips[film] + ".mp4");
+  const upcoming = lobby ? 0 : story ? (round === 2 ? 4 : 3) : film + 1;
   const next = () => dispatch({ from: index });
-  const poster =
-    stage === "welcome"
-      ? frames[0]
-      : stage === "ready" || (stage === "clink" && useFilm)
-        ? frames[3]
-        : stage === "clink"
-          ? art("piscina")
-          : stage === "reveal"
-            ? frames[4]
-            : frames[film];
+  const date = new Date(e.starts_at)
+    .toLocaleDateString("pt-BR", { timeZone: "America/Fortaleza" })
+    .replaceAll("/", ".");
+  const completed = round + Number(story || (clink && contact === index));
+  const [cut, setCut] = useState(-1);
   function toggle() {
+    mutedByGuest.current = playing;
     if (playing) {
       sound.current?.pause();
       setPlaying(false);
       return;
     }
     try {
-      sound.current ??= Soundtrack();
+      sound.current ??= Soundtrack(!!demo);
       void sound.current
         .start()
         .then(() => setPlaying(true))
@@ -234,61 +255,81 @@ export default function Birthday({
     sound.current?.lower(round === 2 && stage !== "ticket");
   }, [round, stage, playing]);
   useEffect(() => {
-    setEnding(false);
-    const move = () => dispatch({ from: index });
     if (index !== 0 || document.activeElement === document.body)
       screen.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
+  }, [index]);
+  useEffect(() => {
+    if (!leaving || !lobby) return;
+    const timer = setTimeout(
+      () => {
+        setLeaving(false);
+        dispatch({ from: index });
+      },
+      reduced ? 0 : 440,
+    );
+    return () => clearTimeout(timer);
+  }, [leaving, lobby, index, reduced]);
+  useEffect(() => {
+    if (!reveal || !ending) return;
+    sound.current?.cue("light");
+    const timer = setTimeout(
+      () => dispatch({ from: index }),
+      reduced ? 250 : 1430,
+    );
+    return () => clearTimeout(timer);
+  }, [reveal, ending, reduced, index]);
+  useEffect(() => {
+    if (film < 0 || ending) return;
+    const move = () => dispatch({ from: index });
+    const strike = () => {
+      if (struck.current === index) return;
+      struck.current = index;
+      setContact(index);
+      sound.current?.cue("ring");
+    };
     if (useFilm) {
       const v = video.current!;
       let last = -1,
-        stuck = 0,
-        rang = false;
-      const fallback = () => setFailed(index);
-      void v.play().catch(() => {
-        if (v.isConnected) fallback();
-      });
+        stalled = 0,
+        frame = 0,
+        active = true;
+      const fallback = () => {
+        if (active) setFailed(index);
+      };
+      if (v.error) fallback();
+      else void v.play().catch(fallback);
       const guard = setInterval(() => {
-        if (document.hidden) return;
+        if (document.hidden || v.ended) return;
+        if (v.paused && v.readyState >= 2) void v.play().catch(fallback);
         if (v.currentTime === last) {
-          if (++stuck >= 7) fallback();
-        } else stuck = 0;
+          if (++stalled >= 5) fallback();
+        } else stalled = 0;
         last = v.currentTime;
       }, 1000);
-      let frame = 0;
-      function contact() {
-        if (contactSeconds !== null && v.currentTime >= contactSeconds) {
-          if (!rang) sound.current?.ring();
-          rang = true;
-          return;
-        }
-        frame = requestAnimationFrame(contact);
+      function sync() {
+        if (clink && v.currentTime >= contactSeconds) strike();
+        else if (reveal && v.duration - v.currentTime <= 0.94) setEnding(true);
+        else frame = requestAnimationFrame(sync);
       }
-      if (film === 3 && contactSeconds !== null) contact();
+      if (clink || reveal) sync();
       return () => {
+        active = false;
         clearInterval(guard);
         cancelAnimationFrame(frame);
       };
     }
-    if (film < 0) return;
-    const clink = stage === "clink";
-    const ring = clink
-      ? setTimeout(() => sound.current?.ring(), reduced ? 0 : 600)
-      : undefined;
-    const timer = setTimeout(
-      move,
-      clink ? (reduced ? 550 : 1600) : stage === "reveal" ? 1250 : 3400,
-    );
+    if (reveal) {
+      setEnding(true);
+      return;
+    }
+    const ring = clink ? setTimeout(strike, reduced ? 0 : 600) : undefined;
+    const timer = setTimeout(move, clink ? (reduced ? 550 : 1600) : 3800);
     return () => {
       clearTimeout(timer);
       clearTimeout(ring);
     };
-  }, [index, useFilm, film, stage, reduced]);
-  const main = stage === "ticket",
-    lobby = stage === "welcome",
-    story = stage === "story",
-    ready = stage === "ready";
-  const videoClink = film === 3 && contactSeconds === null && playing;
+  }, [index, useFilm, film, clink, reveal, reduced, ending]);
   useEffect(() => {
     if (ready && !demo) new Image().src = portraits[round];
   }, [ready, round, demo]);
@@ -296,6 +337,7 @@ export default function Birthday({
     <main className={s.root} data-sample={demo ? "" : undefined}>
       <button
         className={s.audio}
+        disabled={reveal && ending}
         onClick={toggle}
         aria-label={playing ? "Desativar áudio" : "Ativar áudio"}
         aria-pressed={playing}
@@ -303,6 +345,9 @@ export default function Birthday({
         {playing ? <Volume2 /> : <VolumeX />}
       </button>
       <div ref={screen} tabIndex={-1} className={s.screen}>
+        {main && ending && !reduced && (
+          <div className={s.afterglow} aria-hidden />
+        )}
         {main ? (
           <Details
             e={e}
@@ -312,6 +357,11 @@ export default function Birthday({
               sound.current?.pause();
               setPlaying(false);
               setFailed(null);
+              setEnding(false);
+              setLeaving(false);
+              setCut(-1);
+              setContact(-1);
+              struck.current = -1;
               dispatch({ from: index, to: "replay" });
             }}
           />
@@ -320,51 +370,86 @@ export default function Birthday({
             className={s.stage}
             data-state={stage}
             data-tribute={story ? round + 1 : undefined}
-            key={index}
+            data-cinema={cinema ? "" : undefined}
+            data-leaving={leaving || undefined}
+            data-ending={ending || undefined}
           >
-            {poster && (
+            {(lobby || (demo && !story)) && (
               <img
                 className={s.scene}
                 alt=""
                 fetchPriority="high"
-                src={stage === "reveal" && ending ? scenes[5] : poster}
+                src={art(lobby || film === 0 ? "praia" : "piscina")}
                 onLoad={() => setLoaded(true)}
               />
             )}
-            {useFilm && (
-              <video
-                ref={video}
-                className={s.movie}
-                src={media(file)}
-                poster={poster}
-                playsInline
-                muted={!videoClink}
-                preload="auto"
-                onEnded={next}
-                onError={() => setFailed(index)}
-                onTimeUpdate={(ev) => {
-                  const v = ev.currentTarget;
-                  if (film === 4 && v.duration - v.currentTime < 1.1)
-                    setEnding(true);
-                  if (v.duration - v.currentTime < 0.38) v.style.opacity = "0";
-                }}
-              />
+            {!demo && (
+              <div className={s.frame} aria-hidden>
+                {clips.map((clip, i) => {
+                  const current = scene === i;
+                  // Keep the last frame under the next shot until its first frame has painted.
+                  const previous =
+                    i === scene - 1 && (scene < 3 || (ready && round === 0));
+                  const preload =
+                    i === upcoming && animated && !clink && !ready;
+                  if (!current && !previous && !preload) return null;
+                  const play = current && useFilm;
+                  return (
+                    <div
+                      key={i === 3 ? clip + (story ? round + 1 : round) : clip}
+                      className={s.shot}
+                      data-active={current || undefined}
+                      data-past={previous || undefined}
+                    >
+                      <img alt="" src={posters[i]} />
+                      {animated &&
+                        (play || preload || previous || ready) &&
+                        files.includes(clip + ".mp4") && (
+                          <video
+                            ref={play ? video : undefined}
+                            src={media(clip + ".mp4")}
+                            poster={posters[i]}
+                            playsInline
+                            muted
+                            preload={lobby ? "metadata" : "auto"}
+                            onPlaying={(ev) => {
+                              ev.currentTarget.style.opacity = "1";
+                            }}
+                            onEnded={
+                              play
+                                ? () => (reveal ? setEnding(true) : next())
+                                : undefined
+                            }
+                            onError={play ? () => setFailed(index) : undefined}
+                            onTimeUpdate={
+                              play && film < 3
+                                ? (ev) => {
+                                    const v = ev.currentTarget;
+                                    if (v.duration - v.currentTime < 0.65)
+                                      setCut(index);
+                                  }
+                                : undefined
+                            }
+                          />
+                        )}
+                    </div>
+                  );
+                })}
+                {cinema && (
+                  <>
+                    <div className={s.insignia}>
+                      <Mark />
+                    </div>
+                    <time className={s.seal} dateTime={e.starts_at}>
+                      {date}
+                    </time>
+                    {contact === index && <div className={s.glint} />}
+                  </>
+                )}
+              </div>
             )}
-            {!demo &&
-              film >= 0 &&
-              film < 2 &&
-              files.includes(clips[film + 1] + ".mp4") &&
-              !reduced && (
-                <video
-                  src={media(clips[film + 1] + ".mp4")}
-                  hidden
-                  muted
-                  playsInline
-                  preload="metadata"
-                />
-              )}
             <div className={s.shade} />
-            {(lobby || (story && round < 2)) && <Leaves />}
+            {(lobby || cinema || (story && round < 2)) && <Leaves />}
             {lobby && (
               <div className={s.welcome}>
                 <Mark />
@@ -377,14 +462,18 @@ export default function Birthday({
                 <h1>
                   Eremilson <em>&amp;</em> Carlos
                 </h1>
-                <time className={s.date} dateTime={e.starts_at}>
-                  {when(e.starts_at).date}
+                <time
+                  className={s.date}
+                  dateTime={e.starts_at}
+                  aria-label={when(e.starts_at).date}
+                >
+                  {demo ? when(e.starts_at).date : date}
                 </time>
                 <button
                   className={s.gold}
                   onClick={() => {
-                    if (!playing) toggle();
-                    next();
+                    if (!playing && !mutedByGuest.current) toggle();
+                    setLeaving(true);
                   }}
                 >
                   Viver essa experiência <ArrowRight />
@@ -392,25 +481,31 @@ export default function Birthday({
               </div>
             )}
             {film >= 0 && film < 3 && (
-              <p role="status" className={s.caption}>
-                {captions[film]}
+              <p
+                key={film}
+                role="status"
+                className={s.caption}
+                data-cut={cut === index || undefined}
+              >
+                <Words text={captions[film]} />
               </p>
             )}
-            {(ready || stage === "clink") && !useFilm && (
+            {(ready || clink || story) && (
+              <div
+                className={s.steps}
+                role="progressbar"
+                aria-label="Brindes realizados"
+                aria-valuenow={completed}
+                aria-valuemin={0}
+                aria-valuemax={3}
+              >
+                {[0, 1, 2].map((i) => (
+                  <span key={i} data-filled={i < completed || undefined} />
+                ))}
+              </div>
+            )}
+            {(ready || (clink && demo)) && (
               <div className={s.toast}>
-                <div
-                  className={s.steps}
-                  aria-label={"Brinde " + (round + 1) + " de 3"}
-                >
-                  {["I", "II", "III"].map((x, i) => (
-                    <span
-                      key={x}
-                      aria-current={i === round ? "step" : undefined}
-                    >
-                      {i < round ? <Check /> : x}
-                    </span>
-                  ))}
-                </div>
                 {round === 2 && (
                   <p>Alguns momentos guardam surpresas especiais…</p>
                 )}
@@ -419,11 +514,10 @@ export default function Birthday({
                   onClick={next}
                   aria-label="Toque nas taças para brindar"
                   className={s.glasses}
-                  data-still={!demo && !!photo("cena-04")}
                 >
                   <span>Toque nas taças para brindar</span>
                   <span className={s.pair}>
-                    {(demo || !photo("cena-04") || !ready) &&
+                    {demo &&
                       [0, 1].map((i) => (
                         <img key={i} src={art("tacas-confirmacao")} alt="" />
                       ))}
@@ -444,13 +538,19 @@ export default function Birthday({
                 ) : (
                   <div className={s.arch}>
                     <img
-                      src={demo ? frames[round] : portraits[round]}
+                      src={
+                        demo
+                          ? art(round ? "piscina" : "praia")
+                          : portraits[round]
+                      }
                       alt={demo ? "" : name}
                     />
                   </div>
                 )}
                 <div className={s.story}>
-                  <h2>{title}</h2>
+                  <h2>
+                    <Words text={title} />
+                  </h2>
                   {name && (
                     <>
                       <h3>{name}</h3>
@@ -461,7 +561,9 @@ export default function Birthday({
                       )}
                     </>
                   )}
-                  <p>{words}</p>
+                  <p>
+                    <Words text={words} />
+                  </p>
                   {round === 2 && (
                     <p>Mas essa surpresa ficará para o grande dia!</p>
                   )}
@@ -472,10 +574,20 @@ export default function Birthday({
                 </div>
               </>
             )}
-            {stage === "reveal" && (!useFilm || ending) && (
-              <div className={s.flash} />
+            {reveal && ending && (
+              <div className={s.flash} aria-hidden>
+                {Array.from({ length: 18 }, (_, i) => (
+                  <i
+                    key={i}
+                    style={{
+                      rotate: i * 137.5 + "deg",
+                      animationDelay: (i % 6) * 0.06 + "s",
+                    }}
+                  />
+                ))}
+              </div>
             )}
-            {stage !== "clink" && stage !== "reveal" && (
+            {!ending && (
               <button
                 className={s.skip}
                 onClick={() => dispatch({ from: index, to: "skip" })}

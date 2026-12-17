@@ -61,5 +61,6 @@ export const scenes = Array.from(
         : art("piscina")),
 );
 export const portraits = ["eremilson", "carlos", "juntos"].map(art);
-// Set the exact contact timestamp after inspecting the final 04-brinde.mp4.
-export const contactSeconds: number | null = null;
+// First contact in entrada/4.mp4 at frame 27 (24 fps).
+export const contactSeconds = 27 / 24;
+export const posters = clips.map((clip, i) => photo(clip) ?? scenes[i]);

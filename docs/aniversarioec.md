@@ -6,6 +6,10 @@ A migração `20261216201419_beach_birthday.sql` cria o rascunho privado, oculto
 
 ## Mídia
 
+Para gerar novamente a abertura, coloque os cinco originais numerados de `1.mp4` a `5.mp4` em `convites/aniversarioec/entrada`. Execute `node scripts/entrada-aniversarioec.mjs` com FFmpeg no PATH ou indique o executável em `FFMPEG`. O script gera os vídeos H.264 em 9:16, imagens WebP e dois efeitos sonoros. Reinicie o servidor ou refaça o build para atualizar o catálogo. Os arquivos prontos já estão em `public/convites/eremilson-e-carlos`.
+
+O quarto vídeo termina após 68 quadros. O primeiro contato acontece no quadro 27 a 24 fps. A abertura sincroniza o brilho e o som extraído desse vídeo pelo tempo de reprodução. O quinto vídeo usa somente o som do brilho final. Ao trocar os originais, revise os cortes em `scripts/entrada-aniversarioec.mjs` e o valor de `contactSeconds` em `app/c/eremilson-e-carlos/details.ts`.
+
 Os nove PNGs e os três retratos foram otimizados em WebP. A praia e a piscina ilustrativas, a trilha instrumental com ondas e o efeito de cristal foram produzidos para a prévia. O link do Airbnb dá acesso às imagens da propriedade enquanto não há galeria local.
 
 Para incorporar as mídias originais, use os seguintes nomes em `convites/aniversarioec`. Execute `node scripts/aniversarioec.mjs` na raiz e reinicie o servidor ou refaça o build. O importador aceita fotos JPG, JPEG, PNG, WebP e AVIF, corrige a orientação, remove metadados e mantém as proporções. Só os arquivos da lista são importados. A pasta pública é acessível por URL, inclusive com o evento em rascunho.
@@ -14,6 +18,6 @@ Para incorporar as mídias originais, use os seguintes nomes em `convites/aniver
 - `casa-01.jpg`, `casa-02.jpg` e seguintes compõem a galeria da propriedade.
 - `cena-01.png` até `cena-06.png` fornecem as imagens estáticas. O quarto quadro deve mostrar as taças separadas.
 - `01-praia.mp4`, `02-chegada-casa.mp4`, `03-piscina-tacas.mp4`, `04-brinde.mp4` e `05-revelacao.mp4` devem estar prontos para a web, preferencialmente H.264, AAC, faststart. A reprodução avança ao final real de cada arquivo. O importador copia os vídeos sem recodificar.
-- `musica.mp3` opcional substitui a trilha. O vídeo do brinde usa o próprio áudio sincronizado por padrão. Se vier mudo, meça o ponto de contato no vídeo e defina `contactSeconds` em `app/c/eremilson-e-carlos/details.ts` para usar o efeito externo. A animação sem vídeo já sincroniza o efeito com o toque das taças.
+- `musica.mp3` opcional substitui a trilha. Os vídeos rodam sem áudio embutido. A demonstração pública usa o efeito de cristal da prévia e as ilustrações.
 
 A gravação pública passa pela proteção da plataforma e pela função `record_beach_group`, restrita ao servidor. O link de WhatsApp só é montado após a gravação. O convidado decide se quer enviar a mensagem. Os dados privados ficam na lista do evento, com os filtros e exportações existentes e o novo CSV.
