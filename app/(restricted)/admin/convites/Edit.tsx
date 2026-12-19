@@ -8,6 +8,7 @@ import Share from "@/app/modelos/Share";
 import { beachSlug } from "@/lib/beach";
 import { slug as externalWedding } from "@/app/c/ana-laura-e-joao-victor/details";
 import { modelHosts, modelPath } from "@/lib/portfolio";
+import { event as moises } from "@/convites/aniversariomoises/config";
 export default async function Edit({
   e,
   defaults,
@@ -15,16 +16,9 @@ export default async function Edit({
   e?: EventRow;
   defaults?: Pick<
     EventRow,
-    | "title"
-    | "kind"
-    | "slug"
-    | "hosts"
-    | "venue"
-    | "address"
-    | "starts_at"
-    | "deadline"
-    | "per_group"
-  >;
+    "title" | "kind" | "slug" | "hosts" | "venue" | "address" | "per_group"
+  > &
+    Partial<Pick<EventRow, "starts_at" | "deadline" | "whatsapp">>;
 }) {
   const values = e ?? defaults;
   const external = values?.slug === externalWedding;
@@ -33,6 +27,13 @@ export default async function Edit({
     members = e ? await rows("event_members", e.id) : [];
   return (
     <div className="box stack">
+      {values?.slug === moises.slug && !e && (
+        <p>
+          Aniversário em {moises.dateLabel}, na {moises.venue}. Preencha o
+          horário, o endereço completo e o prazo de confirmação antes de salvar.
+          Depois, selecione os clientes responsáveis e o status desejado.
+        </p>
+      )}
       {values?.slug === beachSlug && (
         <p>
           Para liberar as rotas de navegação, substitua a região pelo endereço
@@ -99,7 +100,7 @@ export default async function Edit({
               required
               type="datetime-local"
               name="starts_at"
-              defaultValue={values && local(values.starts_at)}
+              defaultValue={values?.starts_at ? local(values.starts_at) : ""}
             />
           </label>
           {!external && (
@@ -111,7 +112,7 @@ export default async function Edit({
                 step={1}
                 name="deadline"
                 defaultValue={
-                  values &&
+                  values?.deadline &&
                   local(values.deadline) + ":" + values.deadline.slice(17, 19)
                 }
               />
@@ -144,7 +145,7 @@ export default async function Edit({
               <Phone
                 optional
                 field="whatsapp"
-                value={e?.whatsapp?.slice(2)}
+                value={values?.whatsapp?.slice(2)}
                 label="WhatsApp de destino com DDD (opcional)"
               />
               <label>

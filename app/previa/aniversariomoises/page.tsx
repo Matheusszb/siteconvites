@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import Birthday from "@/app/c/aniversariomoises/Birthday";
 import { event } from "@/convites/aniversariomoises/config";
 export { viewport } from "@/app/c/aniversariomoises/page";
+// The administrator's session must be checked on each preview request.
+export const dynamic = "force-dynamic";
 export const metadata = {
   title: { absolute: `${event.name} · Prévia do convite` },
   robots: { index: false, follow: false },

@@ -1,4 +1,6 @@
 import WeddingEntry from "../WeddingEntry";
+import MoisesEntry from "../MoisesEntry";
+import { event as moises } from "@/convites/aniversariomoises/config";
 import { slug, proof } from "@/app/c/valeria-e-thiago/details";
 import {
   couple,
@@ -27,7 +29,7 @@ export default async function Events({
   await access(true);
   const { novo } = await searchParams;
   if (novo) {
-    if (novo === slug || novo === anaJoao) {
+    if (novo === slug || novo === anaJoao || novo === moises.slug) {
       const existing = (await rows("events")).find((e) => e.slug === novo);
       if (existing) redirect("/admin/convites/" + existing.id);
     }
@@ -39,25 +41,36 @@ export default async function Events({
         </header>
         <Edit
           defaults={
-            novo === anaJoao
+            novo === moises.slug
               ? {
-                  ...ceremony,
-                  slug: anaJoao,
-                  title: couple,
-                  kind: "Casamento",
-                  hosts: couple,
-                  // Required by the event schema, unused by Casar.com.
-                  deadline: ceremony.starts_at,
-                  per_group: 20,
+                  title: `${moises.name} · ${moises.age} anos`,
+                  hosts: moises.name,
+                  kind: "Aniversário",
+                  slug: moises.slug,
+                  venue: moises.venue,
+                  address: moises.address,
+                  whatsapp: moises.whatsapp,
+                  per_group: moises.groupLimit,
                 }
-              : novo === slug
+              : novo === anaJoao
                 ? {
-                    ...proof,
-                    title: "Valéria & Thiago",
+                    ...ceremony,
+                    slug: anaJoao,
+                    title: couple,
                     kind: "Casamento",
-                    hosts: "Valéria & Thiago",
+                    hosts: couple,
+                    // Required by the event schema, unused by Casar.com.
+                    deadline: ceremony.starts_at,
+                    per_group: 20,
                   }
-                : undefined
+                : novo === slug
+                  ? {
+                      ...proof,
+                      title: "Valéria & Thiago",
+                      kind: "Casamento",
+                      hosts: "Valéria & Thiago",
+                    }
+                  : undefined
           }
         />
       </>
@@ -66,7 +79,10 @@ export default async function Events({
   const events = await rows("events");
   const wedding = events.find((e) => e.slug === slug);
   const external = events.find((e) => e.slug === anaJoao);
-  const other = events.filter((e) => e.slug !== slug && e.slug !== anaJoao);
+  const birthday = events.find((e) => e.slug === moises.slug);
+  const other = events.filter(
+    (e) => e.slug !== slug && e.slug !== anaJoao && e.slug !== moises.slug,
+  );
   return (
     <>
       <header>
@@ -84,6 +100,7 @@ export default async function Events({
         </p>
         <Share admin />
       </section>
+      <MoisesEntry event={birthday} />
       <section className={s.entry} aria-label={"Convite de " + couple}>
         <Image
           src={folder + "compartilhamento.jpg"}

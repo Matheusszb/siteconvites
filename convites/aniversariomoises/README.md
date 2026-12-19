@@ -11,6 +11,8 @@ Edite `config.ts` para alterar nome, idade, data, local, WhatsApp, horário, end
 
 O convite reutiliza a gravação, validação, proteção contra robôs e painel existentes. Não foi criado um evento com horário fictício no banco.
 
+O convite aparece em **Admin → Convites**, mesmo antes do cadastro do evento. Use **Ver convite** para acessar a prévia privada e **Preparar cadastro** para abrir o formulário com nome, local, slug e WhatsApp preenchidos. Quando houver um evento salvo, a mesma entrada oferece **Gerenciar** e **Confirmações**, sem duplicar a listagem.
+
 Quando o horário e o prazo de confirmação forem definidos, cadastre o evento no painel administrativo existente usando o slug **aniversariomoises**, nome **Moisés Alves**, data **13/02/2027**, local **Associação – Bairro Penha** e WhatsApp **(35) 99855-3654**. Configure o endereço real e os organizadores autorizados. Confira o limite por grupo, o prazo, o status ativo e a opção de receber confirmações. Mantenha os dados do evento e `config.ts` consistentes.
 
 Use as variáveis Supabase e a verificação contra robôs já descritas no `.env.example`/README do projeto. A prévia aceita o preenchimento e valida os campos, mas informa que nenhuma confirmação foi enviada. A rota pública só fica disponível com o evento ativo e o banco configurado. Falhas de gravação nunca exibem sucesso.
