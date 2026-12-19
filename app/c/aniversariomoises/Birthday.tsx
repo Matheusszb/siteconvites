@@ -21,6 +21,7 @@ import Opening from "./Opening";
 import s from "./birthday.module.css";
 
 const defaultInfo = presentation();
+const firstName = event.name.split(" ")[0];
 export default function Birthday({
   id = "",
   limit,
@@ -42,7 +43,7 @@ export default function Birthday({
   const audio = useRef<HTMLAudioElement>(null),
     title = useRef<HTMLHeadingElement>(null),
     root = useRef<HTMLDivElement>(null);
-  const contact = `https://wa.me/${event.whatsapp}?text=${encodeURIComponent(`Olá, Moisés! Tenho uma dúvida sobre seu aniversário de ${event.age} anos.`)}`;
+  const contact = `https://wa.me/${event.whatsapp}?text=${encodeURIComponent(`Olá, ${firstName}! Tenho uma dúvida sobre seu aniversário de ${event.age} anos.`)}`;
   function startMusic() {
     if (audio.current?.paused)
       void audio.current.play().catch(() => setPlaying(false));
@@ -134,7 +135,7 @@ export default function Birthday({
           <a
             className={s.monogram}
             href="#convite"
-            aria-label="Moisés Alves, início"
+            aria-label={`${event.name}, início`}
           >
             M<span>A</span>
           </a>
@@ -159,16 +160,17 @@ export default function Birthday({
                 src={art(fallback ? "portas-abertas" : "quadro-final")}
                 width="720"
                 height="1280"
-                alt="Cenário preto e dourado da celebração de 22 anos"
+                alt={`Cenário preto e dourado da celebração de ${event.age} anos`}
               />
               <div className={s.heroVeil} />
               <div className={s.heroContent}>
                 <p className={s.partyLabel}>LET’S PARTY</p>
                 <h1 ref={title} tabIndex={-1} id="moises-title">
-                  Moisés<span>Alves</span>
+                  {firstName}
+                  <span>{event.name.split(" ").slice(1).join(" ")}</span>
                 </h1>
                 <p className={s.heroAge}>
-                  22 ANOS <i /> UM NOVO CAPÍTULO
+                  {event.age} ANOS <i /> UM NOVO CAPÍTULO
                 </p>
                 <p className={s.heroMessage}>
                   Venha celebrar comigo.
@@ -212,8 +214,8 @@ export default function Birthday({
             <div data-reveal className={s.letterBody}>
               <p className={s.salutation}>Este convite é para você.</p>
               <p>
-                Chegar aos 22 é abrir as portas para um novo ciclo: mais
-                histórias para viver, encontros para guardar e motivos para
+                Chegar aos {event.age} é abrir as portas para um novo ciclo:
+                mais histórias para viver, encontros para guardar e motivos para
                 sorrir.
               </p>
               <p>
@@ -224,7 +226,7 @@ export default function Birthday({
                 Venha brindar, compartilhar sorrisos e fazer parte dessa
                 lembrança. A melhor parte da festa é quem a gente tem por perto.
               </p>
-              <span className={s.signature}>Com carinho, Moisés</span>
+              <span className={s.signature}>Com carinho, {firstName}</span>
             </div>
           </section>
           <section
@@ -377,7 +379,7 @@ export default function Birthday({
                 rel="noreferrer"
               >
                 <MessageCircle size={18} aria-hidden />
-                Falar com Moisés
+                Falar com {firstName}
                 <ArrowUpRight size={14} aria-hidden />
               </a>
             </div>
@@ -442,13 +444,13 @@ export default function Birthday({
               alt="Bolo preto com flores e velas douradas"
             />
             <div>
-              <p>22 anos. Mais uma história para contar.</p>
+              <p>{event.age} anos. Mais uma história para contar.</p>
               <h2>
                 Que bom que você
                 <br />
                 <em>faz parte dela.</em>
               </h2>
-              <span className={s.signature}>Te espero, Moisés</span>
+              <span className={s.signature}>Te espero, {firstName}</span>
               <a href="#convite">
                 Voltar ao início <ArrowUpRight size={13} aria-hidden />
               </a>

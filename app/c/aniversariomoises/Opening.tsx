@@ -1,7 +1,7 @@
 ﻿"use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
-import { art, media } from "@/convites/aniversariomoises/config";
+import { art, media, event } from "@/convites/aniversariomoises/config";
 import s from "./birthday.module.css";
 
 type Phase =
@@ -108,7 +108,7 @@ export default function Opening({
       data-phase={phase}
       role="dialog"
       aria-modal="true"
-      aria-label="Convite de Moisés Alves"
+      aria-label={`Convite de ${event.name}`}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           e.preventDefault();
@@ -162,7 +162,9 @@ export default function Opening({
             data-hidden={phase !== "sealed" || undefined}
             aria-hidden="true"
           >
-            <span>MOISÉS ALVES · 22 ANOS</span>
+            <span>
+              {event.name.toLocaleUpperCase("pt-BR")} · {event.age} ANOS
+            </span>
             <p>Toque no selo para entrar</p>
             <i />
           </div>
