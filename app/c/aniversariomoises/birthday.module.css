@@ -86,6 +86,53 @@
   height: 100%;
   object-fit: cover;
 }
+.frameBrand {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.frameTop,
+.frameBottom {
+  position: absolute;
+  background: #0c0a08;
+  color: #d9b77a;
+  display: grid;
+  place-items: center;
+}
+.frameTop {
+  top: 0;
+  left: 0;
+  width: 20%;
+  height: 8.6%;
+  border-right: 1px solid #a681464f;
+  border-bottom: 1px solid #a681464f;
+  border-bottom-right-radius: 16px;
+}
+.frameTop > span {
+  font: 500 clamp(23px, 3.3dvh, 40px)/1 var(--serif);
+  letter-spacing: -0.16em;
+  padding-right: 0.16em;
+}
+.frameTop i {
+  font-style: normal;
+  display: inline-block;
+  transform: translateY(0.12em);
+}
+.frameBottom {
+  bottom: 0;
+  right: 0;
+  width: 40%;
+  height: 6.2%;
+  border-top: 1px solid #a681464f;
+  border-left: 1px solid #a681464f;
+  border-top-left-radius: 14px;
+}
+.frameBottom img {
+  width: 84%;
+  height: 72%;
+  object-fit: contain;
+}
 .heroVeil {
   background: linear-gradient(
     180deg,
@@ -760,7 +807,7 @@
 .skip {
   position: absolute;
   bottom: max(20px, env(safe-area-inset-bottom));
-  right: max(22px, env(safe-area-inset-right));
+  left: max(22px, env(safe-area-inset-left));
   display: flex;
   gap: 12px;
   align-items: center;
@@ -847,6 +894,9 @@
   }
 }
 @media (max-width: 700px) {
+  .hero .frameTop > span {
+    visibility: hidden;
+  }
   .header {
     inset: 20px 22px auto;
   }

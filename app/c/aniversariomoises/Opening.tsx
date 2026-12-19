@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { art, media, event } from "@/convites/aniversariomoises/config";
 import s from "./birthday.module.css";
+import FrameBrand from "./FrameBrand";
 
 type Phase =
   "sealed" | "loading" | "playing" | "preparing" | "bridge" | "revealing";
@@ -201,6 +202,7 @@ export default function Opening({
           height="1497"
           alt=""
         />
+        <FrameBrand />
         {phase === "loading" && (
           <div className={s.loading} role="status">
             <LoaderCircle size={16} aria-hidden />

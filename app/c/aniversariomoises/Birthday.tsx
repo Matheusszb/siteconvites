@@ -18,6 +18,7 @@ import { event, art } from "@/convites/aniversariomoises/config";
 import { presentation, type Presentation } from "./presentation";
 import { calendar } from "./calendar";
 import Opening from "./Opening";
+import FrameBrand from "./FrameBrand";
 import s from "./birthday.module.css";
 
 const defaultInfo = presentation();
@@ -193,6 +194,7 @@ export default function Birthday({
                   Conheça os detalhes <ArrowDown size={13} aria-hidden />
                 </a>
               </div>
+              <FrameBrand />
             </div>
             <span className={s.sideNote}>UM CONVITE PARA CELEBRAR A VIDA</span>
           </section>
