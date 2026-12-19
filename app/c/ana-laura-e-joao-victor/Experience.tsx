@@ -1,41 +1,71 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { Music2, Pause, Pointer } from "lucide-react";
 import { preload } from "react-dom";
 import s from "./wedding.module.css";
 
 type Phase = "sealed" | "playing" | "unfold" | "fade" | "open";
 
-function Soundtrack({ src }: { src: string }) {
-  const audio = useRef<HTMLAudioElement>(null);
+function Soundtrack({
+  src,
+  audio,
+  chosen,
+}: {
+  src: string;
+  audio: RefObject<HTMLAudioElement | null>;
+  chosen: RefObject<boolean>;
+}) {
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
-  if (failed) return null;
   return (
     <>
       <audio
         ref={audio}
         loop
-        preload="none"
+        preload="metadata"
         src={src}
-        onPlay={() => setPlaying(true)}
+        onPlaying={() => {
+          setPlaying(true);
+          setFailed(false);
+        }}
         onPause={() => setPlaying(false)}
-        onError={() => setFailed(true)}
+        onError={() => {
+          setPlaying(false);
+          setFailed(true);
+        }}
       />
       <button
         type="button"
         className={s.sound}
         aria-label={playing ? "Pausar música" : "Tocar música"}
         onClick={() => {
+          chosen.current = true;
           const song = audio.current;
           if (!song) return;
-          if (song.paused) void song.play().catch(() => setPlaying(false));
-          else song.pause();
+          if (song.paused) {
+            if (song.error) song.load();
+            void song.play().catch(() => {
+              setPlaying(false);
+              setFailed(true);
+            });
+          } else song.pause();
         }}
       >
         {playing ? <Pause size={20} /> : <Music2 size={22} />}
       </button>
+      {failed && (
+        <p role="status" className={s.soundFeedback}>
+          Não foi possível tocar a música. Toque na nota musical para tentar
+          novamente.
+        </p>
+      )}
     </>
   );
 }
@@ -80,6 +110,8 @@ export default function Experience({
   const [phase, setPhase] = useState<Phase>(skip ? "open" : "sealed");
   const [visible, showVideo] = useState(false);
   const movie = useRef<HTMLVideoElement>(null);
+  const song = useRef<HTMLAudioElement>(null);
+  const soundChosen = useRef(false);
   const content = useRef<HTMLElement>(null);
   const open = phase === "open";
   const playing = phase === "playing";
@@ -121,6 +153,11 @@ export default function Experience({
 
   function begin() {
     if (phase !== "sealed") return;
+    // Start within the guest's tap so mobile browsers can authorize audio.
+    if (!soundChosen.current && song.current?.paused)
+      void song.current.play().catch(() => {
+        /* The music button remains available. */
+      });
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setPhase("open");
       return;
@@ -205,7 +242,11 @@ export default function Experience({
           )}
         </div>
       )}
-      <Soundtrack src={folder + "musica.mp3"} />
+      <Soundtrack
+        src={folder + "musica.mp3"}
+        audio={song}
+        chosen={soundChosen}
+      />
       <main ref={content} inert={!open} tabIndex={-1}>
         {children}
       </main>

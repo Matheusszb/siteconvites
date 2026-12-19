@@ -186,6 +186,20 @@
   height: 48%;
   stroke-width: 1.55;
 }
+.soundFeedback {
+  position: fixed;
+  top: calc(max(env(safe-area-inset-top), 28px) + 65px);
+  right: 16px;
+  z-index: 5;
+  max-width: min(290px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--olive);
+  font: 500 16px/1.45 var(--serif);
+  box-shadow: 0 3px 13px #5a390d24;
+}
 .sound:hover {
   background: white;
   transform: scale(1.04);

@@ -1,6 +1,64 @@
 import { test, expect } from "@playwright/test";
 const origin = "http://127.0.0.1:3000";
 test.setTimeout(150000);
+test("a música do casamento começa no lacre e permite pausar e tentar novamente", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const url = origin + "/previa/ana-laura-e-joao-victor";
+  await page.goto(url);
+  await page.getByRole("button", { name: "Toque no lacre para abrir" }).click();
+  await expect
+    .poll(() =>
+      page
+        .locator("audio")
+        .evaluate((audio: HTMLAudioElement) => audio.currentTime),
+    )
+    .toBeGreaterThan(0);
+  await expect(
+    page.getByRole("button", { name: "Pausar música" }),
+  ).toBeVisible();
+  await expect(page.locator("main")).not.toHaveAttribute("inert", "", {
+    timeout: 12000,
+  });
+  await expect
+    .poll(() =>
+      page.locator("audio").evaluate((audio: HTMLAudioElement) => audio.paused),
+    )
+    .toBe(false);
+  await page.getByRole("button", { name: "Pausar música" }).click();
+  await expect
+    .poll(() =>
+      page.locator("audio").evaluate((audio: HTMLAudioElement) => audio.paused),
+    )
+    .toBe(true);
+  await page.reload();
+  await page.locator("audio").evaluate((audio: HTMLAudioElement) => {
+    audio.src = "/convites/ana-laura-e-joao-victor/ausente-no-teste.mp3";
+    audio.load();
+  });
+  await page.getByRole("button", { name: "Tocar música" }).click();
+  await expect(page.getByRole("status")).toContainText("tentar novamente");
+  await page.locator("audio").evaluate((audio: HTMLAudioElement) => {
+    audio.src = "/convites/ana-laura-e-joao-victor/musica.mp3";
+  });
+  await page.getByRole("button", { name: "Tocar música" }).click();
+  await expect(
+    page.getByRole("button", { name: "Pausar música" }),
+  ).toBeVisible();
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await page.getByRole("button", { name: "Pausar música" }).click();
+  await page.getByRole("button", { name: "Toque no lacre para abrir" }).click();
+  await expect(page.locator("main")).not.toHaveAttribute("inert", "", {
+    timeout: 12000,
+  });
+  await expect
+    .poll(() =>
+      page.locator("audio").evaluate((audio: HTMLAudioElement) => audio.paused),
+    )
+    .toBe(true);
+});
 test("Ana Laura e João Victor abrem pelo lacre e confirmam apenas no Casar.com", async ({
   page,
 }) => {
