@@ -24,6 +24,25 @@ function Soundtrack({
 }) {
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    function start() {
+      const song = audio.current;
+      if (chosen.current || !song?.paused) return;
+      // A blocked autoplay attempt is expected on some browsers.
+      // Keep the same track ready for the first permitted interaction.
+      void song.play().catch(() => {});
+    }
+    function key(event: KeyboardEvent) {
+      if (event.key === "Enter" || event.key === " ") start();
+    }
+    start();
+    document.addEventListener("click", start);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("click", start);
+      document.removeEventListener("keydown", key);
+    };
+  }, [audio, chosen]);
   return (
     <>
       <audio

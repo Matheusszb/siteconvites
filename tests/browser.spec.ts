@@ -1,6 +1,47 @@
 import { test, expect } from "@playwright/test";
 const origin = "http://127.0.0.1:3000";
 test.setTimeout(150000);
+test("o áudio tenta iniciar ao carregar e o primeiro toque dispensa abrir o lacre", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = HTMLMediaElement.prototype.play;
+    const probe = { attempts: 0, allowed: false };
+    Object.assign(window, { musicAutoplayProbe: probe });
+    HTMLMediaElement.prototype.play = function () {
+      if (this instanceof HTMLAudioElement) {
+        probe.attempts++;
+        if (!probe.allowed)
+          return Promise.reject(
+            new DOMException("Autoplay blocked", "NotAllowedError"),
+          );
+      }
+      return original.call(this);
+    };
+  });
+  await page.goto(origin + "/previa/ana-laura-e-joao-victor");
+  await expect
+    .poll(() =>
+      page.evaluate(() => Reflect.get(window, "musicAutoplayProbe").attempts),
+    )
+    .toBeGreaterThan(0);
+  await expect(page.locator("main")).toHaveAttribute("inert", "");
+  await page.evaluate(
+    () => (Reflect.get(window, "musicAutoplayProbe").allowed = true),
+  );
+  await page.mouse.click(12, 120);
+  await expect(
+    page.getByRole("button", { name: "Pausar música" }),
+  ).toBeVisible();
+  await expect(page.locator("main")).toHaveAttribute("inert", "");
+  await page.getByRole("button", { name: "Pausar música" }).click();
+  await page.mouse.click(12, 120);
+  await expect
+    .poll(() =>
+      page.locator("audio").evaluate((audio: HTMLAudioElement) => audio.paused),
+    )
+    .toBe(true);
+});
 test("a música do casamento começa no lacre e permite pausar e tentar novamente", async ({
   page,
 }) => {
