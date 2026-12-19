@@ -15,6 +15,7 @@ type Props = {
   preview?: boolean;
   closed?: boolean;
   wedding?: { seal: string };
+  autoOpenWhatsApp?: boolean;
 };
 type Turnstile = {
   render: (el: HTMLElement, opts: Record<string, unknown>) => string;
@@ -380,7 +381,7 @@ function InvitationRSVP(props: Props) {
                 {...props}
                 onSaved={(result) => {
                   save(result);
-                  if (result.url)
+                  if (result.url && props.autoOpenWhatsApp !== false)
                     window.open(result.url, "_blank", "noopener,noreferrer");
                 }}
               />
