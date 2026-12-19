@@ -1,24 +1,30 @@
-"use client";
-import { useEffect, useRef, useState } from "react";
+﻿"use client";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { art, media } from "@/convites/aniversariomoises/config";
 import s from "./birthday.module.css";
 
-type Phase = "sealed" | "loading" | "playing" | "bridge" | "leaving";
+type Phase =
+  "sealed" | "loading" | "playing" | "preparing" | "bridge" | "revealing";
 export default function Opening({
   onOpen,
+  onReveal,
   onInteract,
+  sound,
 }: {
   onOpen: () => void;
+  onReveal: (fallback: boolean) => void;
   onInteract: () => void;
+  sound?: ReactNode;
 }) {
   const [phase, setPhase] = useState<Phase>("sealed");
-  const [failed, setFailed] = useState(false);
-  const video = useRef<HTMLVideoElement>(null);
-  const layer = useRef<HTMLDivElement>(null);
-  const started = useRef(false);
-  const finishing = useRef(false);
-  const alive = useRef(true);
+  const [hasFrame, setHasFrame] = useState(false),
+    [fallback, setFallback] = useState(false);
+  const video = useRef<HTMLVideoElement>(null),
+    layer = useRef<HTMLDivElement>(null);
+  const started = useRef(false),
+    finishing = useRef(false),
+    alive = useRef(true);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   function delay(ms: number) {
@@ -29,6 +35,7 @@ export default function Opening({
   useEffect(() => {
     alive.current = true;
     layer.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -37,32 +44,36 @@ export default function Opening({
       document.body.style.overflow = previous;
     };
   }, []);
-
-  async function finish(fallback = false) {
+  async function finish(useFallback = false) {
     if (finishing.current || !alive.current) return;
     finishing.current = true;
     started.current = true;
     video.current?.pause();
-    setFailed(fallback);
-    // Keep a real picture on screen while fonts and the invitation's first image decode.
-    setPhase("bridge");
-    const picture = document.querySelector<HTMLImageElement>(
-      "[data-party-picture]",
-    );
+    setPhase("preparing");
+    // Keep the visible video frame until its matching landing image is decoded.
     await Promise.race([
       Promise.allSettled([
         document.fonts.ready,
-        picture?.decode() ?? Promise.resolve(),
+        ...Array.from(
+          document.querySelectorAll<HTMLImageElement>("[data-landing-frame]"),
+          (img) => img.decode(),
+        ),
       ]),
-      delay(2500),
+      delay(2000),
     ]);
-    await delay(reduced() ? 40 : 650);
     if (!alive.current) return;
-    setPhase("leaving");
-    await delay(reduced() ? 40 : 1000);
+    if (useFallback) {
+      setFallback(true);
+      setPhase("bridge");
+      await delay(reduced() ? 0 : 380);
+    }
+    if (!alive.current) return;
+    // Text enters over the same frame before the overlay disappears.
+    onReveal(useFallback);
+    setPhase("revealing");
+    await delay(reduced() ? 20 : 850);
     if (alive.current) onOpen();
   }
-
   function begin() {
     if (started.current || finishing.current) return;
     started.current = true;
@@ -72,27 +83,22 @@ export default function Opening({
       return;
     }
     setPhase("loading");
-    // Invoked in the tap handler so iOS permits inline playback.
     void video.current.play().catch(() => void finish(true));
   }
-
   useEffect(() => {
     if (phase !== "loading" && phase !== "playing") return;
     let last = -1,
       stalled = 0;
-    const check = setInterval(() => {
+    const timer = setInterval(() => {
       if (document.hidden || finishing.current) return;
       const time = video.current?.currentTime ?? 0;
       if (time > last) {
         last = time;
         stalled = 0;
-      } else if (++stalled >= 8) void finish(true);
+      } else if (++stalled >= 7) void finish(true);
     }, 1000);
-    return () => clearInterval(check);
-    // finish is guarded by refs and uses the same mounted video throughout.
+    return () => clearInterval(timer);
   }, [phase]);
-
-  const bridging = phase === "bridge" || phase === "leaving";
   return (
     <div
       ref={layer}
@@ -109,38 +115,37 @@ export default function Opening({
           onInteract();
           void finish(true);
         }
-        if (e.key === "Tab") {
-          const controls = Array.from(
-            e.currentTarget.querySelectorAll<HTMLButtonElement>(
-              "button:not(:disabled)",
-            ),
-          );
-          const first = controls[0],
-            last = controls.at(-1);
-          if (
-            e.shiftKey &&
-            (document.activeElement === first ||
-              document.activeElement === e.currentTarget)
-          ) {
-            e.preventDefault();
-            last?.focus();
-          } else if (
-            !e.shiftKey &&
-            (document.activeElement === last ||
-              document.activeElement === e.currentTarget)
-          ) {
-            e.preventDefault();
-            first?.focus();
-          }
+        if (e.key !== "Tab") return;
+        const controls = Array.from(
+          e.currentTarget.querySelectorAll<HTMLButtonElement>(
+            "button:not(:disabled)",
+          ),
+        );
+        const first = controls[0],
+          last = controls.at(-1),
+          active = document.activeElement;
+        if (!first) {
+          e.preventDefault();
+          return;
+        }
+        if (e.shiftKey && (active === first || active === e.currentTarget)) {
+          e.preventDefault();
+          last?.focus();
+        } else if (
+          !e.shiftKey &&
+          (active === last || active === e.currentTarget)
+        ) {
+          e.preventDefault();
+          first.focus();
         }
       }}
     >
-      <div className={s.doorStage}>
+      <div className={s.cinema}>
         <div className={s.doorImage}>
           <img
-            src={art("portas-fechadas")}
-            width="1051"
-            height="1497"
+            src={art("primeiro-quadro")}
+            width="720"
+            height="1280"
             alt="Portas pretas e douradas com selo MA"
             fetchPriority="high"
           />
@@ -152,35 +157,32 @@ export default function Opening({
           >
             <span className={s.srOnly}>Abrir convite</span>
           </button>
-          {phase === "sealed" && (
-            <div className={s.instruction} aria-hidden="true">
-              <span>VOCÊ É NOSSO CONVIDADO</span>
-              <p>Toque no selo para entrar</p>
-              <i />
-            </div>
-          )}
+          <div
+            className={s.instruction}
+            data-hidden={phase !== "sealed" || undefined}
+            aria-hidden="true"
+          >
+            <span>MOISÉS ALVES · 22 ANOS</span>
+            <p>Toque no selo para entrar</p>
+            <i />
+          </div>
         </div>
-        <img
-          className={s.bridge}
-          data-visible={bridging || undefined}
-          src={art("portas-abertas")}
-          alt=""
-          width="1051"
-          height="1497"
-        />
         <video
           ref={video}
           className={s.film}
-          data-visible={phase === "playing" || undefined}
+          data-visible={hasFrame || undefined}
           src={media("abertura.mp4")}
-          poster={art("portas-fechadas")}
+          poster={art("primeiro-quadro")}
           preload="auto"
           playsInline
           muted
           disablePictureInPicture
           controls={false}
           onPlaying={() => {
-            if (!finishing.current) setPhase("playing");
+            if (!finishing.current) {
+              setHasFrame(true);
+              setPhase("playing");
+            }
           }}
           onEnded={() => void finish()}
           onError={() => {
@@ -188,23 +190,23 @@ export default function Opening({
           }}
           aria-hidden="true"
         />
-        {!failed && (
-          <img
-            className={s.lastFrame}
-            data-visible={bridging || undefined}
-            src={art("quadro-final")}
-            width="720"
-            height="1280"
-            alt=""
-          />
-        )}
+        <img
+          data-landing-frame
+          className={s.bridge}
+          data-visible={fallback || undefined}
+          src={art("portas-abertas")}
+          width="1051"
+          height="1497"
+          alt=""
+        />
         {phase === "loading" && (
           <div className={s.loading} role="status">
-            <LoaderCircle aria-hidden />
+            <LoaderCircle size={16} aria-hidden />
             Abrindo seu convite…
           </div>
         )}
       </div>
+      {phase !== "sealed" && <div className={s.introSound}>{sound}</div>}
       <button
         type="button"
         className={s.skip}
@@ -212,7 +214,7 @@ export default function Opening({
           onInteract();
           void finish(true);
         }}
-        disabled={bridging}
+        disabled={finishing.current}
       >
         Pular abertura <ArrowRight size={14} aria-hidden />
       </button>

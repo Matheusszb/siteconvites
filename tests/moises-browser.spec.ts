@@ -38,6 +38,14 @@ test("selo inicia uma única reprodução inline e revela o convite", async ({
   await page.goto(url);
   await expect(page.locator("main").locator("..")).toHaveAttribute("inert", "");
   const movie = page.locator("video");
+  const filmBounds = await movie.boundingBox();
+  const landingBounds = await page
+    .locator("[data-party-picture]")
+    .boundingBox();
+  expect(filmBounds).toEqual(landingBounds);
+  expect(await movie.getAttribute("poster")).toBe(
+    await page.locator('img[fetchpriority="high"]').getAttribute("src"),
+  );
   await movie.evaluate((v) => {
     v.dataset.plays = "0";
     v.addEventListener("play", () => {
@@ -54,6 +62,19 @@ test("selo inicia uma única reprodução inline e revela o convite", async ({
     true,
   );
   await expect(movie).toHaveAttribute("data-plays", "1");
+  await expect(
+    page.locator('[data-opening][data-phase="revealing"]'),
+  ).toHaveCount(1, { timeout: 15000 });
+  await expect
+    .poll(() =>
+      page
+        .locator("[data-party-picture]")
+        .evaluate((img) =>
+          Number(getComputedStyle(img.nextElementSibling!).opacity),
+        ),
+    )
+    .toBeGreaterThan(0);
+  await expect(movie).toHaveAttribute("data-visible", "true");
   await expect(page.locator("[data-opening]")).toHaveCount(0, {
     timeout: 18000,
   });
@@ -68,6 +89,30 @@ test("selo inicia uma única reprodução inline e revela o convite", async ({
       () => document.documentElement.scrollWidth > innerWidth,
     ),
   ).toBe(false);
+});
+
+test("detalhes, calendário e dúvidas funcionam no convite ampliado", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(url);
+  await page.getByRole("button", { name: "Pular abertura" }).click();
+  await expect(page.locator("[data-opening]")).toHaveCount(0);
+  await expect(page.locator("#encontro")).toContainText("Às 19h");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Salvar a data", exact: true }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("aniversario-moises-alves.ics");
+  await page
+    .getByText("Como incluo os acompanhantes?", { exact: true })
+    .click();
+  await expect(page.locator("details[open]")).toContainText(
+    "nome dos acompanhantes",
+  );
+  await expect(
+    page.getByRole("link", { name: "Falar com Moisés" }),
+  ).toHaveAttribute("href", /^https:\/\/wa.me\/5535998553654\?text=/);
 });
 
 test("vídeo indisponível e movimento reduzido mantêm uma saída funcional", async ({

@@ -6,7 +6,8 @@ export const event = {
   date: "2027-02-13",
   dateLabel: "13 de fevereiro de 2027",
   venue: "Associação – Bairro Penha",
-  time: "", // Ex.: "19h30". Preencher também o horário do evento no painel.
+  time: "19h", // Horário confirmado no painel. Aceita "19h" ou "19h30".
+  deadline: "2027-01-12T09:09:00-03:00", // Valor cadastrado no painel; a página pública usa o banco.
   address: "",
   mapsUrl: "", // Link https:// do Google Maps; o endereço também pode gerar a rota.
   whatsapp: "5535998553654",

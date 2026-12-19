@@ -43,7 +43,7 @@ async function main() {
     "-i",
     dir + "/kling_20261219_VIDEO_The_camera_5614_0.mp4",
     "-filter_complex",
-    "[0:v:0][1:v:0]concat=n=2:v=1:a=0[v]",
+    "[0:v:0]settb=AVTB,setpts=PTS-STARTPTS[a];[1:v:0]settb=AVTB,setpts=PTS-STARTPTS[b];[a][b]xfade=transition=fade:duration=0.35:offset=4.69,format=yuv420p[v]",
     "-map",
     "[v]",
     "-c:v",
@@ -63,7 +63,7 @@ async function main() {
     "-loglevel",
     "error",
     "-sseof",
-    "-0.10",
+    "-0.045",
     "-i",
     out + "/abertura.mp4",
     "-frames:v",
@@ -74,6 +74,20 @@ async function main() {
     .webp({ quality: 88 })
     .toFile(out + "/quadro-final.webp");
   await fs.unlink(out + "/quadro-final.png");
+  execFileSync(ff, [
+    "-y",
+    "-loglevel",
+    "error",
+    "-i",
+    out + "/abertura.mp4",
+    "-frames:v",
+    "1",
+    out + "/primeiro-quadro.png",
+  ]);
+  await sharp(out + "/primeiro-quadro.png")
+    .webp({ quality: 92 })
+    .toFile(out + "/primeiro-quadro.webp");
+  await fs.unlink(out + "/primeiro-quadro.png");
   await sharp(dir + "/Aniversário 22 em preto e dourado.png")
     .resize(1200, 630, { fit: "cover", position: "center" })
     .jpeg({ quality: 87 })

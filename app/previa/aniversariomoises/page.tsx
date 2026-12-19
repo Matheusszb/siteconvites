@@ -1,7 +1,8 @@
-import { identity } from "@/lib/db";
+import { identity, ready, service } from "@/lib/db";
 import { notFound } from "next/navigation";
 import Birthday from "@/app/c/aniversariomoises/Birthday";
 import { event } from "@/convites/aniversariomoises/config";
+import { presentation } from "@/app/c/aniversariomoises/presentation";
 export { viewport } from "@/app/c/aniversariomoises/page";
 // The administrator's session must be checked on each preview request.
 export const dynamic = "force-dynamic";
@@ -16,5 +17,19 @@ export default async function Preview() {
     !(await identity())?.admin
   )
     notFound();
-  return <Birthday preview limit={event.groupLimit} />;
+  const { data, error } = ready
+    ? await service()
+        .from("events")
+        .select("starts_at,deadline,venue,address,per_group")
+        .eq("slug", event.slug)
+        .maybeSingle()
+    : { data: null, error: null };
+  if (error) throw error;
+  return (
+    <Birthday
+      preview
+      limit={data?.per_group ?? event.groupLimit}
+      info={presentation(data ?? undefined)}
+    />
+  );
 }

@@ -2,6 +2,7 @@ import { invitation } from "@/app/invitation/public";
 import { accepting, site } from "@/lib/model";
 import { event, art } from "@/convites/aniversariomoises/config";
 import Birthday from "./Birthday";
+import { presentation } from "./presentation";
 
 const url = `${site}/c/${event.slug}`;
 export const viewport = {
@@ -41,6 +42,7 @@ export default async function Page({
       limit={e.per_group}
       closed={!accepting(e)}
       preview={preview}
+      info={presentation(e)}
     />
   );
 }

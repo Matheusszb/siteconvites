@@ -3,9 +3,11 @@
 Prévia local: `http://127.0.0.1:3000/previa/aniversariomoises` (`npm run dev`).
 Rota do convite: `/c/aniversariomoises`.
 
-Os originais estão nesta pasta. O site utiliza as cópias WebP e o vídeo de 10 segundos em `public/convites/aniversariomoises`. Os dois vídeos fornecidos foram unidos na ordem: portas abrindo → câmera entrando. Para importar novamente: `node scripts/import-moises.cjs` (FFmpeg disponível pela variável `FFMPEG` ou no caminho local indicado no script).
+Os originais estão nesta pasta. O site utiliza as cópias WebP e o vídeo de aproximadamente 10 segundos em `public/convites/aniversariomoises`. Os dois vídeos fornecidos foram unidos com uma dissolvência curta na ordem: portas abrindo → câmera entrando. O primeiro quadro serve como pôster da abertura; o último permanece como fundo da primeira tela, no mesmo enquadramento. Para importar novamente: `node scripts/import-moises.cjs` (FFmpeg disponível pela variável `FFMPEG` ou no caminho local indicado no script).
 
-Edite `config.ts` para alterar nome, idade, data, local, WhatsApp, horário, endereço, mapa e música. Horário, endereço completo e mapa começam vazios; seus conteúdos só aparecem quando configurados. A música enviada pelo usuário foi extraída do vídeo de WhatsApp para `public/convites/aniversariomoises/musica.mp3`. Começa apenas após interação e pode ser pausada e retomada pelo botão de música.
+Edite `config.ts` para alterar nome, idade, data, local, WhatsApp, horário, endereço, mapa e música. Na página pública e na prévia do administrador, data, horário, local, endereço e prazo vêm do evento salvo no painel. A configuração local é usada quando o banco não está disponível na prévia de desenvolvimento. Um endereço repetido igual ao nome do local não gera um mapa impreciso. A música enviada pelo usuário foi extraída do vídeo de WhatsApp para `public/convites/aniversariomoises/musica.mp3`. Começa apenas após interação e pode ser pausada e retomada durante e após a abertura.
+
+A página inclui mensagem pessoal, detalhes do encontro, contagem regressiva, arquivo de calendário, orientações para confirmar presença, dúvidas e contato. O calendário usa o horário de Brasília e não inventa uma duração para a festa.
 
 ## Publicação e confirmações
 
