@@ -2,6 +2,7 @@
 import { access, service } from "@/lib/db";
 import { eventInput, phone, Result, site } from "@/lib/model";
 import { pages, reviewOnly } from "@/lib/registry";
+import { slug as externalWedding } from "@/app/c/ana-laura-e-joao-victor/details";
 import {
   accessLabel,
   contactEmail,
@@ -140,6 +141,14 @@ export async function client(_: Result, f: FormData): Promise<Result> {
 }
 export async function save(_: Result, f: FormData): Promise<Result> {
   const { db } = await access(true);
+  if (f.get("slug") === externalWedding) {
+    // The event schema needs these fields even when Casar.com handles attendance.
+    f.set("deadline", f.get("starts_at") ?? "");
+    f.set("per_group", "20");
+    f.set("capacity", "");
+    f.set("whatsapp", "");
+    f.delete("accepting");
+  }
   const parsed = eventInput.safeParse(Object.fromEntries(f)),
     members = z.array(z.uuid()).safeParse(f.getAll("members"));
   if (!parsed.success || !members.success)

@@ -1,5 +1,14 @@
 import WeddingEntry from "../WeddingEntry";
 import { slug, proof } from "@/app/c/valeria-e-thiago/details";
+import {
+  couple,
+  folder,
+  proof as ceremony,
+  slug as anaJoao,
+} from "@/app/c/ana-laura-e-joao-victor/details";
+import Image from "next/image";
+import { ExternalLink } from "lucide-react";
+import s from "../WeddingEntry.module.css";
 import { redirect } from "next/navigation";
 import { access, rows } from "@/lib/db";
 import { date, labels, expired } from "@/lib/model";
@@ -18,9 +27,8 @@ export default async function Events({
   await access(true);
   const { novo } = await searchParams;
   if (novo) {
-    const wedding = novo === slug;
-    if (wedding) {
-      const existing = (await rows("events")).find((e) => e.slug === slug);
+    if (novo === slug || novo === anaJoao) {
+      const existing = (await rows("events")).find((e) => e.slug === novo);
       if (existing) redirect("/admin/convites/" + existing.id);
     }
     return (
@@ -31,14 +39,25 @@ export default async function Events({
         </header>
         <Edit
           defaults={
-            wedding
+            novo === anaJoao
               ? {
-                  ...proof,
-                  title: "Valéria & Thiago",
+                  ...ceremony,
+                  slug: anaJoao,
+                  title: couple,
                   kind: "Casamento",
-                  hosts: "Valéria & Thiago",
+                  hosts: couple,
+                  // Required by the event schema, unused by Casar.com.
+                  deadline: ceremony.starts_at,
+                  per_group: 20,
                 }
-              : undefined
+              : novo === slug
+                ? {
+                    ...proof,
+                    title: "Valéria & Thiago",
+                    kind: "Casamento",
+                    hosts: "Valéria & Thiago",
+                  }
+                : undefined
           }
         />
       </>
@@ -46,7 +65,8 @@ export default async function Events({
   }
   const events = await rows("events");
   const wedding = events.find((e) => e.slug === slug);
-  const other = events.filter((e) => e.slug !== slug);
+  const external = events.find((e) => e.slug === anaJoao);
+  const other = events.filter((e) => e.slug !== slug && e.slug !== anaJoao);
   return (
     <>
       <header>
@@ -63,6 +83,60 @@ export default async function Events({
           remoção é feita pelo Codex no VS Code.
         </p>
         <Share admin />
+      </section>
+      <section className={s.entry} aria-label={"Convite de " + couple}>
+        <Image
+          src={folder + "compartilhamento.jpg"}
+          width={1200}
+          height={630}
+          unoptimized
+          alt=""
+        />
+        <div>
+          <p>
+            {!external
+              ? "Prévia privada"
+              : external.status === "active" && expired(external)
+                ? "Expirado"
+                : labels[external.status]}
+            {" · "}
+            {date((external ?? ceremony).starts_at, true)}
+          </p>
+          <h2>{external?.title || couple}</h2>
+          <p className={s.note}>Confirmações de presença pelo Casar.com.</p>
+          <div className="actions">
+            <a
+              className="btn"
+              target="_blank"
+              rel="noreferrer"
+              href={
+                external ? "/c/" + anaJoao + "?preview=1" : "/previa/" + anaJoao
+              }
+            >
+              Ver convite <ExternalLink />
+            </a>
+            <Link
+              className="btn light"
+              href={
+                external
+                  ? "/admin/convites/" + external.id
+                  : "/admin/convites?novo=" + anaJoao
+              }
+            >
+              {external ? "Gerenciar" : "Preparar rascunho"}
+            </Link>
+          </div>
+          {external && (
+            <div className={s.membership}>
+              {published(external) && <Links e={external} />}
+              <Share
+                admin
+                path={modelPath(external.id)}
+                title={"Modelo de convite • " + external.hosts}
+              />
+            </div>
+          )}
+        </div>
       </section>
       <WeddingEntry event={wedding} />
       {wedding && (

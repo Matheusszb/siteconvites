@@ -2,6 +2,7 @@ import { access, eventById } from "@/lib/db";
 import Edit from "../Edit";
 import Link from "next/link";
 import { Links } from "../../../Links";
+import { slug as externalWedding } from "@/app/c/ana-laura-e-joao-victor/details";
 export const metadata = { title: "Configurar convite" };
 export default async function Details({
   params,
@@ -14,9 +15,13 @@ export default async function Details({
     <>
       <header>
         <h1>{event.title}</h1>
-        <Link className="btn" href={"/painel/eventos/" + event.id}>
-          Ver confirmações
-        </Link>
+        {event.slug === externalWedding ? (
+          <p>Confirmações pelo Casar.com</p>
+        ) : (
+          <Link className="btn" href={"/painel/eventos/" + event.id}>
+            Ver confirmações
+          </Link>
+        )}
       </header>
       <Links e={event} preview />
       {event.slug === "valeria-e-thiago" && (

@@ -1,6 +1,45 @@
 import { test, expect } from "@playwright/test";
 const origin = "http://127.0.0.1:3000";
 test.setTimeout(150000);
+test("Ana Laura e João Victor abrem pelo lacre e confirmam apenas no Casar.com", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.setFixedTime(new Date("2027-03-06T21:59:45Z"));
+  await page.goto(origin + "/previa/ana-laura-e-joao-victor");
+  const seal = page.getByRole("button", { name: "Toque no lacre para abrir" });
+  await expect(seal).toBeVisible();
+  await expect(page.locator("main")).toHaveAttribute("inert", "");
+  await seal.press("Enter");
+  await expect(page.locator("h1")).toHaveText(/Ana Laura\s*&\s*João Victor/);
+  await expect(page.getByText("Sábado, às 19h00")).toBeVisible();
+  await expect(page.locator(".count strong")).toHaveText([
+    "00",
+    "00",
+    "00",
+    "15",
+  ]);
+  await expect(page.locator("form,input")).toHaveCount(0);
+  const maps = page.getByRole("link", { name: /Ver localização/ });
+  await expect(maps).toHaveCount(2);
+  const locations = await maps.evaluateAll((links) =>
+    links.map((link) =>
+      new URL((link as HTMLAnchorElement).href).searchParams.get("query"),
+    ),
+  );
+  expect(locations).toEqual([
+    "Paróquia Santa Ângela, Rua do Professor, 890 – Jardim Irajá",
+    "Chácara Alegria, Rua B, 15 – Condomínio Recreio Internacional",
+  ]);
+  const external =
+    "https://noivos.casar.com/ana-e-joao-2027-03-06#/one-page/_start";
+  await page.route("https://noivos.casar.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "Casar.com" }),
+  );
+  await page.getByRole("link", { name: "Confirmar presença" }).click();
+  await expect(page).toHaveURL(external);
+});
 test("abertura em vídeo aceita apenas um brinde por rodada", async ({
   page,
 }) => {

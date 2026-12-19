@@ -6,6 +6,7 @@ import { pages, reviewOnly } from "@/lib/registry";
 import { save, remove } from "../actions";
 import Share from "@/app/modelos/Share";
 import { beachSlug } from "@/lib/beach";
+import { slug as externalWedding } from "@/app/c/ana-laura-e-joao-victor/details";
 import { modelHosts, modelPath } from "@/lib/portfolio";
 export default async function Edit({
   e,
@@ -26,6 +27,7 @@ export default async function Edit({
   >;
 }) {
   const values = e ?? defaults;
+  const external = values?.slug === externalWedding;
   const privateReview = values && reviewOnly(values.slug);
   const people = await clients(),
     members = e ? await rows("event_members", e.id) : [];
@@ -83,6 +85,7 @@ export default async function Edit({
               {l}
               <input
                 name={k}
+                readOnly={external && k === "slug"}
                 required
                 minLength={2}
                 defaultValue={values?.[k]}
@@ -99,19 +102,21 @@ export default async function Edit({
               defaultValue={values && local(values.starts_at)}
             />
           </label>
-          <label>
-            Prazo (Brasília)
-            <input
-              required
-              type="datetime-local"
-              step={1}
-              name="deadline"
-              defaultValue={
-                values &&
-                local(values.deadline) + ":" + values.deadline.slice(17, 19)
-              }
-            />
-          </label>
+          {!external && (
+            <label>
+              Prazo (Brasília)
+              <input
+                required
+                type="datetime-local"
+                step={1}
+                name="deadline"
+                defaultValue={
+                  values &&
+                  local(values.deadline) + ":" + values.deadline.slice(17, 19)
+                }
+              />
+            </label>
+          )}
           <label>
             Expiração do convite (Brasília, opcional)
             <input
@@ -129,32 +134,41 @@ export default async function Edit({
               deixe em branco.
             </small>
           </label>
-          <Phone
-            optional
-            field="whatsapp"
-            value={e?.whatsapp?.slice(2)}
-            label="WhatsApp de destino com DDD (opcional)"
-          />
-          <label>
-            Pessoas por confirmação
-            <input
-              required
-              type="number"
-              min="1"
-              max="200"
-              name="per_group"
-              defaultValue={values?.per_group ?? 20}
-            />
-          </label>
-          <label>
-            Limite total (opcional)
-            <input
-              type="number"
-              min="1"
-              name="capacity"
-              defaultValue={e?.capacity ?? ""}
-            />
-          </label>
+          {external ? (
+            <p>
+              Os convidados confirmam presença no Casar.com. Os prazos e limites
+              de confirmação são definidos lá.
+            </p>
+          ) : (
+            <>
+              <Phone
+                optional
+                field="whatsapp"
+                value={e?.whatsapp?.slice(2)}
+                label="WhatsApp de destino com DDD (opcional)"
+              />
+              <label>
+                Pessoas por confirmação
+                <input
+                  required
+                  type="number"
+                  min="1"
+                  max="200"
+                  name="per_group"
+                  defaultValue={values?.per_group ?? 20}
+                />
+              </label>
+              <label>
+                Limite total (opcional)
+                <input
+                  type="number"
+                  min="1"
+                  name="capacity"
+                  defaultValue={e?.capacity ?? ""}
+                />
+              </label>
+            </>
+          )}
           <label>
             Status
             <select name="status" defaultValue={e?.status || "draft"}>
@@ -171,14 +185,16 @@ export default async function Edit({
               ))}
             </select>
           </label>
-          <label className="check">
-            <input
-              name="accepting"
-              type="checkbox"
-              defaultChecked={e?.accepting ?? true}
-            />
-            Confirmações abertas
-          </label>
+          {!external && (
+            <label className="check">
+              <input
+                name="accepting"
+                type="checkbox"
+                defaultChecked={e?.accepting ?? true}
+              />
+              Confirmações abertas
+            </label>
+          )}
         </div>
         <fieldset>
           <legend>Clientes responsáveis</legend>

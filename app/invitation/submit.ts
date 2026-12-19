@@ -1,6 +1,7 @@
 "use server";
 import { ready, eventById, service } from "@/lib/db";
 import { available } from "@/lib/registry";
+import { slug as externalWedding } from "@/app/c/ana-laura-e-joao-victor/details";
 import { EventRow, group, site } from "@/lib/model";
 import { publicRequestKey } from "@/lib/rsvp-key";
 import { whatsapp } from "@/lib/whatsapp";
@@ -70,6 +71,10 @@ export async function submit(
   if (!parsed.success || !ready)
     return { error: "Revise os dados informados e tente novamente." };
   const { manual, id, slug, names, tel, token, request_key } = parsed.data;
+  if (slug === externalWedding)
+    return {
+      error: "As presenças deste casamento são confirmadas pelo Casar.com.",
+    };
   let actor = null;
   if (manual) actor = (await eventById(id)).user.id;
   else if (!(await challenge(token)))
