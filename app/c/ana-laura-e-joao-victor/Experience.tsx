@@ -137,7 +137,11 @@ export default function Experience({
   }
 
   return (
-    <div className={s.root} data-phase={phase}>
+    <div
+      className={s.root}
+      data-phase={phase}
+      data-video-visible={visible || undefined}
+    >
       {!open && (
         <div className={s.cover}>
           <div className={s.stationery}>
@@ -176,7 +180,12 @@ export default function Experience({
               muted
               preload="metadata"
               disablePictureInPicture
-              onPlaying={() => showVideo(true)}
+              onPlaying={(event) => {
+                const video = event.currentTarget;
+                if (typeof video.requestVideoFrameCallback === "function")
+                  video.requestVideoFrameCallback(() => showVideo(true));
+                else showVideo(true);
+              }}
               onEnded={() => setPhase("fade")}
               onError={() =>
                 setPhase((current) =>

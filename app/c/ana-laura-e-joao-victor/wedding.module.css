@@ -197,6 +197,19 @@
   pointer-events: none;
   transition: opacity 0.25s;
 }
+@media (min-aspect-ratio: 1/1) {
+  .film {
+    width: min(100%, 56.25dvh);
+    left: 50%;
+    transform: translateX(-50%);
+    object-fit: contain;
+    background: var(--paper);
+  }
+}
+.root[data-video-visible][data-phase="playing"] .stationery,
+.root[data-video-visible][data-phase="fade"] .stationery {
+  visibility: hidden;
+}
 .skip {
   position: absolute;
   bottom: max(24px, env(safe-area-inset-bottom));
