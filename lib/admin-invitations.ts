@@ -1,0 +1,55 @@
+import type { EventRow } from "./model";
+import { event as moises } from "@/convites/aniversariomoises/config";
+import { slug as wedding, proof } from "@/app/c/valeria-e-thiago/details";
+import {
+  slug as ceremony,
+  couple,
+  proof as ceremonyProof,
+} from "@/app/c/ana-laura-e-joao-victor/details";
+import { beachSlug } from "./beach";
+import catalog from "./catalog.json";
+
+export type InvitationDesign = {
+  slug: string;
+  title: string;
+  cover?: string;
+  startsAt?: string;
+  dateLabel?: string;
+};
+export const invitationDesigns: InvitationDesign[] = [
+  {
+    slug: moises.slug,
+    title: `${moises.name} · ${moises.age} anos`,
+    dateLabel: moises.dateLabel,
+  },
+  { slug: ceremony, title: couple, startsAt: ceremonyProof.starts_at },
+  { slug: wedding, title: "Valéria & Thiago", startsAt: proof.starts_at },
+  { slug: beachSlug, title: "Três Brindes à Beira-Mar" },
+].map((design) => ({
+  ...design,
+  cover: `/convites/${design.slug}/compartilhamento.jpg`,
+}));
+
+// Merge artwork and saved records by slug so a saved invitation never gets a second card.
+export function invitationEntries(
+  events: EventRow[],
+  designs = invitationDesigns,
+) {
+  const saved = new Map(events.map((event) => [event.slug, event]));
+  const known = new Map(designs.map((design) => [design.slug, design]));
+  for (const event of saved.values()) {
+    if (known.has(event.slug)) continue;
+    const files = (catalog as Record<string, string[]>)[event.slug] || [];
+    known.set(event.slug, {
+      slug: event.slug,
+      title: event.title,
+      cover: files.includes("modelo.webp")
+        ? `/convites/${event.slug}/modelo.webp`
+        : undefined,
+    });
+  }
+  return Array.from(known.values(), (design) => ({
+    design,
+    event: saved.get(design.slug),
+  }));
+}

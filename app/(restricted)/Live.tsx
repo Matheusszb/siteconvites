@@ -3,23 +3,38 @@ import { EventRow, site } from "@/lib/model";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Copy, ExternalLink, Bell } from "lucide-react";
-export function PublishedLinks({ e }: { e: Pick<EventRow, "slug" | "title"> }) {
+export function PublishedLinks({
+  e,
+  compact = false,
+  available = true,
+}: {
+  e: Pick<EventRow, "slug" | "title">;
+  compact?: boolean;
+  available?: boolean;
+}) {
   const [status, set] = useState("");
   const path = "/c/" + e.slug,
     url = site + path;
 
   return (
     <div className="stack">
-      <a target="_blank" rel="noreferrer" href={path}>
-        {url}
-      </a>
-      <div className="actions">
-        <a className="btn light" target="_blank" rel="noreferrer" href={path}>
-          <ExternalLink />
-          Abrir convite
+      {available ? (
+        <a target="_blank" rel="noreferrer" href={path}>
+          {url}
         </a>
+      ) : (
+        <p>Disponível quando o convite estiver ativo.</p>
+      )}
+      <div className="actions">
+        {!compact && available && (
+          <a className="btn light" target="_blank" rel="noreferrer" href={path}>
+            <ExternalLink />
+            Abrir convite
+          </a>
+        )}
         <button
           className="btn light"
+          disabled={!available}
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(url);
@@ -32,14 +47,20 @@ export function PublishedLinks({ e }: { e: Pick<EventRow, "slug" | "title"> }) {
           <Copy />
           Copiar link
         </button>
-        <a
-          className="btn light"
-          href={
-            "https://wa.me/?text=" + encodeURIComponent(e.title + " · " + url)
-          }
-        >
-          Compartilhar no WhatsApp
-        </a>
+        {available ? (
+          <a
+            className="btn light"
+            href={
+              "https://wa.me/?text=" + encodeURIComponent(e.title + " · " + url)
+            }
+          >
+            Compartilhar no WhatsApp
+          </a>
+        ) : (
+          <button className="btn light" disabled>
+            Compartilhar no WhatsApp
+          </button>
+        )}
       </div>
       {status && <span role="status">{status}</span>}
     </div>
