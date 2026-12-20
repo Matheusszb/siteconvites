@@ -1,6 +1,21 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
+import { canonicalModelPath } from "./lib/model-links";
 export async function proxy(req: NextRequest) {
+  if (
+    req.nextUrl.pathname === "/modelos" ||
+    req.nextUrl.pathname.startsWith("/modelos/")
+  ) {
+    const path = canonicalModelPath(req.nextUrl.pathname);
+    if (path) {
+      const target = req.nextUrl.clone();
+      target.pathname = path;
+      return NextResponse.redirect(target);
+    }
+    const response = NextResponse.next();
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
   let response = NextResponse.next({ request: req });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
     key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -25,6 +40,7 @@ export async function proxy(req: NextRequest) {
 }
 export const config = {
   matcher: [
+    "/modelos/:path*",
     "/painel/:path*",
     "/admin/:path*",
     "/nova-senha",
