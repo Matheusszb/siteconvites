@@ -12,7 +12,7 @@ export const VIDEO_SRC: string = `${folder}abertura.mp4`;
 // Primeiro quadro extraído do próprio vídeo, sem capa adicional.
 export const VIDEO_FIRST_FRAME = `${folder}primeiro-quadro.webp`;
 // Somente o contato autorizado desta festa: 55 + DDD + número, sem pontuação.
-export const WHATSAPP_RESPONSAVEL: string = "";
+export const WHATSAPP_RESPONSAVEL: string = "5547988479921";
 export const WHATSAPP_MESSAGE =
   "Olá! 💖 Confirmo minha presença na festa de 4 anos da Melinda! 🎀";
 

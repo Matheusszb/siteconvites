@@ -32,8 +32,9 @@ test("Melinda só gera uma conversa para um telefone brasileiro completo, sem en
     new URL(url).searchParams.get("text"),
     "Olá! 💖 Confirmo minha presença na festa de 4 anos da Melinda! 🎀",
   );
-  if (!WHATSAPP_RESPONSAVEL)
-    assert.equal(confirmationUrl(WHATSAPP_RESPONSAVEL), null);
+  const configured = confirmationUrl(WHATSAPP_RESPONSAVEL);
+  assert.ok(configured);
+  assert.equal(new URL(configured).pathname, "/5547988479921");
 });
 
 test("o vídeo completo, seu primeiro quadro e os cinco elementos são servidos localmente", () => {

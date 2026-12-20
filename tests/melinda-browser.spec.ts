@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { MAPS_URL, VIDEO_HOTSPOT, VIDEO_SRC } from "../app/c/melinda/details";
+import {
+  confirmationUrl,
+  MAPS_URL,
+  VIDEO_HOTSPOT,
+  VIDEO_SRC,
+  WHATSAPP_RESPONSAVEL,
+} from "../app/c/melinda/details";
 
 const url = "http://127.0.0.1:3000/previa/melinda";
 test.setTimeout(35000);
@@ -33,11 +39,15 @@ for (const size of [
         portrait.evaluate((img: HTMLImageElement) => img.naturalWidth),
       )
       .toBeGreaterThan(0);
-    const button = page.getByRole("button", {
+    const button = page.getByRole("link", {
       name: "Confirmar presença",
       exact: true,
     });
-    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await expect(button).toHaveAttribute(
+      "href",
+      confirmationUrl(WHATSAPP_RESPONSAVEL)!,
+    );
+    await expect(button).toHaveAttribute("target", "_blank");
     await page.keyboard.press("Tab");
     const details = page.getByRole("link", {
       name: "Veja os detalhes da festa",
@@ -54,12 +64,11 @@ for (const size of [
     await page.keyboard.press("Tab");
     await expect(button).toBeFocused();
     await expect(button).toBeInViewport();
-    await button.press("Enter");
     await expect(page).toHaveURL(url + "#detalhes-melinda");
-    await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
+    await expect(page.locator('a[href^="https://wa.me/"]')).toHaveCount(1);
     const checks = await page.locator("main").evaluate((main) => {
       const cta = main
-        .querySelector('[aria-describedby="melinda-confirmation-pending"]')!
+        .querySelector('a[href^="https://wa.me/"]')!
         .getBoundingClientRect();
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
@@ -130,18 +139,53 @@ test("autoplay bloqueado mantém o primeiro quadro e oferece um único play com 
   await expect(page.locator("video, audio")).toHaveCount(0);
 });
 
-test("pin abre o lugar fornecido no Google Maps em outra aba", async ({
+test("confirmação abre conversa com mensagem pronta sem enviar ou registrar presença", async ({
   page,
 }) => {
   await page
     .context()
-    .route("https://www.google.com/maps/**", (route) =>
+    .route("https://wa.me/**", (route) =>
       route.fulfill({
         status: 200,
         contentType: "text/html",
-        body: "<title>Destino do mapa verificado</title>",
+        body: "<title>Rascunho de confirmação verificado</title>",
       }),
     );
+  const submissions: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST") submissions.push(request.url());
+  });
+  await page.goto(url);
+  await page.getByRole("button", { name: "Pular vídeo" }).click();
+  const confirmation = page.getByRole("link", {
+    name: "Confirmar presença",
+    exact: true,
+  });
+  await confirmation.focus();
+  const opened = page.waitForEvent("popup");
+  await page.keyboard.press("Enter");
+  const popup = await opened;
+  await expect(popup).toHaveURL(confirmationUrl(WHATSAPP_RESPONSAVEL)!);
+  const draft = new URL(popup.url());
+  expect(draft.pathname).toBe("/" + WHATSAPP_RESPONSAVEL);
+  expect(draft.searchParams.get("text")).toBe(
+    "Olá! 💖 Confirmo minha presença na festa de 4 anos da Melinda! 🎀",
+  );
+  await expect(page).toHaveURL(url);
+  expect(submissions).toEqual([]);
+  await popup.close();
+});
+
+test("pin abre o lugar fornecido no Google Maps em outra aba", async ({
+  page,
+}) => {
+  await page.context().route("https://www.google.com/maps/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "text/html",
+      body: "<title>Destino do mapa verificado</title>",
+    }),
+  );
   await page.goto(url);
   await page.getByRole("button", { name: "Pular vídeo" }).click();
   const map = page.getByRole("link", {
