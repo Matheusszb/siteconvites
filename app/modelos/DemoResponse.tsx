@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Modal } from "../forms";
 import { date } from "@/lib/model";
@@ -58,23 +58,35 @@ function SampleGroup() {
   );
 }
 
-export default function DemoResponse({ deadline }: { deadline: string }) {
+export default function DemoResponse({
+  deadline,
+  compact = false,
+  triggerClass = rsvp.trigger,
+  button,
+}: {
+  deadline: string;
+  compact?: boolean;
+  triggerClass?: string;
+  button?: ReactNode;
+}) {
   return (
     <>
-      <p>Confirme sua presença até {date(deadline)}.</p>
+      {!compact && <p>Confirme sua presença até {date(deadline)}.</p>}
       <Modal
         title="Exemplo de confirmação"
-        triggerClass={rsvp.trigger}
+        triggerClass={triggerClass}
         button={
-          <span className={"btn " + rsvp.face}>
-            <span className={rsvp.sheen} aria-hidden />
-            Confirmar Presença
-          </span>
+          button ?? (
+            <span className={"btn " + rsvp.face}>
+              <span className={rsvp.sheen} aria-hidden />
+              Confirmar Presença
+            </span>
+          )
         }
       >
         <SampleGroup />
       </Modal>
-      <small>Demonstração sem registro de presença.</small>
+      {!compact && <small>Demonstração sem registro de presença.</small>}
     </>
   );
 }

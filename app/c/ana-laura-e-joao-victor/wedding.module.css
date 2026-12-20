@@ -42,7 +42,7 @@
 }
 .root:not([data-phase="open"]) {
   height: 100vh;
-  height: 100dvh;
+  height: calc(100dvh - var(--demo-inset, 0px));
   overflow: hidden;
 }
 .root:is([data-phase="sealed"], [data-phase="playing"]) main {
@@ -50,7 +50,7 @@
 }
 .cover {
   position: fixed;
-  inset: 0;
+  inset: var(--demo-inset, 0px) 0 0;
   z-index: 4;
   display: grid;
   place-items: center;
@@ -61,7 +61,7 @@
 .stationery {
   position: relative;
   width: min(94vw, 86vh);
-  width: min(94vw, 86dvh);
+  width: min(94vw, calc((100dvh - var(--demo-inset, 0px)) * 0.86));
   aspect-ratio: 894/836;
   container-type: inline-size;
   transform: translateY(-2dvh);
@@ -168,7 +168,10 @@
 }
 .sound {
   position: fixed;
-  top: max(env(safe-area-inset-top), clamp(14px, 2vw, 28px));
+  top: calc(
+    var(--demo-inset, 0px) +
+      max(env(safe-area-inset-top), clamp(14px, 2vw, 28px))
+  );
   right: max(env(safe-area-inset-right), clamp(14px, 2vw, 28px));
   z-index: 5;
   display: grid;
@@ -188,7 +191,9 @@
 }
 .soundFeedback {
   position: fixed;
-  top: calc(max(env(safe-area-inset-top), 28px) + 65px);
+  top: calc(
+    var(--demo-inset, 0px) + max(env(safe-area-inset-top), 28px) + 65px
+  );
   right: 16px;
   z-index: 5;
   max-width: min(290px, calc(100vw - 32px));
@@ -213,7 +218,7 @@
 }
 @media (min-aspect-ratio: 1/1) {
   .film {
-    width: min(100%, 56.25dvh);
+    width: min(100%, calc((100dvh - var(--demo-inset, 0px)) * 0.5625));
     left: 50%;
     transform: translateX(-50%);
     object-fit: contain;
@@ -290,7 +295,7 @@
     background-size: 135% 100%;
   }
   .stationery {
-    width: min(74vw, 84dvh);
+    width: min(74vw, calc((100dvh - var(--demo-inset, 0px)) * 0.84));
   }
 }
 @keyframes pulse {

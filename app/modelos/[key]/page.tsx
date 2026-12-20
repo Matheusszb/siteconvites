@@ -1,10 +1,18 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { commercialWhatsApp, phone, site, zone } from "@/lib/model";
-import { beachSample, sampleInfo, type Model } from "@/lib/portfolio";
+import {
+  beachSample,
+  romanticSample,
+  goldSample,
+  sampleInfo,
+  type Model,
+} from "@/lib/portfolio";
 import Countdown from "@/app/Countdown";
 import Intro from "@/app/invitation/Intro";
 import Wedding from "@/app/c/valeria-e-thiago/Wedding";
 import Birthday from "@/app/c/eremilson-e-carlos/Birthday";
+import RomanticWedding from "@/app/c/ana-laura-e-joao-victor/Wedding";
+import GoldBirthday from "@/app/c/aniversariomoises/Birthday";
 import { model } from "../data";
 import DemoResponse from "../DemoResponse";
 import Share from "../Share";
@@ -88,7 +96,13 @@ export default async function Sample({ params }: Props) {
         item.path,
     );
   return (
-    <>
+    <div
+      className={
+        item.design === "romantic" || item.design === "gold"
+          ? s.immersive
+          : undefined
+      }
+    >
       <header className={s.toolbar}>
         <a href="/modelos">
           <ArrowLeft size={16} /> Modelos
@@ -100,7 +114,25 @@ export default async function Sample({ params }: Props) {
           </a>
         )}
       </header>
-      {item.beach ? (
+      {item.design === "romantic" ? (
+        <RomanticWedding
+          details={info}
+          demo={{
+            deadline: info.deadline,
+            reception: romanticSample().reception,
+          }}
+        />
+      ) : item.design === "gold" ? (
+        <GoldBirthday
+          preview
+          limit={5}
+          info={goldSample()}
+          demo={{
+            contact,
+            response: <DemoResponse compact deadline={info.deadline} />,
+          }}
+        />
+      ) : item.beach ? (
         <Birthday preview e={beachSample()} />
       ) : item.olive && item.video ? (
         <Wedding
@@ -129,6 +161,6 @@ export default async function Sample({ params }: Props) {
         </p>
         <Share path={item.path} title={"Modelo de convite • " + item.hosts} />
       </footer>
-    </>
+    </div>
   );
 }

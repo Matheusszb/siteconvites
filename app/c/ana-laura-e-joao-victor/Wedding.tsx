@@ -11,6 +11,7 @@ import {
   type WeddingDetails,
 } from "./details";
 import Experience from "./Experience";
+import DemoResponse from "@/app/modelos/DemoResponse";
 import s from "./wedding.module.css";
 
 const artwork = {
@@ -86,11 +87,17 @@ function Portrait({ name, alt }: { name: string; alt: string }) {
 export default function Wedding({
   details,
   skip = false,
+  demo,
 }: {
   details: WeddingDetails;
   skip?: boolean;
+  demo?: {
+    deadline: string;
+    reception: Pick<WeddingDetails, "venue" | "address">;
+  };
 }) {
   const date = ceremonyDate(details.starts_at);
+  const party = demo?.reception ?? reception;
   const film = (catalog as Record<string, string[]>)[slug]?.includes(
     "abertura.mp4",
   );
@@ -183,9 +190,9 @@ export default function Wedding({
               momento tão especial conosco.
             </p>
           </div>
-          <h3>{reception.venue}</h3>
-          <p>{reception.address}</p>
-          <MapLink place={reception} />
+          <h3>{party.venue}</h3>
+          <p>{party.address}</p>
+          <MapLink place={party} />
         </section>
       </div>
       <section className={s.response} aria-labelledby="presenca">
@@ -199,10 +206,24 @@ export default function Wedding({
           <h2 id="presenca">
             Sua presença tornará nosso dia ainda mais especial!
           </h2>
-          <a href={confirmation} className={s.link} rel="noreferrer">
-            <Art name="confirmacao" />
-            Confirmar presença
-          </a>
+          {demo ? (
+            <DemoResponse
+              compact
+              deadline={demo.deadline}
+              triggerClass={s.link}
+              button={
+                <>
+                  <Art name="confirmacao" />
+                  Confirmar presença
+                </>
+              }
+            />
+          ) : (
+            <a href={confirmation} className={s.link} rel="noreferrer">
+              <Art name="confirmacao" />
+              Confirmar presença
+            </a>
+          )}
         </div>
       </section>
     </Experience>

@@ -3,6 +3,9 @@ import type { EventRow } from "./model";
 import { slug as weddingSlug } from "@/app/c/valeria-e-thiago/details";
 import catalog from "./catalog.json";
 import { beachSlug } from "./beach";
+import { slug as romanticSlug } from "@/app/c/ana-laura-e-joao-victor/details";
+import { event as goldEvent } from "@/convites/aniversariomoises/config";
+import { presentation } from "@/app/c/aniversariomoises/presentation";
 
 import {
   art,
@@ -41,25 +44,41 @@ export function toModel(row: Source) {
       kind: "Aniversário",
       olive: false,
       beach: true,
+      design: "beach" as const,
       cover: art("modelo"),
       video: template + clips[0] + ".mp4",
     };
   const olive = row.slug === weddingSlug;
+  const romantic = row.slug === romanticSlug;
+  const gold = row.slug === goldEvent.slug;
   const files = (catalog as Record<string, string[]>)[row.slug] || [];
   const media = (name: string) =>
     Array.isArray(files) && files.includes(name)
       ? "/convites/" + row.slug + "/" + name
       : undefined;
-  const video = olive ? "/modelos/oliva/abertura.mp4" : media("modelo.mp4");
+  const video = olive
+    ? "/modelos/oliva/abertura.mp4"
+    : romantic || gold
+      ? media("abertura.mp4")
+      : media("modelo.mp4");
   const cover = olive
     ? "/convites/valeria-e-thiago/envelope-fechado.webp"
-    : media("modelo.webp");
+    : gold
+      ? media("portas-fechadas.webp")
+      : media("modelo.webp");
   return {
     path: modelPath(row.id),
     hosts: row.hosts,
     kind: row.kind,
     olive,
     beach: false,
+    design: olive
+      ? ("olive" as const)
+      : romantic
+        ? ("romantic" as const)
+        : gold
+          ? ("gold" as const)
+          : ("generic" as const),
     cover,
     video,
   };
@@ -75,6 +94,21 @@ export function sampleInfo(now = new Date()) {
     deadline: year + "-09-10T23:59:59-03:00",
     venue: "Parque Ibirapuera",
     address: "Av. Pedro Álvares Cabral • São Paulo, SP",
+  };
+}
+
+// Sample data is built without reading the real event or its organizer contacts.
+export function romanticSample(now = new Date()) {
+  const info = sampleInfo(now);
+  return { ...info, reception: { venue: info.venue, address: info.address } };
+}
+export function goldSample(now = new Date()) {
+  const info = sampleInfo(now);
+  return {
+    ...presentation(info),
+    mapsUrl:
+      "https://www.google.com/maps/search/?api=1&query=" +
+      encodeURIComponent(info.venue + ", " + info.address),
   };
 }
 

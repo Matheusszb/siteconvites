@@ -1,5 +1,5 @@
 ﻿"use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -29,12 +29,14 @@ export default function Birthday({
   closed = false,
   preview = false,
   info = defaultInfo,
+  demo,
 }: {
   id?: string;
   limit: number;
   closed?: boolean;
   preview?: boolean;
   info?: Presentation;
+  demo?: { response: ReactNode; contact: string };
 }) {
   const [stage, setStage] = useState<"closed" | "revealing" | "open">("closed");
   const [fallback, setFallback] = useState(false);
@@ -44,7 +46,9 @@ export default function Birthday({
   const audio = useRef<HTMLAudioElement>(null),
     title = useRef<HTMLHeadingElement>(null),
     root = useRef<HTMLDivElement>(null);
-  const contact = `https://wa.me/${event.whatsapp}?text=${encodeURIComponent(`Olá, ${firstName}! Tenho uma dúvida sobre seu aniversário de ${event.age} anos.`)}`;
+  const contact = demo
+    ? demo.contact
+    : `https://wa.me/${event.whatsapp}?text=${encodeURIComponent(`Olá, ${firstName}! Tenho uma dúvida sobre seu aniversário de ${event.age} anos.`)}`;
   function startMusic() {
     if (audio.current?.paused)
       void audio.current.play().catch(() => setPlaying(false));
@@ -343,21 +347,26 @@ export default function Birthday({
                   <div>
                     <h3>Pronto para celebrar</h3>
                     <p>
-                      Após salvar, você também pode enviar a confirmação pelo
-                      WhatsApp.
+                      {demo
+                        ? "Experimente a confirmação com dados de exemplo, sem enviar informações."
+                        : "Após salvar, você também pode enviar a confirmação pelo WhatsApp."}
                     </p>
                   </div>
                 </li>
               </ol>
               <div className={s.rsvp}>
-                <RSVP
-                  id={id}
-                  slug={event.slug}
-                  limit={limit}
-                  preview={preview}
-                  closed={closed}
-                  autoOpenWhatsApp={false}
-                />
+                {demo ? (
+                  demo.response
+                ) : (
+                  <RSVP
+                    id={id}
+                    slug={event.slug}
+                    limit={limit}
+                    preview={preview}
+                    closed={closed}
+                    autoOpenWhatsApp={false}
+                  />
+                )}
                 {closed && <p role="status">Confirmações encerradas.</p>}
               </div>
               <p className={s.responseNote}>
@@ -373,7 +382,11 @@ export default function Birthday({
                 <br />
                 <em>dúvida?</em>
               </h2>
-              <p>Você também pode falar diretamente comigo.</p>
+              <p>
+                {demo
+                  ? "Fale com a MTS Arts para personalizar este modelo."
+                  : "Você também pode falar diretamente comigo."}
+              </p>
               <a
                 className={s.contact}
                 href={contact}
@@ -381,7 +394,7 @@ export default function Birthday({
                 rel="noreferrer"
               >
                 <MessageCircle size={18} aria-hidden />
-                Falar com {firstName}
+                {demo ? "Quero este modelo" : `Falar com ${firstName}`}
                 <ArrowUpRight size={14} aria-hidden />
               </a>
             </div>
@@ -403,9 +416,9 @@ export default function Birthday({
                   <Plus size={17} aria-hidden />
                 </summary>
                 <p>
-                  Após salvar seus dados, você verá a mensagem de presença
-                  confirmada e um código de registro. Depois, poderá escolher
-                  enviar a confirmação ao meu WhatsApp.
+                  {demo
+                    ? "Este modelo oferece uma simulação sem gravar presenças. No convite publicado, a confirmação é registrada e gera um código para o convidado."
+                    : "Após salvar seus dados, você verá a mensagem de presença confirmada e um código de registro. Depois, poderá escolher enviar a confirmação ao meu WhatsApp."}
                 </p>
               </details>
               {info.deadlineLabel && (
@@ -432,7 +445,9 @@ export default function Birthday({
                     : " Fale comigo para combinar os detalhes da chegada."}
                 </p>
                 <a href={contact} target="_blank" rel="noreferrer">
-                  WhatsApp: {mask(event.whatsapp)}
+                  {demo
+                    ? "Falar com a MTS Arts"
+                    : `WhatsApp: ${mask(event.whatsapp)}`}
                 </a>
               </details>
             </div>

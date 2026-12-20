@@ -1,3 +1,11 @@
+.immersive {
+  --demo-inset: calc(52px + env(safe-area-inset-top, 0px));
+}
+.immersive > .toolbar {
+  z-index: 40;
+  height: var(--demo-inset);
+  min-height: var(--demo-inset);
+}
 .gallery {
   min-height: 100svh;
   background: #fbf7ef;
