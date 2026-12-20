@@ -8,6 +8,7 @@ import {
 } from "@/app/c/ana-laura-e-joao-victor/details";
 import { beachSlug } from "./beach";
 import catalog from "./catalog.json";
+import { slug as melinda, art as melindaArt } from "@/app/c/melinda/details";
 
 export type InvitationDesign = {
   slug: string;
@@ -25,9 +26,17 @@ export const invitationDesigns: InvitationDesign[] = [
   { slug: ceremony, title: couple, startsAt: ceremonyProof.starts_at },
   { slug: wedding, title: "Valéria & Thiago", startsAt: proof.starts_at },
   { slug: beachSlug, title: "Três Brindes à Beira-Mar" },
+  {
+    slug: melinda,
+    title: "Melinda · 4 anos",
+    startsAt: "2027-01-11T19:00:00-03:00",
+  },
 ].map((design) => ({
   ...design,
-  cover: `/convites/${design.slug}/compartilhamento.jpg`,
+  cover:
+    design.slug === melinda
+      ? melindaArt("fundo")
+      : `/convites/${design.slug}/compartilhamento.jpg`,
 }));
 
 // Merge artwork and saved records by slug so a saved invitation never gets a second card.

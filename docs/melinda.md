@@ -1,0 +1,31 @@
+# Melinda — 4 anos
+
+Implementação em `app/c/melinda/`, mídias em `public/convites/melinda/` e prévia em `/previa/melinda` (desenvolvimento, deploy de preview ou administrador autenticado). A rota pública `/c/melinda` segue o mesmo cadastro, status ativo e expiração dos outros convites. Nenhuma confirmação é gravada no banco por esta experiência.
+
+## Antes de publicar
+
+Em `app/c/melinda/details.ts`, preencher **WHATSAPP_RESPONSAVEL** somente com o telefone autorizado para esta festa: `55` + DDD + número, sem espaços ou pontuação. Está intencionalmente vazio. O botão fica acessível pelo teclado, informa indisponibilidade e não possui link enquanto falta um telefone válido. A prévia e o console do servidor sinalizam a pendência. O registro fica restrito à revisão enquanto essa configuração não estiver válida. Não usar o número comercial da MTS Arts.
+
+Cadastrar/ativar o convite com slug **melinda** no fluxo administrativo existente quando estiver pronto. Dados desta arte: Melinda, 4 anos; 11/01/2027 às 19h (America/Sao_Paulo); Dream Magic; Rua 456, 201. O conteúdo desta edição está em HTML em `Content.tsx`.
+
+## Vídeo e arte
+
+**VIDEO_SRC** aponta para `/convites/melinda/abertura.mp4`. É a cópia integral de `convites/MELINDABARBIE/vide completo.mp4`: 36,316 segundos, 1080 × 1912, 30 fps, com faixa de áudio original. Nenhum corte, loop, trilha adicional ou repetição da cena 6 foi acrescentado. A proporção original, muito próxima de 9:16, é preservada por `object-fit: contain`.
+
+`primeiro-quadro.webp` foi extraído do instante zero do mesmo vídeo e serve apenas para exibir imediatamente seu primeiro quadro enquanto carrega. Se substituir o filme, atualizar também esse quadro. Os cinco arquivos `web/*.webp` são cópias dos originais fornecidos. Já estão no DOM e carregam durante a abertura.
+
+**VIDEO_HOTSPOT**: o CTA gravado não está visível em 33,0 s e está visível em 33,5 s; ativação em 33,3 s. Região de referência: esquerda 15%, topo 86%, largura 70%, altura 8%. Coordenadas calculadas sobre as dimensões intrínsecas, excluindo faixas de contain e atualizadas no resize. Conferir tempo/posição se trocar a montagem; definir `enabled: false` se o CTA não existir. Nenhum botão visual adicional é desenhado sobre a arte; só o foco de teclado fica visível.
+
+Ao abrir, pausar o mesmo elemento de vídeo e preservar o quadro durante o crossfade de 650 ms. Brilho suave parte do laço/envelope. Redução de movimento elimina o brilho, a transição e os movimentos decorativos. Balões fazem um ciclo lento de 5 s; o carro chega uma única vez em 1,2 s. Falta do arquivo no servidor ou falha no navegador abre diretamente o convite e sinaliza no console para desenvolvimento.
+
+## Validação
+
+`npm run check`, `npm run lint`, `npm test`, `npx playwright test tests/melinda-browser.spec.ts --workers=1 --reporter=line` (servidor em `127.0.0.1:3000`). No PowerShell com scripts desabilitados, usar `npm.cmd` e `npx.cmd`.
+
+Os testes cobrem 360 × 800, 390 × 844 e 1440 × 900, teclado, ausência de overflow horizontal, movimento reduzido, bloqueio de autoplay, play com som, pausa, controle de som, pular, área invisível com contain em retrato/paisagem/desktop, quadro congelado, final automático e falha de mídia. A URL do WhatsApp é verificada com um telefone fictício exclusivamente no teste, sem abrir a conversa nem enviar mensagem.
+
+Direção visual: salão rosa contínuo, lustre/cortinas/janelas preservados, pérola, framboesa `#94103f`, ouro champanhe, Great Vibes local para nome/idade e Manrope local para informações. Protótipo visual de referência gerado antes da implementação; composição refinada após inspeção em navegador. Testes locais usam Chromium/Playwright, pois o plugin Browser não está disponível na sessão. Safari/iOS físico ainda precisa de homologação, sobretudo políticas de áudio e áreas seguras reais.
+
+Resultado local em 20/12/2026: 26 testes de unidade/integração e 7 de navegador aprovados; checagem TypeScript, lint e build de produção aprovados. Ausência real do arquivo também conferida com restauração do vídeo em seguida. Nenhum erro de aplicação no console. Layouts finais ocupam 360 × 800, 390 × 844 e 580 × 900 (centralizado no desktop de 1440 × 900), sem rolagem horizontal. Revisão visual direta das capturas com `view_image`: salão, laço, hierarquia do nome, enfeites e CTA; textos em HTML conferidos com o pedido. Ajustes intencionais do conceito: laço menor, Dream Magic em fonte simples e espaçamentos adaptados a cada viewport. A prévia mostra a pendência do telefone abaixo da composição.
+
+Referência de composição: `C:/Users/facep/.codex/generated_images/01a29506-7ace-7930-a66c-7527f4446891/exec-378edb86-f02c-4747-a2f6-1eb5d0a99b38.png`. As artes entregues são os arquivos originais do usuário, não essa imagem de conceito.

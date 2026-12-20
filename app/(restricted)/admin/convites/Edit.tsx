@@ -9,6 +9,7 @@ import { beachSlug } from "@/lib/beach";
 import { slug as externalWedding } from "@/app/c/ana-laura-e-joao-victor/details";
 import { modelHosts, modelPath } from "@/lib/portfolio";
 import { event as moises } from "@/convites/aniversariomoises/config";
+import { slug as melinda } from "@/app/c/melinda/details";
 export default async function Edit({
   e,
   defaults,
@@ -59,7 +60,9 @@ export default async function Edit({
       </section>
       <p>
         {privateReview
-          ? "Prévia privada. Salve o rascunho e vincule os responsáveis. A publicação aguarda o vídeo de abertura."
+          ? values.slug === melinda
+            ? "Prévia privada. A publicação aguarda o telefone autorizado desta festa em WHATSAPP_RESPONSAVEL (app/c/melinda/details.ts)."
+            : "Prévia privada. Salve o rascunho e vincule os responsáveis. A publicação aguarda o vídeo de abertura."
           : values && pages.includes(values.slug)
             ? "Página personalizada disponível."
             : "O modelo usa o visual padrão até a arte ficar pronta. O convite para convidados exige uma página personalizada."}
