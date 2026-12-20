@@ -8,6 +8,8 @@ import {
   VIDEO_SRC,
   VIDEO_FIRST_FRAME,
   art,
+  MAPS_URL,
+  PORTRAIT_SRC,
 } from "../app/c/melinda/details";
 
 test("Melinda só gera uma conversa para um telefone brasileiro completo, sem enviar ou registrar presença", () => {
@@ -38,7 +40,20 @@ test("o vídeo completo, seu primeiro quadro e os cinco elementos são servidos 
   for (const path of [
     VIDEO_SRC,
     VIDEO_FIRST_FRAME,
+    PORTRAIT_SRC,
     ...["fundo", "laco", "baloes", "flores", "carro"].map(art),
   ])
     assert.ok(existsSync("public" + path), path);
+});
+
+test("mapa preserva o Place ID exato fornecido para o Dream Magic", () => {
+  const url = new URL(MAPS_URL);
+  assert.equal(url.origin, "https://www.google.com");
+  assert.equal(url.pathname, "/maps/search/");
+  assert.equal(url.searchParams.get("api"), "1");
+  assert.equal(
+    url.searchParams.get("query_place_id"),
+    "ChIJcT3TWJqv2JQRfWLwCGECQ-o",
+  );
+  assert.equal(url.searchParams.get("query"), "Dream Magic Itapema SC");
 });

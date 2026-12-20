@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { VIDEO_HOTSPOT, VIDEO_SRC } from "../app/c/melinda/details";
+import { MAPS_URL, VIDEO_HOTSPOT, VIDEO_SRC } from "../app/c/melinda/details";
 
 const url = "http://127.0.0.1:3000/previa/melinda";
 test.setTimeout(35000);
@@ -26,15 +26,36 @@ for (const size of [
       page.getByText("11 de janeiro de 2027 • 19h", { exact: true }),
     ).toBeVisible();
     await expect(page.getByText("Dream Magic", { exact: true })).toBeVisible();
+    const portrait = page.getByRole("img", { name: /Melinda sorrindo/ });
+    await expect(portrait).toBeVisible();
+    await expect
+      .poll(() =>
+        portrait.evaluate((img: HTMLImageElement) => img.naturalWidth),
+      )
+      .toBeGreaterThan(0);
     const button = page.getByRole("button", {
       name: "Confirmar presença",
       exact: true,
     });
     await expect(button).toHaveAttribute("aria-disabled", "true");
     await page.keyboard.press("Tab");
+    const details = page.getByRole("link", {
+      name: "Veja os detalhes da festa",
+    });
+    await expect(details).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(url + "#detalhes-melinda");
+    await page.keyboard.press("Tab");
+    const map = page.getByRole("link", {
+      name: "Ver localização do Dream Magic no Google Maps",
+    });
+    await expect(map).toBeFocused();
+    await expect(map).toHaveAttribute("href", MAPS_URL);
+    await page.keyboard.press("Tab");
     await expect(button).toBeFocused();
+    await expect(button).toBeInViewport();
     await button.press("Enter");
-    await expect(page).toHaveURL(url);
+    await expect(page).toHaveURL(url + "#detalhes-melinda");
     await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
     const checks = await page.locator("main").evaluate((main) => {
       const cta = main
@@ -42,7 +63,7 @@ for (const size of [
         .getBoundingClientRect();
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
-        ctaBottom: cta.bottom,
+        pageHeight: main.getBoundingClientRect().height,
         minTarget: cta.height,
         animations: main.getAnimations({ subtree: true }).length,
         images: [...main.querySelectorAll("img")].every(
@@ -51,7 +72,8 @@ for (const size of [
       };
     });
     expect(checks.overflow).toBe(false);
-    expect(checks.ctaBottom).toBeLessThan(size.height - 20);
+    expect(checks.pageHeight).toBeGreaterThan(size.height);
+    expect(checks.pageHeight).toBeLessThan(size.height * 3);
     expect(checks.minTarget).toBeGreaterThanOrEqual(44);
     expect(checks.animations).toBe(0);
     expect(checks.images).toBe(true);
@@ -106,6 +128,48 @@ test("autoplay bloqueado mantém o primeiro quadro e oferece um único play com 
   await page.getByRole("button", { name: "Pular vídeo" }).click();
   await expect(page.locator('[data-phase="open"]')).toHaveCount(1);
   await expect(page.locator("video, audio")).toHaveCount(0);
+});
+
+test("pin abre o lugar fornecido no Google Maps em outra aba", async ({
+  page,
+}) => {
+  await page
+    .context()
+    .route("https://www.google.com/maps/**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "text/html",
+        body: "<title>Destino do mapa verificado</title>",
+      }),
+    );
+  await page.goto(url);
+  await page.getByRole("button", { name: "Pular vídeo" }).click();
+  const map = page.getByRole("link", {
+    name: "Ver localização do Dream Magic no Google Maps",
+  });
+  await map.focus();
+  const opened = page.waitForEvent("popup");
+  await page.keyboard.press("Enter");
+  const popup = await opened;
+  await expect(popup).toHaveURL(MAPS_URL);
+  await expect(page).toHaveURL(url);
+  await popup.close();
+});
+
+test("contagem respeita as 19h de Brasília e termina sem números negativos", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2027-01-11T21:59:58Z") });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(url);
+  await page.getByRole("button", { name: "Pular vídeo" }).click();
+  const count = page.getByLabel("Contagem regressiva");
+  await expect(count.locator("strong")).toHaveText(["00", "00", "00", "02"]);
+  await page.clock.runFor(2100);
+  await expect(
+    page.getByText("Chegou o grande dia! Vamos celebrar a Melinda!"),
+  ).toBeVisible();
+  await expect(count).toHaveCount(0);
 });
 
 test("área invisível acompanha o contain e congela o quadro durante os 650 ms", async ({

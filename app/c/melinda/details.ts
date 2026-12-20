@@ -1,6 +1,11 @@
 export const slug = "melinda";
 export const folder = `/convites/${slug}/`;
 export const art = (name: string) => `${folder}web/${name}.webp`;
+export const PORTRAIT_SRC = `${folder}melinda.webp`;
+export const STARTS_AT = "2027-01-11T19:00:00-03:00";
+// Ponto exato fornecido pelo responsável, sem geocodificar o endereço da arte.
+export const MAPS_URL =
+  "https://www.google.com/maps/search/?api=1&query=Dream+Magic+Itapema+SC&query_place_id=ChIJcT3TWJqv2JQRfWLwCGECQ-o";
 
 // Arquivo COMPLETO das cenas 1–6. Não acrescentar o clipe isolado da cena 6.
 export const VIDEO_SRC: string = `${folder}abertura.mp4`;
