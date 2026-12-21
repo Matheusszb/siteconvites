@@ -41,3 +41,15 @@ A pedido do responsável, o convite final foi ampliado para duas seções contí
 Validação da ampliação: 27 testes de unidade/integração, 9 de navegador, TypeScript, lint e build aprovados. Verificado em 360 × 800, 390 × 844 e 1440 × 900, sem overflow horizontal ou erros de aplicação. Testes novos cobrem rolagem e ordem de foco, carregamento da foto, abertura do pin com Place ID fornecido e término da contagem às 19h de Brasília. Capturas desktop e mobile inspecionadas com `view_image`, comparando salão, foto inteira, nome, continuidade das seções e ações. A foto original é usada na implementação. Referência atualizada: `C:/Users/facep/.codex/generated_images/01a29506-7ace-7930-a66c-7527f4446891/exec-a813016d-d16f-4510-b071-09ae89f86bfd.png`.
 
 Confirmação por WhatsApp ativada após confirmação explícita do nono dígito pelo responsável. O teste de navegador abre o destino em uma aba interceptada, confere telefone e texto decodificado e verifica ausência de POSTs. Nenhuma mensagem real é enviada durante a validação. Após a ativação: 27 testes de unidade/integração, 10 testes de navegador, TypeScript, lint e build de produção aprovados; botão e destino conferidos em celular e desktop.
+
+## Capa do painel e compartilhamento
+
+`public/convites/melinda/compartilhamento.jpg` é a capa horizontal de 1200 × 630 para o cartão administrativo e os metadados Open Graph. Substitui a miniatura que mostrava apenas a parede do salão. Tem a foto original da Melinda, nome e idade legíveis em miniatura, laço, flores e balões da identidade da festa. A abertura continua usando o primeiro quadro do vídeo completo.
+
+O fundo horizontal `web/capa-salao.webp` foi gerado a partir da referência visual do salão. A fotografia não foi gerada nem alterada: o script `node scripts/capa-melinda.mjs` monta as artes originais e os textos em HTML/CSS com as fontes locais, renderiza a 2× com Chromium e exporta o JPEG otimizado. Essa capa pode ser regenerada sem depender de um serviço externo. A proporção corresponde à área da miniatura existente no painel.
+
+## Link externo indisponível — correção em 21/12/2026
+
+O cadastro `melinda` estava em `draft`, por isso a rota pública retornava 404. Após a solicitação de liberação do link externo, o status foi alterado para `active` e a abertura anônima de `/c/melinda` foi conferida com resposta 200, vídeo e link de confirmação presentes. Datas, prazo e demais dados do cadastro foram preservados.
+
+Links administrativos antigos (`/previa/melinda` e `/c/melinda?preview=1`) passam a redirecionar visitantes sem sessão de administrador para `/c/melinda`. Administradores autenticados continuam acessando a prévia. A rota de destino continua consultando o cadastro e respeitando status e expiração, portanto a prévia não libera um rascunho para visitantes.

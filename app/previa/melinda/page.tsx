@@ -1,10 +1,14 @@
 import "@fontsource/great-vibes/latin-400.css";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { identity } from "@/lib/db";
 import Birthday from "@/app/c/melinda/Birthday";
 import Content from "@/app/c/melinda/Content";
 import { videoSource } from "@/app/c/melinda/media";
-import { confirmationUrl, WHATSAPP_RESPONSAVEL } from "@/app/c/melinda/details";
+import {
+  confirmationUrl,
+  slug,
+  WHATSAPP_RESPONSAVEL,
+} from "@/app/c/melinda/details";
 
 export { viewport } from "@/app/c/melinda/page";
 export const dynamic = "force-dynamic";
@@ -19,7 +23,7 @@ export default async function Preview() {
     process.env.VERCEL_ENV !== "preview" &&
     !(await identity())?.admin
   )
-    notFound();
+    redirect(`/c/${slug}`);
   const source = videoSource();
   const notes =
     !source || !confirmationUrl(WHATSAPP_RESPONSAVEL) ? (

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource/great-vibes/latin-400.css";
 import { invitation } from "@/app/invitation/public";
+import { identity } from "@/lib/db";
+import { redirect } from "next/navigation";
 import { site } from "@/lib/model";
 import Birthday from "./Birthday";
 import Content from "./Content";
@@ -28,10 +30,10 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     images: [
       {
-        url: `${folder}web/fundo.webp`,
-        width: 941,
-        height: 1672,
-        alt: "Salão rosa da festa de 4 anos da Melinda",
+        url: `${folder}compartilhamento.jpg`,
+        width: 1200,
+        height: 630,
+        alt: "Melinda com vestido rosa · 4 anos",
       },
     ],
   },
@@ -42,8 +44,11 @@ export default async function Page({
 }: {
   searchParams: Promise<{ preview?: string }>;
 }) {
-  // Preserva publicação, expiração e controle de prévia dos outros convites.
-  await invitation(slug, (await searchParams).preview === "1");
+  const preview = (await searchParams).preview === "1";
+  // Um link administrativo compartilhado fora do painel deve abrir a versão
+  // pública, cuja consulta continua exigindo status ativo e prazo válido.
+  if (preview && !(await identity())?.admin) redirect(`/c/${slug}`);
+  await invitation(slug, preview);
   return (
     <Birthday source={videoSource()}>
       <Content />
