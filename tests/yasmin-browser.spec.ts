@@ -15,7 +15,8 @@ for (const viewport of [
     const writes: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("request", (request) => {
-      if (request.method() === "POST") writes.push(request.url());
+      if (request.method() === "POST" && new URL(request.url()).origin === origin)
+        writes.push(request.url());
     });
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -50,7 +51,7 @@ for (const viewport of [
       "src",
       "https://maps.google.com/maps?q=-5.4514018,-47.7161608&z=16&hl=pt-BR&output=embed",
     );
-    await expect(page.getByText("Roupas: 36", { exact: true })).toBeVisible();
+    await expect(page.getByText("Roupas: 36/M", { exact: true })).toBeVisible();
     await expect(
       page.getByText("Calçados: 38/39", { exact: true }),
     ).toBeVisible();

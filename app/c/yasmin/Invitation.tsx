@@ -414,7 +414,7 @@ export default function Invitation({
                 presentear, aqui estão algumas sugestões.
               </p>
               <ul>
-                <li>Roupas: 36</li>
+                <li>Roupas: 36/M</li>
                 <li>Calçados: 38/39</li>
                 <li>Acessórios</li>
               </ul>

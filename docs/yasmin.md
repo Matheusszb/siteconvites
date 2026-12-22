@@ -19,7 +19,7 @@ Vídeo e música adicionados a pedido do usuário em 22/12/2026. `abertura.mp4` 
 
 O laço inicia diretamente o vídeo, que já contém a animação do envelope: as abas CSS não são repetidas sobre o filme. No fim, o quadro atual fica congelado e dissolve por 750 ms sobre o convite pronto, com luz dourada suave, sem limpar a fonte ou recarregar o vídeo. A posição da página é preparada antes da dissolução e a largura da barra de rolagem é compensada para evitar deslocamento. Movimento reduzido remove a transição prolongada. Falhas do vídeo, inclusive antes da hidratação, dão acesso ao convite; a música é independente. A vitrine usa a mesma mídia com os dados e a confirmação de demonstração.
 
-Localização atualizada em 22/12/2026 com o link do Google Maps fornecido pelo usuário. A seção exibe um mapa incorporado no ponto `-5.4514018,-47.7161608` e **Como chegar** abre o link original. O mapa tem título acessível, dimensões estáveis e carregamento progressivo. A demonstração da vitrine continua sem o local real. Sugestões de presentes: roupas 36, calçados 38/39 e acessórios.
+Localização atualizada em 22/12/2026 com o link do Google Maps fornecido pelo usuário. A seção exibe um mapa incorporado no ponto `-5.4514018,-47.7161608` e **Como chegar** abre o link original. O mapa tem título acessível, dimensões estáveis e carregamento progressivo. A demonstração da vitrine continua sem o local real. Sugestões de presentes: roupas 36/M, calçados 38/39 e acessórios.
 
 ## Presenças e administração
 
