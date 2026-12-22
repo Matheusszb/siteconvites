@@ -1,0 +1,38 @@
+# Yasmym · 15 anos
+
+Convite em `app/c/yasmin`, artes otimizadas em `public/convites/yasmin`. O slug acompanha a pasta fornecida pelo usuário; o nome exibido é **Yasmym**, confirmado pelo usuário e presente na arte original.
+
+## Acesso e cadastro
+
+- Prévia local: `/previa/yasmin`. Em produção, exige administrador; em desenvolvimento e deploys de preview fica disponível para revisão.
+- Link de convidados: `/c/yasmin`. Consulta o cadastro existente e exige status ativo e convite não expirado. Não libera o evento apenas pela existência das artes.
+- O cartão aparece em **Admin → Convites**. **Preparar cadastro** abre `/admin/convites?novo=yasmin` com os dados do briefing. Salvar o cadastro e escolher responsáveis usa o formulário administrativo existente.
+- Dados: 20/02/2027 às 19h em Brasília; Fazenda São Raimundo, Casa da aniversariante; prazo até 10/02/2027 às 23h59min59s; WhatsApp `5599992057855`. As datas e o local do cadastro salvo prevalecem sobre os padrões. A agenda usa o mesmo horário do convite, exporta ICS e não inventa horário de término.
+
+## Recursos pendentes, combinados com o usuário
+
+O usuário informou que enviará o vídeo e a música depois. Não há arquivo substituto, áudio inventado ou pedido a caminhos ausentes no navegador. A abertura atual usa o envelope fechado e aberto fornecidos, com duas abas animadas, luz no laço e transição para o convite. O movimento reduzido abre sem a animação prolongada.
+
+`event.video`, `event.music` e `event.mapsUrl` em `app/c/yasmin/details.ts` centralizam os caminhos. Os padrões de mídia são `/convites/yasmin/abertura.mp4` e `/convites/yasmin/musica.mp3`. `media.ts` só entrega arquivos locais existentes ao navegador. Quando a música existir, haverá controle de pausa e retomada; a tentativa começa no gesto do laço. Com música separada, o vídeo é silenciado para evitar sobreposição. Vídeo com falha dá acesso ao convite e autoplay bloqueado oferece nova tentativa ou pular.
+
+O link do Google Maps permanece vazio, conforme solicitado. **Como chegar** fica desabilitado com aviso. Não há endereço, coordenada ou rota presumida.
+
+## Presenças e administração
+
+Reutiliza `RSVP`, a Server Action `submit`, a validação, a proteção contra bots, as transações e a chave de idempotência já existentes. Nenhuma credencial é adicionada ao cliente. O tipo **15 anos** seleciona a celebração dourada de debutante. O WhatsApp só é oferecido após a gravação, com envio decidido pelo convidado. Na prévia, a validação funciona, mas nada é gravado e nenhuma mensagem de sucesso real é apresentada.
+
+O login, RLS, pesquisa, acompanhantes, total de pessoas, edição, exclusão e exportação PDF/XLSX permanecem no painel existente `/admin` e `/painel/eventos/<id>`. Não se cria um segundo sistema de autenticação. Não foram cadastrados convidados reais durante os testes.
+
+Ao salvar um evento com slug `yasmin`, seu modelo é criado pelo mecanismo existente de `invitation_models`. A vitrine reutiliza a identidade esmeralda, a abertura e a composição desta página com datas e local ilustrativos e `DemoResponse`, sem registrar presenças.
+
+## Artes e direção
+
+As referências são os 17 PNGs originais em `convites/yasmin/imagens`, especialmente os dois envelopes. Não foram geradas artes por IA. A composição usa esmeralda `#005B32`, verde profundo `#00351D`, dourado `#D4AF37`, marfim `#FFF9E8`, Great Vibes nos nomes e Cormorant Garamond no conteúdo. O texto é HTML rastreável e as páginas privadas não são indexáveis.
+
+`node scripts/prepare-yasmin.mjs` preserva os originais, otimiza as transparências para WebP, gera `artwork.json` com dimensões e exporta as capas do painel e da vitrine usando as próprias artes. Abaixo da primeira tela, as imagens usam carregamento progressivo. As dimensões evitam saltos. Efeitos podem ser pausados e respeitam movimento reduzido.
+
+## Validação
+
+Verificações aprovadas: `npm run check`, `npm run lint`, `npm test` (32 testes), `npm run build` e `npx playwright test tests/yasmin-browser.spec.ts --workers=1 --reporter=line` (6 em Chromium e 6 com `--browser=webkit`). O teste de interface verifica abertura, teclado, ausência de overflow em 360/390/1440px, acompanhantes, erro de nome, bloqueio de gravação na prévia, agenda, contagem, mapa pendente e acesso protegido. Os testes de PostgreSQL existentes cobrem transações, idempotência e isolamento por RLS. O build em modo produção também foi servido localmente: a prévia anônima retornou 404, o convite sem cadastro retornou 404 e `/admin` redirecionou para login.
+
+A revisão visual usa Playwright porque o plugin Browser não está disponível nesta sessão. Pontos comparados com as artes e o briefing: proporção do envelope e região do laço, caligrafia e nome, princesa sem deformação, contraste esmeralda/marfim, ornamentação sem cobrir dados e leitura mobile. O texto do pergaminho foi reposicionado para não disputar espaço com o laço. Vídeo, música e navegação real do mapa dependem dos arquivos e do link ainda não fornecidos. Testes em WebKit não substituem iPhone físico.

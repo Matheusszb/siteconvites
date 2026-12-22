@@ -17,8 +17,11 @@ const saved = (slug: string) =>
 test("artes e eventos salvos resultam em uma única entrada por convite", () => {
   const events = invitationDesigns.map((design) => saved(design.slug));
   const entries = invitationEntries(events);
-  assert.equal(entries.length, 5);
-  assert.equal(new Set(entries.map((entry) => entry.design.slug)).size, 5);
+  assert.equal(entries.length, invitationDesigns.length);
+  assert.equal(
+    new Set(entries.map((entry) => entry.design.slug)).size,
+    invitationDesigns.length,
+  );
   assert(entries.some((entry) => entry.design.slug === "melinda"));
   assert(
     entries.every(
@@ -33,8 +36,11 @@ test("artes e eventos salvos resultam em uma única entrada por convite", () => 
 test("prévia sem cadastro permanece na lista e convites novos não são ocultados", () => {
   const extra = saved("novo-evento");
   const entries = invitationEntries([extra]);
-  assert.equal(entries.length, 6);
-  assert.equal(entries.filter((entry) => !entry.event).length, 5);
+  assert.equal(entries.length, invitationDesigns.length + 1);
+  assert.equal(
+    entries.filter((entry) => !entry.event).length,
+    invitationDesigns.length,
+  );
   assert.equal(
     entries.find((entry) => entry.design.slug === extra.slug)?.event,
     extra,
@@ -47,7 +53,7 @@ test("a mesma fonte não duplica uma entrada e mantém os dados do evento", () =
     [event, event],
     [...invitationDesigns, invitationDesigns[0]],
   );
-  assert.equal(entries.length, 5);
+  assert.equal(entries.length, invitationDesigns.length);
   assert.equal(
     entries.find((entry) => entry.design.slug === event.slug)?.event,
     event,

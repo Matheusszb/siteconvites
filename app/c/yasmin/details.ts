@@ -1,0 +1,55 @@
+import type { EventRow } from "@/lib/model";
+export const event = {
+  slug: "yasmin",
+  name: "Yasmym",
+  age: 15,
+  starts_at: "2027-02-20T19:00:00-03:00",
+  deadline: "2027-02-10T23:59:59-03:00",
+  venue: "Fazenda São Raimundo",
+  address: "Casa da aniversariante",
+  whatsapp: "5599992057855",
+  groupLimit: 20,
+  // Preencher com o link EXATO fornecido pelo responsável. Não geocodificar.
+  mapsUrl: "",
+  // Os arquivos ainda não foram fornecidos. A abertura com as artes funciona sem eles.
+  video: "/convites/yasmin/abertura.mp4",
+  music: "/convites/yasmin/musica.mp3",
+};
+export const art = (name: string) => `/convites/${event.slug}/${name}.webp`;
+type Details = Pick<EventRow, "starts_at" | "deadline" | "venue" | "address">;
+export function presentation(row?: Details) {
+  const info = { ...event, ...row };
+  const format = (value: string, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("pt-BR", {
+      timeZone: "America/Sao_Paulo",
+      ...options,
+    }).format(new Date(value));
+  return {
+    starts_at: info.starts_at,
+    deadline: info.deadline,
+    venue: info.venue,
+    address: info.address,
+    mapsUrl:
+      /^https:\/\/(www\.)?(google\.[^/]+\/maps|maps\.google\.[^/]+\/|maps\.app\.goo\.gl\/)/i.test(
+        event.mapsUrl,
+      )
+        ? event.mapsUrl
+        : "",
+    dateLabel: format(info.starts_at, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }),
+    weekday: format(info.starts_at, { weekday: "long" }),
+    time: format(info.starts_at, {
+      hour: "2-digit",
+      minute: "2-digit",
+    }).replace(":00", "h"),
+    deadlineLabel: format(info.deadline, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }),
+  };
+}
+export type DetailsView = ReturnType<typeof presentation>;

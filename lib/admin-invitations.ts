@@ -9,6 +9,7 @@ import {
 import { beachSlug } from "./beach";
 import catalog from "./catalog.json";
 import { slug as melinda } from "@/app/c/melinda/details";
+import { event as yasmin } from "@/app/c/yasmin/details";
 
 export type InvitationDesign = {
   slug: string;
@@ -18,6 +19,11 @@ export type InvitationDesign = {
   dateLabel?: string;
 };
 export const invitationDesigns: InvitationDesign[] = [
+  {
+    slug: yasmin.slug,
+    title: `${yasmin.name} · 15 anos`,
+    startsAt: yasmin.starts_at,
+  },
   {
     slug: moises.slug,
     title: `${moises.name} · ${moises.age} anos`,

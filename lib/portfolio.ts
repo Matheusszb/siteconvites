@@ -7,6 +7,7 @@ import { slug as romanticSlug } from "@/app/c/ana-laura-e-joao-victor/details";
 import { event as goldEvent } from "@/convites/aniversariomoises/config";
 import { presentation } from "@/app/c/aniversariomoises/presentation";
 import { slug as melindaSlug, VIDEO_SRC } from "@/app/c/melinda/details";
+import { event as royalEvent } from "@/app/c/yasmin/details";
 
 import {
   art,
@@ -53,6 +54,7 @@ export function toModel(row: Source) {
   const romantic = row.slug === romanticSlug;
   const gold = row.slug === goldEvent.slug;
   const melinda = row.slug === melindaSlug;
+  const royal = row.slug === royalEvent.slug;
   const files = (catalog as Record<string, string[]>)[row.slug] || [];
   const media = (name: string) =>
     Array.isArray(files) && files.includes(name)
@@ -62,7 +64,7 @@ export function toModel(row: Source) {
     ? "/modelos/oliva/abertura.mp4"
     : melinda
       ? VIDEO_SRC
-      : romantic || gold
+      : romantic || gold || royal
         ? media("abertura.mp4")
         : media("modelo.mp4");
   const cover = olive
@@ -84,7 +86,9 @@ export function toModel(row: Source) {
           ? ("gold" as const)
           : melinda
             ? ("melinda" as const)
-            : ("generic" as const),
+            : royal
+              ? ("royal" as const)
+              : ("generic" as const),
     cover,
     video,
   };
