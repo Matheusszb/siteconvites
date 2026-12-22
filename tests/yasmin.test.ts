@@ -14,7 +14,10 @@ test("Yasmym usa a data, o prazo e o lugar do briefing no fuso de Brasília", ()
   assert.equal(info.weekday, "sábado");
   assert.equal(info.time, "19h");
   assert.equal(info.deadlineLabel, "10 de fevereiro de 2027");
-  assert.equal(info.mapsUrl, "");
+  assert.equal(info.mapsUrl, event.mapsUrl);
+  const map = new URL(info.mapsEmbedUrl);
+  assert.equal(map.searchParams.get("q"), "-5.4514018,-47.7161608");
+  assert.equal(map.searchParams.get("output"), "embed");
   assert.equal(info.venue, "Fazenda São Raimundo");
   assert.equal(info.address, "Casa da aniversariante");
   assert.equal(
@@ -30,7 +33,8 @@ test("Yasmym usa a data, o prazo e o lugar do briefing no fuso de Brasília", ()
   assert.equal(saved.time, "21:30");
   assert.equal(saved.dateLabel, info.dateLabel);
   assert.equal(saved.venue, "Salão confirmado");
-  assert.equal(saved.mapsUrl, ""); // Não transforma nenhum endereço em rota presumida.
+  assert.equal(saved.mapsUrl, event.mapsUrl); // Preserva o ponto fornecido, sem geocodificar o endereço.
+  assert.equal(saved.mapsEmbedUrl, info.mapsEmbedUrl);
 });
 
 test("agenda exporta horário exato, acentos, escaping e linhas RFC 5545 sem duração inventada", () => {

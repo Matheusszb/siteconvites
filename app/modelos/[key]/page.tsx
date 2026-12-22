@@ -129,7 +129,7 @@ export default async function Sample({ params }: Props) {
       {item.design === "royal" ? (
         <RoyalInvitation
           limit={5}
-          info={royalPresentation(info)}
+          info={{ ...royalPresentation(info), mapsUrl: "", mapsEmbedUrl: "" }}
           media={{ ...royalMedia(), video: item.video ?? null }}
           response={<DemoResponse deadline={info.deadline} compact />}
         />

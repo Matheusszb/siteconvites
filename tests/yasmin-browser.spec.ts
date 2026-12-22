@@ -8,7 +8,7 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 1440, height: 1000 },
 ]) {
-  test(`envelope, leitura, mapa pendente e formulário em ${viewport.width}px`, async ({
+  test(`envelope, leitura, mapa e formulário em ${viewport.width}px`, async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -38,12 +38,21 @@ for (const viewport of [
       page.getByRole("region", { name: "Abertura do convite de Yasmym" }),
     ).toHaveCount(0);
     await expect(page.locator("time")).toHaveText("20 de fevereiro de 2027");
+    const directions = page.getByRole("link", { name: "Como chegar" });
+    await expect(directions).toHaveAttribute(
+      "href",
+      /!3d-5\.4514018!4d-47\.7161608/,
+    );
+    await expect(directions).toHaveAttribute("target", "_blank");
+    const map = page.getByTitle("Mapa da localização — Fazenda São Raimundo");
+    await expect(map).toBeVisible();
+    await expect(map).toHaveAttribute(
+      "src",
+      "https://maps.google.com/maps?q=-5.4514018,-47.7161608&z=16&hl=pt-BR&output=embed",
+    );
+    await expect(page.getByText("Roupas: 36", { exact: true })).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Como chegar" }),
-    ).toBeDisabled();
-    await expect(page.locator('a[href*="maps"]')).toHaveCount(0);
-    await expect(
-      page.getByText("Roupas tamanho M", { exact: true }),
+      page.getByText("Calçados: 38/39", { exact: true }),
     ).toBeVisible();
     const confirm = page.getByRole("button", {
       name: "Confirmar Presença",

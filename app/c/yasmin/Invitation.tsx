@@ -386,6 +386,18 @@ export default function Invitation({
                 </>
               )}
             </div>
+            {info.mapsEmbedUrl && (
+              <iframe
+                className={s.map}
+                title={`Mapa da localização — ${info.venue}`}
+                src={info.mapsEmbedUrl}
+                width="1000"
+                height="340"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            )}
           </section>
           <section
             className={s.gifts}
@@ -402,7 +414,8 @@ export default function Invitation({
                 presentear, aqui estão algumas sugestões.
               </p>
               <ul>
-                <li>Roupas tamanho M</li>
+                <li>Roupas: 36</li>
+                <li>Calçados: 38/39</li>
                 <li>Acessórios</li>
               </ul>
             </div>

@@ -9,8 +9,10 @@ export const event = {
   address: "Casa da aniversariante",
   whatsapp: "5599992057855",
   groupLimit: 20,
-  // Preencher com o link EXATO fornecido pelo responsável. Não geocodificar.
-  mapsUrl: "",
+  // Link e coordenadas exatos fornecidos pelo responsável. Não geocodificar.
+  mapsUrl:
+    "https://www.google.com/maps/place/5°27'05.1\"S+47°42'58.2\"W/@-5.4514018,-47.7187357,1106m/data=!3m2!1e3!4b1!4m4!3m3!8m2!3d-5.4514018!4d-47.7161608?hl=pt-BR&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D",
+  mapCoordinates: "-5.4514018,-47.7161608",
   // Vídeo e música fornecidos pelo usuário; a mesma faixa atravessa a abertura.
   video: "/convites/yasmin/abertura.mp4",
   music: "/convites/yasmin/musica.mp3",
@@ -29,6 +31,10 @@ export function presentation(row?: Details) {
     deadline: info.deadline,
     venue: info.venue,
     address: info.address,
+    mapsEmbedUrl:
+      "https://maps.google.com/maps?q=" +
+      event.mapCoordinates +
+      "&z=16&hl=pt-BR&output=embed",
     mapsUrl:
       /^https:\/\/(www\.)?(google\.[^/]+\/maps|maps\.google\.[^/]+\/|maps\.app\.goo\.gl\/)/i.test(
         event.mapsUrl,

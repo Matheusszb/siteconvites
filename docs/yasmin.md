@@ -19,7 +19,7 @@ Vídeo e música adicionados a pedido do usuário em 22/12/2026. `abertura.mp4` 
 
 O laço inicia diretamente o vídeo, que já contém a animação do envelope: as abas CSS não são repetidas sobre o filme. No fim, o quadro atual fica congelado e dissolve por 750 ms sobre o convite pronto, com luz dourada suave, sem limpar a fonte ou recarregar o vídeo. A posição da página é preparada antes da dissolução e a largura da barra de rolagem é compensada para evitar deslocamento. Movimento reduzido remove a transição prolongada. Falhas do vídeo, inclusive antes da hidratação, dão acesso ao convite; a música é independente. A vitrine usa a mesma mídia com os dados e a confirmação de demonstração.
 
-O link do Google Maps permanece vazio, conforme solicitado. **Como chegar** fica desabilitado com aviso. Não há endereço, coordenada ou rota presumida.
+Localização atualizada em 22/12/2026 com o link do Google Maps fornecido pelo usuário. A seção exibe um mapa incorporado no ponto `-5.4514018,-47.7161608` e **Como chegar** abre o link original. O mapa tem título acessível, dimensões estáveis e carregamento progressivo. A demonstração da vitrine continua sem o local real. Sugestões de presentes: roupas 36, calçados 38/39 e acessórios.
 
 ## Presenças e administração
 
@@ -37,6 +37,8 @@ As referências são os 17 PNGs originais em `convites/yasmin/imagens`, especial
 
 ## Validação
 
+Atualização de localização e tamanhos: `npm run check`, `npm run lint`, `npm test` (35 testes), `npm run build` e os 9 casos de `tests/yasmin-browser.spec.ts` passaram. Revisão visual com Playwright Chromium em 375px e 1440px confirmou o mapa real carregado, o marcador, o link original e a leitura das numerações, sem rolagem horizontal. O conector Playwright estava com o navegador em uso; a revisão utilizou a instalação local do projeto.
+
 Verificações: `npm run check`, `npm run lint`, `npm test` (32 testes), `npm run build` e `npx playwright test tests/yasmin-browser.spec.ts --workers=1 --reporter=line` (9 casos, também executados com `--browser=webkit`). A interface verifica abertura, teclado, ausência de overflow em 360/390/1440px, acompanhantes, erro de nome, bloqueio de gravação na prévia, agenda, contagem, mapa pendente, acesso protegido, tentativa inicial de autoplay, desbloqueio no primeiro gesto, pausa manual, duração completa do vídeo, quadro congelado, continuidade do mesmo áudio e recuperação de vídeo indisponível. Os testes de PostgreSQL existentes cobrem transações, idempotência e isolamento por RLS. O build em modo produção também foi servido localmente: a prévia anônima retornou 404, o convite sem cadastro retornou 404 e `/admin` redirecionou para login.
 
-A revisão visual usa Playwright porque o plugin Browser não está disponível nesta sessão. Pontos comparados com as artes e o briefing: proporção do envelope e região do laço, caligrafia e nome, princesa sem deformação, contraste esmeralda/marfim, ornamentação sem cobrir dados e leitura mobile. O texto do pergaminho foi reposicionado para não disputar espaço com o laço. A navegação real do mapa depende do link ainda não fornecido. Autoplay com som depende da permissão do navegador; testes em WebKit não substituem iPhone físico.
+A revisão visual usa Playwright porque o plugin Browser não está disponível nesta sessão. Pontos comparados com as artes e o briefing: proporção do envelope e região do laço, caligrafia e nome, princesa sem deformação, contraste esmeralda/marfim, ornamentação sem cobrir dados e leitura mobile. O texto do pergaminho foi reposicionado para não disputar espaço com o laço. O mapa usa o link e o ponto fornecidos pelo usuário. Autoplay com som depende da permissão do navegador; testes em WebKit não substituem iPhone físico.
