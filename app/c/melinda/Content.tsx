@@ -1,4 +1,5 @@
 import Countdown from "@/app/Countdown";
+import type { ReactNode } from "react";
 import {
   art,
   confirmationUrl,
@@ -32,14 +33,18 @@ function MapPin() {
   );
 }
 
-export default function Content() {
-  const href = confirmationUrl(WHATSAPP_RESPONSAVEL);
-  const label = (
+export function ConfirmationLabel() {
+  return (
     <>
       <WhatsApp />
       <span>Confirmar presença</span>
     </>
   );
+}
+
+export default function Content({ response }: { response?: ReactNode }) {
+  const href = response ? null : confirmationUrl(WHATSAPP_RESPONSAVEL);
+  const label = <ConfirmationLabel />;
   return (
     <div className={s.copy}>
       <section className={s.hero} aria-label="Melinda, a estrela da festa">
@@ -131,30 +136,31 @@ export default function Content() {
           <span className={s.mapLabel}>Ver localização</span>
         </a>
         <p className={s.closing}>Espero você na minha festinha!</p>
-        {href ? (
-          <a
-            className={s.confirm}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {label}
-          </a>
-        ) : (
-          <>
-            <button
+        {response ??
+          (href ? (
+            <a
               className={s.confirm}
-              type="button"
-              aria-disabled="true"
-              aria-describedby="melinda-confirmation-pending"
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
             >
               {label}
-            </button>
-            <p id="melinda-confirmation-pending" className={s.pending}>
-              Confirmação disponível em breve.
-            </p>
-          </>
-        )}
+            </a>
+          ) : (
+            <>
+              <button
+                className={s.confirm}
+                type="button"
+                aria-disabled="true"
+                aria-describedby="melinda-confirmation-pending"
+              >
+                {label}
+              </button>
+              <p id="melinda-confirmation-pending" className={s.pending}>
+                Confirmação disponível em breve.
+              </p>
+            </>
+          ))}
         <div className={s.endingDecorations} aria-hidden="true">
           <img
             className={s.flowers}

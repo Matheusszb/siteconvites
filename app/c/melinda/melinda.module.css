@@ -390,7 +390,7 @@
 }
 .opening {
   position: fixed;
-  inset: 0;
+  inset: var(--demo-inset, 0px) 0 0;
   z-index: 10;
   isolation: isolate;
   overflow: hidden;

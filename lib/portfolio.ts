@@ -6,6 +6,7 @@ import { beachSlug } from "./beach";
 import { slug as romanticSlug } from "@/app/c/ana-laura-e-joao-victor/details";
 import { event as goldEvent } from "@/convites/aniversariomoises/config";
 import { presentation } from "@/app/c/aniversariomoises/presentation";
+import { slug as melindaSlug, VIDEO_SRC } from "@/app/c/melinda/details";
 
 import {
   art,
@@ -51,6 +52,7 @@ export function toModel(row: Source) {
   const olive = row.slug === weddingSlug;
   const romantic = row.slug === romanticSlug;
   const gold = row.slug === goldEvent.slug;
+  const melinda = row.slug === melindaSlug;
   const files = (catalog as Record<string, string[]>)[row.slug] || [];
   const media = (name: string) =>
     Array.isArray(files) && files.includes(name)
@@ -58,9 +60,11 @@ export function toModel(row: Source) {
       : undefined;
   const video = olive
     ? "/modelos/oliva/abertura.mp4"
-    : romantic || gold
-      ? media("abertura.mp4")
-      : media("modelo.mp4");
+    : melinda
+      ? VIDEO_SRC
+      : romantic || gold
+        ? media("abertura.mp4")
+        : media("modelo.mp4");
   const cover = olive
     ? "/convites/valeria-e-thiago/envelope-fechado.webp"
     : gold
@@ -78,7 +82,9 @@ export function toModel(row: Source) {
         ? ("romantic" as const)
         : gold
           ? ("gold" as const)
-          : ("generic" as const),
+          : melinda
+            ? ("melinda" as const)
+            : ("generic" as const),
     cover,
     video,
   };

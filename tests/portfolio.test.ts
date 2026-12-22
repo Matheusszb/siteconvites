@@ -88,6 +88,23 @@ test("os novos modelos usam datas e mapas ilustrativos sem contatos dos anfitri�
     assert.ok(!data.includes(value), value);
   }
 });
+
+test("Melinda mantém seu link e usa a capa e a abertura do convite original", () => {
+  const row = {
+    ...wedding,
+    slug: "melinda",
+    hosts: "Melinda",
+    kind: "Aniversário",
+  };
+  const item = toModel(row);
+  assert.equal(item.design, "melinda");
+  assert.equal(item.path, modelPath(row.id));
+  assert.equal(item.cover, "/convites/melinda/modelo.webp");
+  assert.equal(item.video, "/convites/melinda/abertura.mp4");
+  assert.equal(item.hosts, "Melinda");
+  for (const path of [item.cover, item.video])
+    assert.ok(existsSync("public" + path), path);
+});
 test("o modelo de três brindes mantém o link e usa apenas dados de demonstração", () => {
   const row = {
     ...wedding,

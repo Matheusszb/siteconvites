@@ -32,8 +32,8 @@ export default async function Gallery() {
           <Share />
         </div>
         <p className={s.note}>
-          Abra um convite para experimentar. Datas e locais são ilustrativos e
-          nenhuma presença é registrada.
+          Abra um convite para experimentar. Alguns modelos usam datas e locais
+          ilustrativos. Nenhuma presença é registrada.
         </p>
         {!items.length && (
           <p className={s.empty}>Em breve, novos convites por aqui.</p>

@@ -1,5 +1,9 @@
 # Melinda — 4 anos
 
+Na vitrine `/modelos`, a entrada da Melinda reutiliza `Birthday` e `Content` do convite original: vídeo completo, fotografia, decoração, data e local da arte. O link do modelo permanece o mesmo. Apenas o botão de presença é substituído pela demonstração `DemoResponse`, com o mesmo desenho rosa e sem abrir a conversa do responsável nem gravar dados. O convite público `/c/melinda` mantém sua confirmação original. O aviso do modelo identifica que os dados pertencem à arte original.
+
+A capa quadrada da vitrine é `public/convites/melinda/modelo.webp`, composta com a fotografia e as artes originais, sem cortar o nome ou o retrato. Para regenerá-la sem alterar a capa horizontal, execute `node scripts/capa-melinda.mjs --modelo`.
+
 Implementação em `app/c/melinda/`, mídias em `public/convites/melinda/` e prévia em `/previa/melinda` (desenvolvimento, deploy de preview ou administrador autenticado). A rota pública `/c/melinda` segue o mesmo cadastro, status ativo e expiração dos outros convites. Nenhuma confirmação é gravada no banco por esta experiência.
 
 ## Antes de publicar

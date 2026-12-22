@@ -1,5 +1,6 @@
-// Exporta a capa horizontal usando a foto ORIGINAL e as artes locais da festa.
+// Exporta as capas usando a foto ORIGINAL e as artes locais da festa.
 // Rodar manualmente: node scripts/capa-melinda.mjs (Chromium do Playwright instalado).
+// Use --modelo para exportar somente a miniatura quadrada da vitrine.
 import { readFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
@@ -56,12 +57,34 @@ try {
     await document.fonts.ready;
     await Promise.all([...document.images].map((img) => img.decode()));
   });
-  const capture = await page.screenshot();
-  await sharp(capture)
-    .resize(1200, 630)
-    .jpeg({ quality: 92, mozjpeg: true })
-    .toFile(root + "compartilhamento.jpg");
-  console.log("Capa exportada: " + root + "compartilhamento.jpg (1200 × 630)");
+  if (!process.argv.includes("--modelo")) {
+    const capture = await page.screenshot();
+    await sharp(capture)
+      .resize(1200, 630)
+      .jpeg({ quality: 92, mozjpeg: true })
+      .toFile(root + "compartilhamento.jpg");
+    console.log(
+      "Capa exportada: " + root + "compartilhamento.jpg (1200 × 630)",
+    );
+  }
+  await page.setViewportSize({ width: 960, height: 960 });
+  await page.addStyleTag({
+    content: `
+    body, .cover { width: 960px; height: 960px; }
+    .photo { top: 380px; right: 293px; width: 374px; height: 561px; }
+    .bow { top: 24px; left: 415px; width: 130px; }
+    .lettering { top: 140px; left: 30px; width: 900px; }
+    h1 { font-size: 160px; }
+    .age { margin-top: 0; font-size: 45px; }
+    .flowers { width: 270px; }
+    .balloons { right: 0; top: 320px; width: 210px; }
+  `,
+  });
+  await sharp(await page.screenshot())
+    .resize(960, 960)
+    .webp({ quality: 88 })
+    .toFile(root + "modelo.webp");
+  console.log("Capa exportada: " + root + "modelo.webp (960 × 960)");
 } finally {
   await browser.close();
 }

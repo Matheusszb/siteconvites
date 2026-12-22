@@ -13,6 +13,9 @@ import Wedding from "@/app/c/valeria-e-thiago/Wedding";
 import Birthday from "@/app/c/eremilson-e-carlos/Birthday";
 import RomanticWedding from "@/app/c/ana-laura-e-joao-victor/Wedding";
 import GoldBirthday from "@/app/c/aniversariomoises/Birthday";
+import MelindaBirthday from "@/app/c/melinda/Birthday";
+import MelindaContent, { ConfirmationLabel } from "@/app/c/melinda/Content";
+import melindaStyles from "@/app/c/melinda/melinda.module.css";
 import { model } from "../data";
 import DemoResponse from "../DemoResponse";
 import Share from "../Share";
@@ -30,7 +33,9 @@ export async function generateMetadata({ params }: Props) {
   const title = item.hosts + " • Modelo de convite";
   const description = item.beach
     ? "Convite de aniversário à beira-mar com três brindes interativos. Nomes, retratos, data e local de exemplo."
-    : "Demonstração de convite digital da MTS Arts. As datas e o local são ilustrativos.";
+    : item.design === "melinda"
+      ? "O convite original dos 4 anos da Melinda, com vídeo, laços e um salão rosa. Demonstração sem registro de presença."
+      : "Demonstração de convite digital da MTS Arts. As datas e o local são ilustrativos.";
   return {
     title,
     description,
@@ -98,7 +103,9 @@ export default async function Sample({ params }: Props) {
   return (
     <div
       className={
-        item.design === "romantic" || item.design === "gold"
+        item.design === "romantic" ||
+        item.design === "gold" ||
+        item.design === "melinda"
           ? s.immersive
           : undefined
       }
@@ -114,7 +121,20 @@ export default async function Sample({ params }: Props) {
           </a>
         )}
       </header>
-      {item.design === "romantic" ? (
+      {item.design === "melinda" ? (
+        <MelindaBirthday source={item.video ?? null}>
+          <MelindaContent
+            response={
+              <DemoResponse
+                compact
+                deadline={info.deadline}
+                triggerClass={melindaStyles.confirm}
+                button={<ConfirmationLabel />}
+              />
+            }
+          />
+        </MelindaBirthday>
+      ) : item.design === "romantic" ? (
         <RomanticWedding
           details={info}
           demo={{
@@ -154,9 +174,11 @@ export default async function Sample({ params }: Props) {
       )}
       <footer className={s.end}>
         <p>
-          {item.beach
-            ? "Nomes, retratos, datas e local de exemplo."
-            : "Datas e locais ilustrativos."}{" "}
+          {item.design === "melinda"
+            ? "Arte e dados do convite original da Melinda."
+            : item.beach
+              ? "Nomes, retratos, datas e local de exemplo."
+              : "Datas e locais ilustrativos."}{" "}
           Este modelo não recebe confirmações.
         </p>
         <Share path={item.path} title={"Modelo de convite • " + item.hosts} />
