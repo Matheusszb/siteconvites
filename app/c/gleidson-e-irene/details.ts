@@ -32,6 +32,12 @@ export const wedding = {
     note: "Teremos um espaço reservado para compartilhar esse momento de alegria com vocês.",
   },
   music: `/convites/gleidson-e-irene/${music.file}`,
+  opening: {
+    video: "/convites/gleidson-e-irene/abertura-envelope.mp4",
+    lastFrame: "/convites/gleidson-e-irene/envelope-ultimo-quadro.webp",
+    width: 1080,
+    height: 1916,
+  },
   recipient: "GLEIDSON RIBEIRO LOPES",
 } as const;
 

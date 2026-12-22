@@ -16,7 +16,15 @@ Convites pessoais mantêm `noindex` e URL canônica, com imagem de compartilhame
 
 `app/c/gleidson-e-irene/details.ts` centraliza nomes, data, textos, locais, contato, presentes e caminhos de mídia. Os horários de contagem usam o instante com offset explícito `2026-12-29T16:00:00-03:00`.
 
-A abertura usa as quatro artes fornecidas em camadas CSS com perspectiva, aba articulada, lacre independente e cartão emergente. Há opção de pular, foco no título ao concluir e respeito a movimento reduzido. A música começa somente após o toque no lacre e possui controle de pausa.
+A abertura exibe a arte original do envelope fechado em uma cena de tela cheia, com MP4 pré-carregado e pausado. O toque inicia a música dentro da interação do visitante e reproduz o vídeo com `playsinline`, sem controles nem repetição. A imagem inicial e o vídeo compartilham exatamente o mesmo retângulo e ajuste de imagem. A rolagem fica bloqueada no documento até a conclusão.
+
+O MP4 fornecido tem 1080 × 1916 px, 24 fps e aproximadamente 3,04 segundos. As duas marcas-d’água, sobre o fundo vazio, foram cobertas por interpolação dos pixels vizinhos na cópia de entrega, sem recortar ou redimensionar a cena. A versão H.264 Main/yuv420p tem `faststart`, não contém a faixa de som original e preserva os metadados de origem. O original permanece em `convites/Gleidson & Irene/abertura-original.mp4`.
+
+Somente o evento `ended` inicia a saída do cartão: o último quadro real é mantido; uma cópia desse quadro, recortada em V por CSS, forma a borda frontal; a arte `04_cartao_interno.png`, otimizada em WebP, sobe por trás dela, ganha profundidade e se expande até cobrir a tela. A cena então se dissolve sobre o site já renderizado, sem reiniciar o vídeo ou repetir a animação do título principal.
+
+`Opening.tsx` pré-carrega e decodifica as imagens, aguarda o primeiro quadro renderizado para ocultar a imagem inicial e oferece alternativa em CSS se o MP4 falhar, for recusado ou ficar sem progresso. Há botão para pular e foco no título ao concluir. Com movimento reduzido, o vídeo continua disponível após o toque, mas a entrada do cartão usa apenas dissolução curta, sem deslocamento 3D ou zoom.
+
+`node scripts/prepare-gleidson-opening.mjs [caminho-do-original.mp4]` prepara `abertura-envelope.mp4` e `envelope-ultimo-quadro.webp`, incluindo a mesma cobertura de marcas em ambos. O enquadramento é conservado em todas as fases.
 
 A trilha é um recorte de 50 segundos do MP3 de **Love Me Like You Do — Ellie Goulding** enviado pelo usuário, de 3:08 a 3:58 do arquivo original. O recorte tem volume ajustado para fundo musical, entrada de 1,2 segundo e saída de 3 segundos. Os parâmetros ficam em `app/c/gleidson-e-irene/music.json`; o arquivo integral fornecido permanece em `convites/Gleidson & Irene/imagens/musica-original.mp3`. A versão de reprodução usa o nome próprio `love-me-like-you-do.mp3` para evitar cache da trilha anterior.
 
@@ -39,7 +47,7 @@ O painel existente oferece pesquisa, totais, nomes dos acompanhantes, exclusão 
 ## Verificação
 
 - `npm run check`, `npm run lint`, `npm test` e `npm run build`.
-- `npx playwright test tests/gleidson-browser.spec.ts --workers=1` e a mesma execução com `--browser=webkit`: teclado, abertura, Pix, ampliação/fechamento, acompanhantes, ausência, validação e prévia sem envio em 360, 390, 768 e 1440 px.
+- `npx playwright test tests/gleidson-browser.spec.ts --workers=1` e a mesma execução com `--browser=webkit`: teclado, abertura, Pix, ampliação/fechamento, acompanhantes, ausência, validação e prévia sem envio em 360, 390, 768 e 1440 px. A abertura também é verificada com vídeo realmente pausado durante a reprodução, garantindo que nenhum temporizador antecipe o `ended`, e com MP4 ausente e reprodução recusada.
 - O teste PostgreSQL cobre idempotência, capacidade, ausência e bloqueio da RPC para `anon` e `authenticated`, além do isolamento de convidados por evento.
 - A transação de gravação foi conferida também no Supabase conectado, com rollback; nenhum convidado de teste permaneceu.
 - A auditoria Supabase não identificou problemas nas alterações. A configuração preexistente de proteção contra senhas vazadas continua desabilitada; veja a [documentação de proteção de senhas do Supabase](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).

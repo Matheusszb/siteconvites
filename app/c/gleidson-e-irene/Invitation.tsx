@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -29,6 +29,7 @@ import {
   type InvitationData,
 } from "./details";
 import s from "./wedding.module.css";
+import Opening from "./Opening";
 
 function Ornament({ light = false }: { light?: boolean }) {
   return (
@@ -526,27 +527,22 @@ export default function Invitation({
   data: InvitationData;
   preview?: boolean;
 }) {
-  const [phase, setPhase] = useState<"closed" | "opening" | "open">("closed");
+  const [opened, setOpened] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const openingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const opened = phase === "open";
   useEffect(() => {
     if (opened) return;
     const previous = document.body.style.overflow;
+    const previousRoot = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previous;
+      document.documentElement.style.overflow = previousRoot;
     };
   }, [opened]);
-  useEffect(
-    () => () => {
-      if (openingTimer.current) clearTimeout(openingTimer.current);
-    },
-    [],
-  );
   useEffect(() => {
     const pause = () => {
       if (document.hidden) audio.current?.pause();
@@ -589,19 +585,10 @@ export default function Invitation({
       nodes.forEach((node) => node.removeAttribute("data-wait"));
     };
   }, [opened]);
-  function finish() {
-    if (openingTimer.current) clearTimeout(openingTimer.current);
-    setPhase("open");
-  }
-  function open() {
-    if (phase !== "closed") return;
-    setPhase("opening");
+  const startMusic = useCallback(() => {
     void audio.current?.play().catch(() => setPlaying(false));
-    openingTimer.current = setTimeout(
-      finish,
-      matchMedia("(prefers-reduced-motion: reduce)").matches ? 200 : 4100,
-    );
-  }
+  }, []);
+  const finishOpening = useCallback(() => setOpened(true), []);
   return (
     <div className={s.site}>
       <audio
@@ -612,91 +599,7 @@ export default function Invitation({
         onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
-      {!opened && (
-        <section
-          className={`${s.opening} ${phase === "opening" ? s.animating : ""}`}
-          aria-label={`Abertura do convite de ${wedding.names.join(" e ")}`}
-        >
-          <div className={s.openingBorder} aria-hidden="true" />
-          <div className={s.envelope}>
-            <img
-              className={s.envelopeBack}
-              src={asset("envelope-aberto.webp")}
-              width={941}
-              height={1672}
-              alt=""
-              fetchPriority="high"
-            />
-            <div className={s.emergingCard} aria-hidden="true">
-              <img
-                src={asset("cartao.webp")}
-                width={941}
-                height={1672}
-                alt=""
-              />
-              <span>
-                {wedding.names[0]}
-                <br />
-                <i>&</i>
-                <br />
-                {wedding.names[1]}
-                <small>{wedding.shortDate}</small>
-              </span>
-            </div>
-            <img
-              className={s.envelopeClosed}
-              src={asset("envelope-fechado.webp")}
-              width={941}
-              height={1672}
-              alt="Envelope de papel perolado com lacre bordô e monograma G e I"
-              fetchPriority="high"
-            />
-            <img
-              className={s.envelopeFlap}
-              src={asset("envelope-fechado.webp")}
-              width={941}
-              height={1672}
-              alt=""
-              aria-hidden="true"
-            />
-            <img
-              className={s.envelopePocket}
-              src={asset("envelope-aberto.webp")}
-              width={941}
-              height={1672}
-              alt=""
-              aria-hidden="true"
-            />
-            <button
-              className={s.sealButton}
-              onClick={open}
-              type="button"
-              disabled={phase !== "closed"}
-              aria-label="Toque no lacre para abrir o convite"
-            >
-              <img
-                src={asset("lacre.webp")}
-                width={1100}
-                height={1100}
-                alt=""
-              />
-            </button>
-          </div>
-          <p className={s.openInstruction}>
-            {phase === "closed"
-              ? "Toque para abrir"
-              : "Uma história de amor se revela…"}
-          </p>
-          {phase === "opening" && (
-            <button className={s.skip} type="button" onClick={finish}>
-              Pular abertura <ArrowUpRight size={14} />
-            </button>
-          )}
-          <noscript>
-            Ative o JavaScript para abrir o convite interativo.
-          </noscript>
-        </section>
-      )}
+      {!opened && <Opening onStart={startMusic} onComplete={finishOpening} />}
       <div
         className={`${s.content} ${opened ? s.unfolded : ""}`}
         inert={!opened}

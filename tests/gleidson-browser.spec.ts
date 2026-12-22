@@ -113,23 +113,61 @@ for (const width of [360, 390, 768, 1440]) {
   });
 }
 
-test("abertura usa camadas 3D, permite pular e mantém o áudio sob controle", async ({
+test("vídeo pré-carrega pausado, mantém enquadramento e só libera o cartão no ended", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(preview, { waitUntil: "networkidle" });
+  const video = page.locator("video"),
+    root = page.getByRole("region", {
+      name: "Abertura do convite de Gleidson e Irene",
+    });
+  await expect(video).toHaveAttribute("preload", "auto");
+  await expect(video).toHaveAttribute("playsinline", "");
+  await expect(video).not.toHaveAttribute("controls");
+  await expect(video).toHaveJSProperty("paused", true);
+  await expect(video).toHaveJSProperty("currentTime", 0);
+  await expect(video).toHaveJSProperty("loop", false);
+  const initialBox = await page
+    .locator('img[class*="closedImage"]')
+    .boundingBox();
+  expect(await video.boundingBox()).toEqual(initialBox);
   await page
     .getByRole("button", { name: "Toque no lacre para abrir o convite" })
     .click();
-  await expect(
-    page.getByRole("button", { name: "Pular abertura" }),
-  ).toBeVisible();
+  await expect(root).toHaveAttribute("data-phase", "video");
+  await expect
+    .poll(() => video.evaluate((el) => (el as HTMLVideoElement).currentTime))
+    .toBeGreaterThan(0.2);
+  expect(await video.boundingBox()).toEqual(initialBox);
+  await video.evaluate((el) => (el as HTMLVideoElement).pause());
+  // A paused clip must never advance through a timer based on its duration.
+  await page.waitForTimeout(3200);
+  await expect(root).toHaveAttribute("data-phase", "video");
+  await expect(page.locator('div[class*="cardMotion"]')).toHaveCSS(
+    "opacity",
+    "0",
+  );
+  await video.evaluate((el) => (el as HTMLVideoElement).play());
+  await expect(root).toHaveAttribute("data-phase", "card", { timeout: 8000 });
+  await expect(video).toHaveJSProperty("ended", true);
+  await expect(video).toHaveJSProperty("paused", true);
   expect(
     await page
-      .locator('img[class*="envelopeFlap"]')
-      .evaluate((el) => getComputedStyle(el).animationName),
-  ).toContain("flap-open");
-  await page.getByRole("button", { name: "Pular abertura" }).click();
+      .locator('img[class*="frontPocket"]')
+      .evaluate((el) => getComputedStyle(el).clipPath),
+  ).toContain("polygon");
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe(
+    "hidden",
+  );
+  await page.waitForTimeout(350);
+  await expect(video).toHaveJSProperty("ended", true);
+  await expect(root).toHaveCount(0, { timeout: 7000 });
   await expect(page.locator("#couple")).toBeFocused();
+  expect(await page.evaluate(() => document.body.style.overflow)).not.toBe(
+    "hidden",
+  );
   const audio = page.locator("audio");
   await expect(audio).toHaveAttribute("loop");
   await expect(audio).toHaveAttribute("src", wedding.music);
@@ -145,4 +183,65 @@ test("abertura usa camadas 3D, permite pular e mantém o áudio sob controle", a
   await expect(
     page.getByRole("button", { name: "Ativar música" }),
   ).toHaveAttribute("aria-pressed", "false");
+});
+
+test("falha do MP4 usa as imagens e conclui a abertura sem prender a rolagem", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(preview, { waitUntil: "networkidle" });
+  // WebKit's media network process can bypass page.route. A genuinely missing
+  // source exercises the same MediaError/onError path in both browser engines.
+  await page.locator("video").evaluate((el) => {
+    const media = el as HTMLVideoElement;
+    media.src = "/convites/gleidson-e-irene/abertura-ausente.mp4";
+    media.load();
+  });
+  await expect
+    .poll(() =>
+      page
+        .locator("video")
+        .evaluate((el) => (el as HTMLVideoElement).error?.code ?? 0),
+    )
+    .toBeGreaterThan(0);
+  const root = page.getByRole("region", {
+    name: "Abertura do convite de Gleidson e Irene",
+  });
+  await expect(root).toHaveAttribute("data-phase", "closed");
+  await page
+    .getByRole("button", { name: "Toque no lacre para abrir o convite" })
+    .click();
+  await expect(root).toHaveAttribute("data-phase", "fallback");
+  await expect(root).toHaveCount(0, { timeout: 7000 });
+  await expect(page.locator("#couple")).toBeFocused();
+  expect(await page.evaluate(() => document.body.style.overflow)).not.toBe(
+    "hidden",
+  );
+});
+
+test("reprodução recusada permite pular e não tenta reiniciar o vídeo", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (this instanceof HTMLVideoElement)
+        return Promise.reject(
+          new DOMException("Playback blocked", "NotAllowedError"),
+        );
+      return play.call(this);
+    };
+  });
+  await page.goto(preview, { waitUntil: "networkidle" });
+  await page
+    .getByRole("button", { name: "Toque no lacre para abrir o convite" })
+    .click();
+  await page.getByRole("button", { name: "Pular abertura" }).click();
+  await expect(
+    page.getByRole("region", {
+      name: "Abertura do convite de Gleidson e Irene",
+    }),
+  ).toHaveCount(0);
+  await expect(page.locator("#couple")).toBeFocused();
 });

@@ -1,0 +1,310 @@
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  isolation: isolate;
+  background: #e8ded2;
+  color: #800b20;
+}
+.ambient {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  max-width: none !important;
+  height: 110% !important;
+  object-fit: cover;
+  filter: blur(38px);
+  pointer-events: none;
+}
+.scene {
+  position: relative;
+  width: min(100vw, calc(100svh * 1080 / 1916));
+  aspect-ratio: 1080 / 1916;
+  isolation: isolate;
+  perspective: 1500px;
+}
+.envelopePlane,
+.video,
+.closedImage,
+.lastFrame,
+.frontPocket,
+.fallbackFlap,
+.cardWindow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100% !important;
+  max-width: none !important;
+}
+.envelopePlane {
+  z-index: 1;
+}
+.video,
+.closedImage,
+.lastFrame,
+.frontPocket,
+.fallbackFlap {
+  object-fit: cover;
+}
+.video {
+  z-index: 0;
+  pointer-events: none;
+}
+.video::-webkit-media-controls {
+  display: none !important;
+}
+.closedImage {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 180ms linear;
+}
+.closedImage[data-covered="true"] {
+  opacity: 0;
+}
+.lastFrame {
+  z-index: 2;
+  opacity: 0;
+}
+.lastFrame[data-visible="true"] {
+  opacity: 1;
+}
+.cardWindow {
+  z-index: 2;
+  clip-path: inset(-100% -100% 8.5%);
+  pointer-events: none;
+}
+.cardMotion {
+  position: absolute;
+  top: 44%;
+  left: 9%;
+  width: 82%;
+  aspect-ratio: 941 / 1672;
+  opacity: 0;
+  transform: translateY(0) rotateX(9deg) scale(0.97);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.cardSurface {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  box-shadow: 0 10px 28px #3d0e1b38;
+}
+.cardSurface > img {
+  width: 100%;
+  height: 100% !important;
+  object-fit: cover;
+}
+.cardNames {
+  position: absolute;
+  top: 27%;
+  left: 10%;
+  right: 10%;
+  text-align: center;
+  font:
+    400 clamp(40px, 8vw, 72px)/0.98 "Great Vibes",
+    cursive;
+  color: #800b20;
+}
+.cardNames i {
+  font-size: 0.52em;
+  line-height: 1.3;
+  color: #9a732f;
+}
+.cardNames small {
+  display: block;
+  margin-top: 30px;
+  font:
+    500 16px/1.4 "Cormorant Garamond",
+    Georgia,
+    serif;
+  letter-spacing: 0.14em;
+}
+.frontPocket {
+  z-index: 3;
+  opacity: 0;
+  clip-path: polygon(
+    1.5% 29.4%,
+    50% 59.2%,
+    98.5% 29.4%,
+    98.5% 91.7%,
+    1.5% 91.7%
+  );
+  pointer-events: none;
+}
+.frontPocket[data-visible="true"] {
+  opacity: 1;
+}
+.openTrigger {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  color: #721125;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+.openTrigger:focus-visible {
+  outline: 2px solid #a37c39 !important;
+  outline-offset: -8px !important;
+}
+.openTrigger:disabled {
+  opacity: 1 !important;
+  cursor: default !important;
+  pointer-events: none;
+}
+.instruction {
+  position: absolute;
+  bottom: 2.6%;
+  left: 0;
+  width: 100%;
+  font:
+    500 italic 22px/1.4 "Cormorant Garamond",
+    Georgia,
+    serif;
+  letter-spacing: 0.045em;
+  animation: instructionPulse 2.5s ease-in-out 3;
+  transition: opacity 0.3s;
+}
+.opening:not([data-phase="closed"]) .instruction {
+  opacity: 0;
+  animation: none;
+}
+.skip {
+  position: absolute;
+  z-index: 6;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  right: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #a37c3940;
+  background: #fff9efed;
+  color: #721125;
+  font:
+    12px/1.4 "Manrope Variable",
+    sans-serif !important;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.fallbackFlap {
+  z-index: 4;
+  transform-origin: 50% 8.2%;
+  clip-path: polygon(1% 8.2%, 99% 8.2%, 99% 19%, 50% 47%, 1% 19%);
+  backface-visibility: hidden;
+  animation: fallbackOpen 0.85s both cubic-bezier(0.33, 0, 0.2, 1);
+}
+.opening[data-phase="fallback"] .lastFrame {
+  animation: stillFade 0.5s both;
+}
+.opening[data-phase="card"] .cardMotion {
+  animation: cardRise 1.6s both cubic-bezier(0.2, 0.65, 0.2, 1);
+}
+.opening:is([data-phase="expand"], [data-phase="reveal"]) .cardMotion {
+  opacity: 1;
+  transform: translateY(-48%) rotateX(0) scale(1);
+}
+.opening:is([data-phase="expand"], [data-phase="reveal"]) .cardWindow {
+  clip-path: none;
+}
+.opening[data-phase="expand"] .cardSurface {
+  animation: cardZoom 1.2s both cubic-bezier(0.22, 0.7, 0.15, 1);
+}
+.opening:is([data-phase="expand"], [data-phase="reveal"])
+  :is(.envelopePlane, .frontPocket) {
+  animation: envelopeRetreat 1.2s both ease-in-out;
+}
+.opening[data-phase="reveal"] .cardSurface {
+  transform: scale(var(--card-scale));
+}
+.opening[data-phase="reveal"] {
+  animation: openingFade 0.8s both ease-in-out;
+}
+.opening[data-reduced="true"][data-phase="reveal"] {
+  animation: openingFade 0.2s both linear !important;
+}
+.opening[data-reduced="true"][data-phase="card"] .cardMotion {
+  animation: stillFade 0.2s both linear !important;
+  transform: translateY(-48%);
+}
+.opening[data-reduced="true"] .cardSurface {
+  transform: none !important;
+}
+.opening[data-phase="reveal"][data-card="false"] .cardMotion {
+  opacity: 0;
+}
+@keyframes instructionPulse {
+  50% {
+    opacity: 0.75;
+  }
+}
+@keyframes fallbackOpen {
+  to {
+    transform: rotateX(170deg);
+  }
+}
+@keyframes stillFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cardRise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotateX(9deg) scale(0.97);
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-48%) rotateX(0) scale(1);
+  }
+}
+@keyframes cardZoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(var(--card-scale));
+  }
+}
+@keyframes envelopeRetreat {
+  to {
+    opacity: 0;
+    transform: translateY(24%);
+  }
+}
+@keyframes openingFade {
+  to {
+    opacity: 0;
+  }
+}
+@media (max-width: 650px) {
+  .instruction {
+    font-size: 20px;
+  }
+  .skip {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    right: 14px;
+  }
+}
