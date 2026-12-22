@@ -27,7 +27,7 @@ Reutiliza `RSVP`, a Server Action `submit`, a validação, a proteção contra b
 
 O login, RLS, pesquisa, acompanhantes, total de pessoas, edição, exclusão e exportação PDF/XLSX permanecem no painel existente `/admin` e `/painel/eventos/<id>`. Não se cria um segundo sistema de autenticação. Não foram cadastrados convidados reais durante os testes.
 
-Ao salvar um evento com slug `yasmin`, seu modelo é criado pelo mecanismo existente de `invitation_models`. A vitrine reutiliza a identidade esmeralda, a abertura e a composição desta página com datas e local ilustrativos e `DemoResponse`, sem registrar presenças.
+Ao salvar um evento com slug `yasmin`, seu modelo é criado pelo mecanismo existente de `invitation_models`. A pedido do usuário, a vitrine reutiliza o componente original com as informações, o mapa, as imagens, a música e a abertura originais. A confirmação usa o formulário original em modo de prévia, sem registrar presenças ou abrir WhatsApp.
 
 ## Artes e direção
 

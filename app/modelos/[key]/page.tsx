@@ -17,7 +17,12 @@ import MelindaBirthday from "@/app/c/melinda/Birthday";
 import MelindaContent, { ConfirmationLabel } from "@/app/c/melinda/Content";
 import melindaStyles from "@/app/c/melinda/melinda.module.css";
 import RoyalInvitation from "@/app/c/yasmin/Invitation";
-import { presentation as royalPresentation } from "@/app/c/yasmin/details";
+import BurgundyInvitation from "@/app/c/gleidson-e-irene/Invitation";
+import { previewData as burgundyData } from "@/app/c/gleidson-e-irene/details";
+import {
+  event as royalEvent,
+  presentation as royalPresentation,
+} from "@/app/c/yasmin/details";
 import { media as royalMedia } from "@/app/c/yasmin/media";
 import "@fontsource/great-vibes/latin-400.css";
 import { model } from "../data";
@@ -39,7 +44,9 @@ export async function generateMetadata({ params }: Props) {
     ? "Convite de aniversário à beira-mar com três brindes interativos. Nomes, retratos, data e local de exemplo."
     : item.design === "melinda"
       ? "O convite original dos 4 anos da Melinda, com vídeo, laços e um salão rosa. Demonstração sem registro de presença."
-      : "Demonstração de convite digital da MTS Arts. As datas e o local são ilustrativos.";
+      : item.design === "royal" || item.design === "burgundy"
+        ? "Convite original, com suas artes, informações e abertura. Demonstração sem registro de presença."
+        : "Demonstração de convite digital da MTS Arts. As datas e o local são ilustrativos.";
   return {
     title,
     description,
@@ -110,6 +117,7 @@ export default async function Sample({ params }: Props) {
         item.design === "romantic" ||
         item.design === "gold" ||
         item.design === "melinda" ||
+        item.design === "burgundy" ||
         item.design === "royal"
           ? s.immersive
           : undefined
@@ -126,12 +134,14 @@ export default async function Sample({ params }: Props) {
           </a>
         )}
       </header>
-      {item.design === "royal" ? (
+      {item.design === "burgundy" ? (
+        <BurgundyInvitation preview data={burgundyData} />
+      ) : item.design === "royal" ? (
         <RoyalInvitation
-          limit={5}
-          info={{ ...royalPresentation(info), mapsUrl: "", mapsEmbedUrl: "" }}
+          preview
+          limit={royalEvent.groupLimit}
+          info={royalPresentation()}
           media={{ ...royalMedia(), video: item.video ?? null }}
-          response={<DemoResponse deadline={info.deadline} compact />}
         />
       ) : item.design === "melinda" ? (
         <MelindaBirthday source={item.video ?? null}>
@@ -186,8 +196,10 @@ export default async function Sample({ params }: Props) {
       )}
       <footer className={s.end}>
         <p>
-          {item.design === "melinda"
-            ? "Arte e dados do convite original da Melinda."
+          {item.design === "melinda" ||
+          item.design === "royal" ||
+          item.design === "burgundy"
+            ? "Arte e dados do convite original."
             : item.beach
               ? "Nomes, retratos, datas e local de exemplo."
               : "Datas e locais ilustrativos."}{" "}

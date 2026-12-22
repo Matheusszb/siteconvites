@@ -10,6 +10,7 @@ import {
 } from "../lib/portfolio";
 import { existsSync } from "node:fs";
 import { proof } from "../app/c/valeria-e-thiago/details";
+import { wedding as burgundyWedding } from "../app/c/gleidson-e-irene/details";
 
 const wedding = {
   ...proof,
@@ -18,6 +19,22 @@ const wedding = {
   hosts: "Valéria & Thiago",
   whatsapp: "5511999999999",
 };
+
+test("Gleidson e Irene seleciona o convite completo e a abertura original do envelope", () => {
+  const row = {
+    ...wedding,
+    slug: burgundyWedding.slug,
+    hosts: burgundyWedding.couple,
+  };
+  const item = toModel(row);
+  assert.equal(item.design, "burgundy");
+  assert.equal(item.hosts, burgundyWedding.couple);
+  assert.equal(item.path, modelPath(row.id));
+  assert.equal(item.cover, "/convites/gleidson-e-irene/modelo.webp");
+  assert.equal(item.video, burgundyWedding.opening.video);
+  for (const path of [item.cover, item.video])
+    assert.ok(existsSync("public" + path), path);
+});
 
 test("o catálogo recebe somente nomes, tipo, link e mídia de demonstração", () => {
   const item = toModel(wedding);

@@ -8,6 +8,7 @@ import { event as goldEvent } from "@/convites/aniversariomoises/config";
 import { presentation } from "@/app/c/aniversariomoises/presentation";
 import { slug as melindaSlug, VIDEO_SRC } from "@/app/c/melinda/details";
 import { event as royalEvent } from "@/app/c/yasmin/details";
+import { wedding as burgundyWedding } from "@/app/c/gleidson-e-irene/details";
 
 import {
   art,
@@ -55,18 +56,21 @@ export function toModel(row: Source) {
   const gold = row.slug === goldEvent.slug;
   const melinda = row.slug === melindaSlug;
   const royal = row.slug === royalEvent.slug;
+  const burgundy = row.slug === burgundyWedding.slug;
   const files = (catalog as Record<string, string[]>)[row.slug] || [];
   const media = (name: string) =>
     Array.isArray(files) && files.includes(name)
       ? "/convites/" + row.slug + "/" + name
       : undefined;
-  const video = olive
-    ? "/modelos/oliva/abertura.mp4"
-    : melinda
-      ? VIDEO_SRC
-      : romantic || gold || royal
-        ? media("abertura.mp4")
-        : media("modelo.mp4");
+  const video = burgundy
+    ? burgundyWedding.opening.video
+    : olive
+      ? "/modelos/oliva/abertura.mp4"
+      : melinda
+        ? VIDEO_SRC
+        : romantic || gold || royal
+          ? media("abertura.mp4")
+          : media("modelo.mp4");
   const cover = olive
     ? "/convites/valeria-e-thiago/envelope-fechado.webp"
     : gold
@@ -86,9 +90,11 @@ export function toModel(row: Source) {
           ? ("gold" as const)
           : melinda
             ? ("melinda" as const)
-            : royal
-              ? ("royal" as const)
-              : ("generic" as const),
+            : burgundy
+              ? ("burgundy" as const)
+              : royal
+                ? ("royal" as const)
+                : ("generic" as const),
     cover,
     video,
   };

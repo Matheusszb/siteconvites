@@ -8,7 +8,7 @@ Convite de casamento em 29/12/2026, às 16h, no horário de Teresina (UTC−3). 
 - Convite público: `https://mtsconvites.vercel.app/c/gleidson-e-irene`.
 - Administração: `/c/gleidson-e-irene/admin`, que exige login e encaminha para a lista de convidados do evento com as permissões existentes do Supabase.
 
-O evento utiliza o projeto Supabase já conectado à plataforma. O acesso público depende do status **ativo** no painel e do deploy de produção na Vercel, integrado à branch `main` do repositório. O modelo da vitrine permanece oculto. Os responsáveis podem ser vinculados no painel quando suas contas forem informadas; nenhum acesso foi atribuído a outra pessoa. A prévia não habilita gravações nem abre o WhatsApp.
+O evento utiliza o projeto Supabase já conectado à plataforma. O acesso público depende do status **ativo** no painel e do deploy de produção na Vercel, integrado à branch `main` do repositório. O modelo da vitrine é público e reutiliza o componente original, os dados, as imagens, a música e a abertura do envelope, com confirmações em modo de prévia sem gravação ou WhatsApp. Os responsáveis podem ser vinculados no painel quando suas contas forem informadas; nenhum acesso foi atribuído a outra pessoa.
 
 Convites pessoais mantêm `noindex` e URL canônica, com imagem de compartilhamento própria de 1200 × 630. Não entram no sitemap público da vitrine.
 
