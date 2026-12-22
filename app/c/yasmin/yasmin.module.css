@@ -697,6 +697,10 @@
   outline: 3px solid #fff0b8 !important;
   outline-offset: -10px !important;
 }
+.bowTarget:disabled {
+  opacity: 1;
+  cursor: wait;
+}
 .openingControls {
   position: absolute;
   top: max(16px, env(safe-area-inset-top));

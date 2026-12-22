@@ -26,9 +26,9 @@ for (const viewport of [
       "",
     );
     await expect(page.locator("video, audio")).toHaveCount(0);
-    await page
-      .getByRole("button", { name: "Toque no laço para abrir" })
-      .press("Enter");
+    const bow = page.getByRole("button", { name: "Toque no laço para abrir" });
+    await expect(bow).toBeEnabled();
+    await bow.press("Enter");
     await expect(
       page.getByRole("heading", { name: "Yasmym", exact: true }),
     ).toBeFocused();

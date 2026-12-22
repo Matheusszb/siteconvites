@@ -1,5 +1,7 @@
 # Yasmym · 15 anos
 
+Publicado em 22/12/2026 por solicitação do usuário. Cadastro `yasmin` criado com os dados do briefing, status ativo e confirmações abertas até o prazo informado. Link público: `https://mtsconvites.vercel.app/c/yasmin`; modelo: `https://mtsconvites.vercel.app/modelos/a99c080d5e1e36fd`. Não houve confirmação real durante a verificação. O toque no laço é habilitado após a hidratação para que o carregamento inicial não descarte a primeira interação.
+
 Convite em `app/c/yasmin`, artes otimizadas em `public/convites/yasmin`. O slug acompanha a pasta fornecida pelo usuário; o nome exibido é **Yasmym**, confirmado pelo usuário e presente na arte original.
 
 ## Acesso e cadastro

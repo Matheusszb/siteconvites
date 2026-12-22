@@ -17,6 +17,7 @@ export default function Opening({
     "closed" | "opening" | "video" | "leaving"
   >("closed");
   const [blocked, setBlocked] = useState(false);
+  const [ready, setReady] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const done = useRef(false);
   function finish() {
@@ -26,6 +27,7 @@ export default function Opening({
     setStage("leaving");
   }
   useEffect(() => {
+    setReady(true);
     const old = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -99,6 +101,7 @@ export default function Opening({
           <button
             className={s.bowTarget}
             type="button"
+            disabled={!ready}
             onClick={() => {
               startMusic();
               setStage("opening");
