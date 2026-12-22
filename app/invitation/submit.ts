@@ -6,6 +6,8 @@ import { EventRow, group, site } from "@/lib/model";
 import { publicRequestKey } from "@/lib/rsvp-key";
 import { whatsapp } from "@/lib/whatsapp";
 import { arrivals, answers, beachSlug } from "@/lib/beach";
+import { wedding } from "@/app/c/gleidson-e-irene/details";
+import { weddingAnswers, weddingWhatsApp } from "@/lib/wedding-response";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 async function challenge(token: string) {
@@ -99,19 +101,29 @@ export async function submit(
   if (names.length > e.per_group)
     return { error: "O grupo excede o limite do evento." };
   const beach = !manual && slug === beachSlug;
+  const isWedding = !manual && slug === wedding.slug;
+  const response = isWedding ? weddingAnswers.safeParse(data).data : undefined;
+  if (isWedding && (!response || (!response.attendance && names.length !== 1)))
+    return { error: "Revise a presença e os acompanhantes informados." };
   const extra = beach ? answers.safeParse(data).data : undefined;
   if (beach && !extra)
     return { error: "Revise a previsão de chegada e o palpite." };
   const { data: code, error } = await db.rpc(
-    extra ? "record_beach_group" : "record_group",
+    response
+      ? "record_wedding_group"
+      : extra
+        ? "record_beach_group"
+        : "record_group",
     {
       eid: id,
       names,
       tel,
       request_key: manual ? request_key : publicRequestKey(e.id, names, tel),
-      ...(extra
-        ? { arrival_choice: extra.arrival, prediction: extra.guess || null }
-        : { slug_check: slug, actor }),
+      ...(response
+        ? { attending: response.attendance, note: response.message }
+        : extra
+          ? { arrival_choice: extra.arrival, prediction: extra.guess || null }
+          : { slug_check: slug, actor }),
     },
   );
   if (error?.message === "conflict")
@@ -130,6 +142,14 @@ export async function submit(
     };
   if (manual) revalidatePath("/painel", "layout");
   let url = manual ? undefined : whatsapp(e as EventRow, names, tel);
+  if (response)
+    url = weddingWhatsApp(
+      names,
+      response.attendance,
+      response.message,
+      code,
+      tel,
+    );
   if (extra && url)
     url += encodeURIComponent(
       "\nChegada: " +

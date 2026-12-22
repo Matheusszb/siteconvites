@@ -79,7 +79,9 @@ export function Recent({
             </div>
             <span>
               {r.status === "cancelled"
-                ? "Cancelada"
+                ? r.attendance === false
+                  ? "Não comparecerá"
+                  : "Cancelada"
                 : r.quantity + " pessoa(s)"}
             </span>
           </div>

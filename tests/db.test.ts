@@ -113,6 +113,64 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
   await sql(
     `reset role; delete from rsvp_submissions where event_id='${beach}'`,
   );
+  {
+    const wedding = await scalar(
+      "select id from events where slug='gleidson-e-irene'",
+    );
+    const weddingKey = crypto.randomUUID(),
+      absenceKey = crypto.randomUUID();
+    const weddingCall = (
+      key = weddingKey,
+      present = true,
+      note = "Felicidades!",
+    ) =>
+      `select record_wedding_group('${wedding}',array[${present ? "'Maria','José'" : "'Lia'"}],'86988887777','${key}',${present},'${note}')`;
+    await sql("reset role;set role anon");
+    await assert.rejects(sql(weddingCall()), /permission denied/);
+    await sql("reset role;set role authenticated");
+    await assert.rejects(sql(weddingCall()), /permission denied/);
+    await sql("reset role;set role service_role");
+    await assert.rejects(sql(weddingCall()), /closed/);
+    await sql(
+      `update events set status='active',starts_at='2099-02-01',deadline='2099-01-01',capacity=2 where id='${wedding}'`,
+    );
+    const weddingReceipt = await scalar(weddingCall());
+    assert.equal(await scalar(weddingCall()), weddingReceipt);
+    await assert.rejects(
+      sql(weddingCall(weddingKey, true, "Alterada")),
+      /conflict/,
+    );
+    const absenceReceipt = await scalar(weddingCall(absenceKey, false));
+    assert.equal(await scalar(weddingCall(absenceKey, false)), absenceReceipt);
+    assert.equal(
+      await scalar(
+        `select sum(quantity) from rsvp_submissions where event_id='${wedding}' and status='confirmed'`,
+      ),
+      2,
+    );
+    assert.equal(
+      await scalar(
+        `select status from guests where event_id='${wedding}' and name='Lia'`,
+      ),
+      "cancelled",
+    );
+    assert.equal(
+      await scalar(
+        `select message from rsvp_submissions where event_id='${wedding}' and attendance=false`,
+      ),
+      "Felicidades!",
+    );
+    await as(b);
+    assert.equal(
+      await scalar(
+        `select count(*) from rsvp_submissions where event_id='${wedding}'`,
+      ),
+      0,
+    );
+    await sql(
+      `reset role;delete from rsvp_submissions where event_id='${wedding}';update events set status='draft' where id='${wedding}'`,
+    );
+  }
   const add = (names: string, key = crypto.randomUUID() as string) =>
     `select record_group('${e}','teste',array[${names}],'11988887777','${key}')`;
   await sql("reset role; set role anon");

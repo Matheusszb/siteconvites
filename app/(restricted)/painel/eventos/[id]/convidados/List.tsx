@@ -21,6 +21,7 @@ export default function List({
     [error, warn] = useState("");
   const groups = new Map(list.map((r) => [r.id, r]));
   const beach = event.slug === beachSlug;
+  const wedding = event.slug === "gleidson-e-irene";
   const [arrival, setArrival] = useState("");
   const filtered = guests
     .filter(
@@ -56,6 +57,12 @@ export default function List({
             r?.created_at ? date(r.created_at, true) : "",
             ...(beach
               ? [r?.arrival ? arrivals[r.arrival] : "", r?.guess || ""]
+              : []),
+            ...(wedding
+              ? [
+                  r?.attendance === false ? "Não comparecerá" : "Confirmada",
+                  r?.message || "",
+                ]
               : []),
           ];
         }),
@@ -136,6 +143,9 @@ export default function List({
                 <h3>{g.name}</h3>
                 {beach && r?.arrival && <p>Chegada · {arrivals[r.arrival]}</p>}
                 {beach && r?.guess && <p>Palpite · {r.guess}</p>}
+                {wedding && g.position === 1 && r?.message && (
+                  <p>Mensagem aos noivos · {r.message}</p>
+                )}
                 <p>
                   Grupo de {r?.contact} · {mask(r?.phone || "")}
                 </p>
@@ -148,7 +158,11 @@ export default function List({
               </div>
               <div className="actions">
                 {g.status === "cancelled" ? (
-                  <span>Cancelado</span>
+                  <span>
+                    {wedding && r?.attendance === false
+                      ? "Não comparecerá"
+                      : "Cancelado"}
+                  </span>
                 ) : (
                   <div className="actions">
                     <Form

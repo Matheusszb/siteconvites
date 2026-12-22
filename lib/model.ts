@@ -104,6 +104,8 @@ export type Profile = {
   active: boolean;
 };
 export type Submission = {
+  attendance?: boolean | null;
+  message?: string | null;
   arrival?: import("./beach").Answers["arrival"] | null;
   guess?: string | null;
   id: string;
