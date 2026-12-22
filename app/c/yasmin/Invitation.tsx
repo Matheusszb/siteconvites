@@ -69,17 +69,57 @@ export default function Invitation({
   const root = useRef<HTMLDivElement>(null),
     title = useRef<HTMLHeadingElement>(null),
     audio = useRef<HTMLAudioElement>(null);
+  const musicWanted = useRef(true),
+    musicPending = useRef(false);
   const open = useCallback(() => setOpened(true), []);
-  function playMusic() {
-    if (audio.current)
-      void audio.current
-        .play()
-        .then(() => setMusicError(false))
-        .catch(() => {
-          setPlaying(false);
-          setMusicError(true);
-        });
-  }
+  const playMusic = useCallback(async () => {
+    const element = audio.current;
+    if (
+      !element ||
+      !musicWanted.current ||
+      !element.paused ||
+      musicPending.current
+    )
+      return;
+    musicPending.current = true;
+    try {
+      await element.play();
+      if (!musicWanted.current) element.pause();
+      else setMusicError(false);
+    } catch (error) {
+      setPlaying(false);
+      // Bloqueio de autoplay é esperado: o primeiro gesto tenta novamente.
+      if (!(
+        error instanceof DOMException &&
+        ["NotAllowedError", "AbortError"].includes(error.name)
+      ))
+        setMusicError(true);
+    } finally {
+      musicPending.current = false;
+    }
+  }, []);
+  useEffect(() => {
+    if (!media.music) return;
+    void playMusic();
+    const unlock = (event: Event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest("[data-music-control]")
+      )
+        return;
+      if (event instanceof KeyboardEvent && !["Enter", " "].includes(event.key))
+        return;
+      if (musicWanted.current) void playMusic();
+    };
+    document.addEventListener("pointerdown", unlock, true);
+    document.addEventListener("click", unlock, true);
+    document.addEventListener("keydown", unlock, true);
+    return () => {
+      document.removeEventListener("pointerdown", unlock, true);
+      document.removeEventListener("click", unlock, true);
+      document.removeEventListener("keydown", unlock, true);
+    };
+  }, [media.music, playMusic]);
   useEffect(() => {
     if (opened) {
       window.scrollTo(0, 0);
@@ -422,22 +462,29 @@ export default function Invitation({
             MTS Arts <small>CONVITES</small>
           </a>
         </footer>
-        <div className={s.floatingControls}>
-          {media.music && (
-            <button
-              type="button"
-              aria-label={playing ? "Pausar música" : "Tocar música"}
-              aria-pressed={playing}
-              onClick={() => (playing ? audio.current?.pause() : playMusic())}
-            >
-              {playing ? (
-                <Pause size={17} aria-hidden />
-              ) : (
-                <Music2 size={17} aria-hidden />
-              )}
-              <span>{playing ? "Música ligada" : "Música"}</span>
-            </button>
-          )}
+      </div>
+      <div className={s.floatingControls}>
+        {media.music && (
+          <button
+            type="button"
+            data-music-control
+            aria-label={playing ? "Pausar música" : "Tocar música"}
+            aria-pressed={playing}
+            onClick={() => {
+              musicWanted.current = !playing;
+              if (playing) audio.current?.pause();
+              else void playMusic();
+            }}
+          >
+            {playing ? (
+              <Pause size={17} aria-hidden />
+            ) : (
+              <Music2 size={17} aria-hidden />
+            )}
+            <span>{playing ? "Música ligada" : "Música"}</span>
+          </button>
+        )}
+        {opened && (
           <button
             type="button"
             aria-label={effects ? "Pausar efeitos" : "Retomar efeitos"}
@@ -446,19 +493,20 @@ export default function Invitation({
           >
             <Sparkles size={17} aria-hidden />
           </button>
-        </div>
-        {musicError && (
-          <p className={s.musicError} role="status">
-            Não foi possível tocar a música. Toque em Música para tentar
-            novamente.
-          </p>
         )}
       </div>
+      {musicError && (
+        <p className={s.musicError} role="status">
+          Não foi possível tocar a música. Toque em Música para tentar
+          novamente.
+        </p>
+      )}
       {!opened && (
         <Opening
           source={media.video}
-          music={!!media.music}
-          startMusic={playMusic}
+          startMusic={() => {
+            if (musicWanted.current) void playMusic();
+          }}
           onOpen={open}
         />
       )}

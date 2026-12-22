@@ -77,7 +77,13 @@ test("todas as 17 artes fornecidas estão otimizadas e o modelo usa a identidade
   assert.equal(item.design, "royal");
   assert.equal(item.path, modelPath(row.id));
   assert.equal(item.cover, "/convites/yasmin/modelo.webp");
-  assert.equal(item.video, undefined);
+  assert.equal(item.video, event.video);
+  for (const file of [
+    event.video,
+    event.music,
+    "/convites/yasmin/primeiro-quadro.webp",
+  ])
+    assert.ok(existsSync("public" + file), file);
   assert.ok(!JSON.stringify(item).includes(event.whatsapp));
   assert.ok(existsSync("public/convites/yasmin/compartilhamento.jpg"));
   assert.notEqual(presentation(sampleInfo()).venue, event.venue);

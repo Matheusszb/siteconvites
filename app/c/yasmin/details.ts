@@ -11,7 +11,7 @@ export const event = {
   groupLimit: 20,
   // Preencher com o link EXATO fornecido pelo responsável. Não geocodificar.
   mapsUrl: "",
-  // Os arquivos ainda não foram fornecidos. A abertura com as artes funciona sem eles.
+  // Vídeo e música fornecidos pelo usuário; a mesma faixa atravessa a abertura.
   video: "/convites/yasmin/abertura.mp4",
   music: "/convites/yasmin/musica.mp3",
 };

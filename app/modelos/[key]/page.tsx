@@ -18,6 +18,7 @@ import MelindaContent, { ConfirmationLabel } from "@/app/c/melinda/Content";
 import melindaStyles from "@/app/c/melinda/melinda.module.css";
 import RoyalInvitation from "@/app/c/yasmin/Invitation";
 import { presentation as royalPresentation } from "@/app/c/yasmin/details";
+import { media as royalMedia } from "@/app/c/yasmin/media";
 import "@fontsource/great-vibes/latin-400.css";
 import { model } from "../data";
 import DemoResponse from "../DemoResponse";
@@ -129,7 +130,7 @@ export default async function Sample({ params }: Props) {
         <RoyalInvitation
           limit={5}
           info={royalPresentation(info)}
-          media={{ video: item.video ?? null, music: null }}
+          media={{ ...royalMedia(), video: item.video ?? null }}
           response={<DemoResponse deadline={info.deadline} compact />}
         />
       ) : item.design === "melinda" ? (

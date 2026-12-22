@@ -1,15 +1,13 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { art } from "./details";
 import s from "./yasmin.module.css";
 export default function Opening({
   source,
-  music,
   startMusic,
   onOpen,
 }: {
   source: string | null;
-  music: boolean;
   startMusic: () => void;
   onOpen: () => void;
 }) {
@@ -20,33 +18,59 @@ export default function Opening({
   const [ready, setReady] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const done = useRef(false);
-  function finish() {
+  const playPending = useRef(false);
+  const finish = useCallback(() => {
     if (done.current) return;
     done.current = true;
+    // Preserva o quadro atual durante a dissolução; nunca reinicia a mídia.
     video.current?.pause();
+    window.scrollTo(0, 0);
     setStage("leaving");
-  }
+  }, []);
+  const playVideo = useCallback(async () => {
+    const element = video.current;
+    if (!element || done.current || playPending.current) return;
+    playPending.current = true;
+    try {
+      await element.play();
+      if (done.current) element.pause();
+      else setBlocked(false);
+    } catch (error) {
+      if (done.current) return;
+      if (error instanceof DOMException && error.name === "NotAllowedError")
+        setBlocked(true);
+      else if (!(error instanceof DOMException && error.name === "AbortError"))
+        finish();
+    } finally {
+      playPending.current = false;
+    }
+  }, [finish]);
   useEffect(() => {
     setReady(true);
     const old = document.body.style.overflow;
+    const oldPadding = document.body.style.paddingRight;
+    const gutter = window.innerWidth - document.documentElement.clientWidth;
+    const padding =
+      parseFloat(getComputedStyle(document.body).paddingRight) || 0;
     document.body.style.overflow = "hidden";
+    if (gutter > 0) document.body.style.paddingRight = `${padding + gutter}px`;
+    // Um erro do preload pode ter ocorrido antes da hidratação do React.
+    if (video.current?.error) finish();
     return () => {
       document.body.style.overflow = old;
+      document.body.style.paddingRight = oldPadding;
     };
-  }, []);
+  }, [finish]);
   useEffect(() => {
-    if (stage !== "opening") return;
+    if (stage !== "opening" || source) return;
     const timer = setTimeout(
       () => {
-        if (source) {
-          setStage("video");
-          void video.current?.play().catch(() => setBlocked(true));
-        } else finish();
+        finish();
       },
       matchMedia("(prefers-reduced-motion: reduce)").matches ? 100 : 1900,
     );
     return () => clearTimeout(timer);
-  }, [stage, source]);
+  }, [stage, source, finish]);
   useEffect(() => {
     if (stage !== "leaving") return;
     const timer = setTimeout(
@@ -59,42 +83,51 @@ export default function Opening({
     <section
       className={s.opening}
       data-stage={stage}
+      data-film={!!source}
       aria-label="Abertura do convite de Yasmym"
     >
       <div className={s.envelope}>
         <img
           className={s.openEnvelope}
-          src={art("convite-aberto")}
+          src={art(source ? "primeiro-quadro" : "convite-aberto")}
           width="941"
           height="1672"
-          alt="Convite esmeralda de Yasmym, 15 anos, com as abas abertas"
+          alt={
+            source
+              ? "Envelope esmeralda com laço dourado do convite de Yasmym"
+              : "Convite esmeralda de Yasmym, 15 anos, com as abas abertas"
+          }
           fetchPriority="high"
         />
-        {["left", "right"].map((side) => (
-          <img
-            key={side}
-            className={side === "left" ? s.leftFlap : s.rightFlap}
-            src={art("envelope")}
-            width="941"
-            height="1672"
-            alt=""
-            aria-hidden="true"
-            fetchPriority="high"
-            draggable="false"
-          />
-        ))}
+        {!source &&
+          ["left", "right"].map((side) => (
+            <img
+              key={side}
+              className={side === "left" ? s.leftFlap : s.rightFlap}
+              src={art("envelope")}
+              width="941"
+              height="1672"
+              alt=""
+              aria-hidden="true"
+              fetchPriority="high"
+              draggable="false"
+            />
+          ))}
         {source && (
           <video
             ref={video}
             className={s.openingVideo}
             src={source}
-            poster={art("convite-aberto")}
-            muted={music}
+            poster={art("primeiro-quadro")}
+            muted
             playsInline
             preload="auto"
             aria-label="Filme de abertura dos 15 anos"
             onEnded={finish}
             onError={finish}
+            onPlaying={() => {
+              if (done.current) video.current?.pause();
+            }}
           />
         )}
         {stage === "closed" && (
@@ -104,10 +137,9 @@ export default function Opening({
             disabled={!ready}
             onClick={() => {
               startMusic();
-              setStage("opening");
-              // Usa o gesto original também no Safari; as abas revelam o filme.
-              if (source)
-                void video.current?.play().catch(() => setBlocked(true));
+              setStage(source ? "video" : "opening");
+              // O filme já contém o laço e as abas; não repete a animação CSS.
+              if (source) void playVideo();
             }}
           >
             <span>Toque no laço para abrir</span>
@@ -121,10 +153,7 @@ export default function Opening({
             <button
               type="button"
               onClick={() => {
-                void video.current
-                  ?.play()
-                  .then(() => setBlocked(false))
-                  .catch(finish);
+                void playVideo();
               }}
             >
               Reproduzir abertura

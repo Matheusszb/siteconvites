@@ -562,11 +562,17 @@
 }
 .floatingControls {
   position: fixed;
-  z-index: 20;
+  z-index: 60;
   bottom: max(16px, env(safe-area-inset-bottom));
   right: max(16px, env(safe-area-inset-right));
   display: flex;
   gap: 8px;
+}
+.page[data-open="false"] .floatingControls {
+  top: calc(var(--demo-inset, 0px) + max(16px, env(safe-area-inset-top)));
+  left: max(16px, env(safe-area-inset-left));
+  bottom: auto;
+  right: auto;
 }
 .floatingControls button {
   display: flex;
@@ -585,7 +591,7 @@
 }
 .musicError {
   position: fixed;
-  z-index: 21;
+  z-index: 61;
   bottom: 75px;
   right: 16px;
   width: min(290px, calc(100% - 32px));
@@ -620,6 +626,13 @@
   width: min(100vw, calc((100svh - var(--demo-inset, 0px)) * 941 / 1672));
   aspect-ratio: 941 / 1672;
   perspective: 1600px;
+}
+.opening[data-film="true"] .envelope {
+  width: min(100vw, calc((100svh - var(--demo-inset, 0px)) * 1080 / 1916));
+  aspect-ratio: 1080 / 1916;
+}
+.opening[data-film="true"] .openEnvelope {
+  transform: none;
 }
 .envelope > img,
 .openingVideo {
@@ -746,6 +759,9 @@
 }
 .opening[data-stage="opening"] .bowGlow {
   animation: untie 1400ms ease-out;
+}
+.opening[data-film="true"][data-stage="leaving"] .bowGlow {
+  animation: untie 750ms ease-out;
 }
 .page[data-enhanced="true"][data-effects="on"] [data-reveal] {
   transition:
