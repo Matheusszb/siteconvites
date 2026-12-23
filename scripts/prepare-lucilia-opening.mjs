@@ -79,7 +79,7 @@ for (const [frame, name] of [
   );
   await sharp(png).webp({ quality: 92 }).toFile(`${output}/${name}`);
 }
-await copyFile(`${output}/${info.poster}`, `${output}/modelo.webp`);
+// Sharing covers use the couple's photo; rebuilding the video must not replace them.
 await copyFile(
   "public/convites/ana-laura-e-joao-victor/musica.mp3",
   `${output}/musica-ana-laura-e-joao-victor.mp3`,

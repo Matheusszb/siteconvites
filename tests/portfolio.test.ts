@@ -47,7 +47,8 @@ test("Lucília e Pedro Henrique usam a prévia completa com capa própria e link
   assert.equal(item.design, "ivory");
   assert.equal(item.path, modelPath(row.id));
   assert.equal(item.hosts, ivoryWedding.couple);
-  assert.equal(item.cover, "/convites/lucilia-e-pedro-henrique/modelo.webp");
+  assert.equal(item.cover, ivoryWedding.share.thumbnail);
+  assert.equal(item.shareRevision, ivoryWedding.share.revision);
   assert.ok(existsSync("public" + item.cover));
   assert.equal(item.video, ivoryWedding.opening.video);
   assert.ok(existsSync("public" + item.video));

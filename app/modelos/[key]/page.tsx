@@ -20,7 +20,10 @@ import RoyalInvitation from "@/app/c/yasmin/Invitation";
 import BurgundyInvitation from "@/app/c/gleidson-e-irene/Invitation";
 import { previewData as burgundyData } from "@/app/c/gleidson-e-irene/details";
 import IvoryInvitation from "@/app/c/lucilia-e-pedro-henrique/Invitation";
-import { previewData as ivoryData } from "@/app/c/lucilia-e-pedro-henrique/details";
+import {
+  previewData as ivoryData,
+  wedding as ivoryWedding,
+} from "@/app/c/lucilia-e-pedro-henrique/details";
 import {
   event as royalEvent,
   presentation as royalPresentation,
@@ -60,7 +63,17 @@ export async function generateMetadata({ params }: Props) {
       title,
       description,
       url: item.path,
-      images: [item.cover || "/atelie.webp"],
+      images:
+        item.design === "ivory"
+          ? [
+              {
+                url: ivoryWedding.share.image,
+                width: 1200,
+                height: 630,
+                alt: ivoryWedding.couple,
+              },
+            ]
+          : [item.cover || "/atelie.webp"],
       locale: "pt_BR",
     },
   };
@@ -213,7 +226,11 @@ export default async function Sample({ params }: Props) {
               : "Datas e locais ilustrativos."}{" "}
           Este modelo não recebe confirmações.
         </p>
-        <Share path={item.path} title={"Modelo de convite • " + item.hosts} />
+        <Share
+          path={item.path}
+          revision={item.shareRevision}
+          title={"Modelo de convite • " + item.hosts}
+        />
       </footer>
     </div>
   );

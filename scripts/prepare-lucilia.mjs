@@ -80,15 +80,6 @@ for (const file of await fs.readdir(`${source}/imagens site`)) {
     .webp({ quality: 91 })
     .toFile(`${out}/${artNames[n]}.webp`);
 }
-await fs.copyFile(
-  (await fs.access(`${out}/abertura-primeiro-quadro.webp`).then(
-    () => true,
-    () => false,
-  ))
-    ? `${out}/abertura-primeiro-quadro.webp`
-    : `${out}/envelope.webp`,
-  `${out}/modelo.webp`,
-);
 await fs.mkdir("app/c/lucilia-e-pedro-henrique", { recursive: true });
 await fs.writeFile(
   "app/c/lucilia-e-pedro-henrique/photos.json",
@@ -101,14 +92,6 @@ await sharp(`${out}/monograma.webp`)
   .resize(180, 180, { fit: "contain", background: "#f7f3e9" })
   .png()
   .toFile(`${out}/favicon.png`);
-const portrait = await sharp(`${out}/ensaio.webp`)
-  .resize(430, 630, { fit: "cover", position: "attention" })
-  .toBuffer();
-const copy = Buffer.from(
-  `<svg width="1200" height="630"><rect width="1200" height="630" fill="#f7f3e9"/><rect x="460" y="32" width="707" height="566" fill="none" stroke="#b99b61"/><g fill="#14283f" text-anchor="middle" font-family="Georgia,serif"><text x="810" y="166" font-size="30" letter-spacing="4">VAMOS NOS CASAR!</text><text x="810" y="273" font-size="65" font-style="italic">Lucília &amp;</text><text x="810" y="352" font-size="61" font-style="italic">Pedro Henrique</text><text x="810" y="463" font-size="32">17 de abril de 2027</text><text x="810" y="509" font-size="24">Sábado, às 18h30</text></g></svg>`,
-);
-await sharp(copy)
-  .composite([{ input: portrait, left: 0, top: 0 }])
-  .jpeg({ quality: 90 })
-  .toFile(`${out}/compartilhamento.jpg`);
+const { prepareLuciliaCover } = await import("./prepare-lucilia-cover.mjs");
+await prepareLuciliaCover();
 console.log(`Preparadas ${photos.length} fotos e 10 artes.`);

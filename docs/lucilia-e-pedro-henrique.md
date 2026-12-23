@@ -6,7 +6,7 @@ Prévia local: <http://127.0.0.1:3000/previa/lucilia-e-pedro-henrique>. Execute 
 
 Rota dos convidados: `https://mtsconvites.vercel.app/c/lucilia-e-pedro-henrique`. Ela exige registro ativo no Supabase. A publicação foi autorizada em 23/12/2026 e utiliza a integração GitHub–Vercel existente, pela branch `main`. As confirmações foram liberadas a pedido do usuário, mantendo o limite técnico já cadastrado no início da cerimônia. Um prazo de organização anterior pode ser definido posteriormente pelo painel, sem mudar o endereço do convite.
 
-A galeria `/modelos` inclui a prévia personalizada deste casamento, com a capa do envelope em `modelo.webp` e o mesmo componente visual e animação do original. A prévia pública é acessada pelo link permanente do modelo e não exige login. Usa `previewData` sem identificador do evento e nunca envia confirmações. Os dados e as artes do convite original são mostrados, seguindo a convenção dos modelos de Gleidson & Irene e Yasmym. A rota `/previa/...` continua destinada à revisão administrativa em produção.
+A galeria `/modelos` inclui a prévia personalizada deste casamento, com uma capa do casal e o mesmo componente visual e animação do original. A prévia pública é acessada pelo link permanente do modelo e não exige login. Usa `previewData` sem identificador do evento e nunca envia confirmações. Os dados e as artes do convite original são mostrados, seguindo a convenção dos modelos de Gleidson & Irene e Yasmym. A rota `/previa/...` continua destinada à revisão administrativa em produção.
 
 ## Direção visual e implementação
 
@@ -14,7 +14,7 @@ Papel marfim `#F7F3E9`, azul-marinho `#14283F`, champagne `#B99B61`, oliva `#586
 
 Conceitos gerados com a ferramenta integrada Image Gen, usando um briefing coordenado: abertura mobile em papel azul com envelope e lacre LP; hero desktop com nomes à esquerda e retrato em arco à direita; alianças e narrativa editorial; contagem regressiva e dois locais em aquarela; presente Pix e formulário botânico; encerramento mobile. Referências em `docs/lucilia-design/`. Os textos e as fotos do briefing prevalecem sobre qualquer conteúdo ilustrativo dessas referências. Nenhuma fotografia gerada nos conceitos substitui as fotos fornecidas no site.
 
-O vídeo fornecido pelo usuário é a abertura principal. O corte mantém os primeiros 94 quadros, de 0 a aproximadamente 3,917 s, antes de aparecer o texto estranho do cartão. A entrega H.264 Main/yuv420p preserva 720 × 1280 e 24 fps, sem áudio e com `faststart`. O original permanece em `convites/Lucília & Pedro Henrique/abertura-original.mp4`. O primeiro quadro vira o pôster e a capa da galeria; o último quadro confirma o ponto do corte. Nenhuma marca ou identificação do arquivo original é removida.
+O vídeo fornecido pelo usuário é a abertura principal. O corte mantém os primeiros 94 quadros, de 0 a aproximadamente 3,917 s, antes de aparecer o texto estranho do cartão. A entrega H.264 Main/yuv420p preserva 720 × 1280 e 24 fps, sem áudio e com `faststart`. O original permanece em `convites/Lucília & Pedro Henrique/abertura-original.mp4`. O primeiro quadro é o pôster da abertura; o último quadro confirma o ponto do corte. A capa de compartilhamento é independente do vídeo. Nenhuma marca ou identificação do arquivo original é removida.
 
 O vídeo começa somente ao tocar no lacre. Seu evento `ended` inicia a dissolução para o site; um temporizador não antecipa o final da reprodução. O pôster só é ocultado quando há quadro apresentado. Se o arquivo falhar, a reprodução for recusada ou ficar sem progresso, a abertura em camadas CSS continua disponível. Há botão de pular e o foco volta ao título ao concluir. Movimento reduzido encurta a dissolução e elimina os movimentos da alternativa CSS; a reprodução do vídeo permanece voluntária.
 
@@ -50,4 +50,10 @@ Documentação consultada: [Supabase SSR](https://supabase.com/docs/guides/auth/
 
 Reprocessamento dos recursos: `node scripts/prepare-lucilia.mjs`. Requer as imagens originais e gera recursos próprios deste convite sem alterar os arquivos de origem.
 
-Reprocessamento da abertura e trilha: `node scripts/prepare-lucilia-opening.mjs [caminho-do-original.mp4]`. O caminho opcional importa uma cópia do original. Usa FFmpeg local (ou `FFMPEG` no ambiente), gera vídeo, pôster, último quadro, capa e `opening.json`, e copia a trilha já existente do outro convite.
+Reprocessamento da abertura e trilha: `node scripts/prepare-lucilia-opening.mjs [caminho-do-original.mp4]`. O caminho opcional importa uma cópia do original. Usa FFmpeg local (ou `FFMPEG` no ambiente), gera vídeo, pôster, último quadro e `opening.json`, e copia a trilha já existente do outro convite, preservando a capa do casal.
+
+## Capa para WhatsApp e painel
+
+`share.json` centraliza a imagem horizontal `capa-casal-v2.jpg` (1200 × 630), a miniatura `capa-casal-v2.webp` (1080 × 1080) e a revisão `casal-2`. O convite e o modelo público usam a imagem horizontal em Open Graph; a página do convite também define Twitter Card. O painel mostra a capa horizontal, e a galeria usa a versão quadrada. Os botões de cópia e WhatsApp deste convite acrescentam `?v=casal-2`, permitindo compartilhar um endereço atualizado sem mudar o endereço canônico nem as confirmações.
+
+O fundo botânico foi produzido com Image Gen integrado; fotografia e letras são compostas em HTML/CSS com as fontes locais. A foto `ensaio.webp` é usada diretamente, sem gerar rostos ou retocar as pessoas. O fonte está em `scripts/design/lucilia-capa.html`; `node scripts/prepare-lucilia-cover.mjs` exporta as duas versões pelo Chromium local. Os caminhos antigos `modelo.webp` e `compartilhamento.jpg` recebem cópias de compatibilidade. Os scripts de vídeo não voltam a substituir a capa por um envelope. A imagem em mensagens já enviadas pode depender do cache do aplicativo; novos envios usam a revisão atualizada.

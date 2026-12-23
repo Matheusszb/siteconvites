@@ -24,12 +24,19 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: asset("compartilhamento.jpg"),
+        url: wedding.share.image,
         width: 1200,
         height: 630,
         alt: wedding.couple,
+        type: "image/jpeg",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${wedding.couple} | Nosso casamento`,
+    description: `${wedding.dateLabel} · Sábado, às ${wedding.time}.`,
+    images: [wedding.share.image],
   },
 };
 export default async function Page() {

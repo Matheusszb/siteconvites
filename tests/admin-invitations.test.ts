@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { invitationEntries, invitationDesigns } from "../lib/admin-invitations";
 import type { EventRow } from "../lib/model";
+import { wedding as lucilia } from "../app/c/lucilia-e-pedro-henrique/details";
 
 const saved = (slug: string) =>
   ({
@@ -13,6 +14,13 @@ const saved = (slug: string) =>
     status: "draft",
     starts_at: "2027-02-13T19:00:00-03:00",
   }) as EventRow;
+
+test("a miniatura de Lucília e Pedro Henrique usa a capa com foto e não o envelope", () => {
+  const item = invitationEntries([saved(lucilia.slug)]).find(
+    (i) => i.design.slug === lucilia.slug,
+  );
+  assert.equal(item?.design.cover, lucilia.share.image);
+});
 
 test("artes e eventos salvos resultam em uma única entrada por convite", () => {
   const events = invitationDesigns.map((design) => saved(design.slug));

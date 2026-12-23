@@ -3,6 +3,7 @@ import { EventRow, site } from "@/lib/model";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Copy, ExternalLink, Bell } from "lucide-react";
+import { invitationSharePath } from "@/lib/invitation-share";
 export function PublishedLinks({
   e,
   compact = false,
@@ -13,7 +14,7 @@ export function PublishedLinks({
   available?: boolean;
 }) {
   const [status, set] = useState("");
-  const path = "/c/" + e.slug,
+  const path = invitationSharePath(e.slug),
     url = site + path;
 
   return (

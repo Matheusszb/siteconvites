@@ -51,6 +51,7 @@ export function toModel(row: Source) {
       design: "beach" as const,
       cover: art("modelo"),
       video: template + clips[0] + ".mp4",
+      shareRevision: undefined as string | undefined,
     };
   const olive = row.slug === weddingSlug;
   const romantic = row.slug === romanticSlug;
@@ -79,7 +80,9 @@ export function toModel(row: Source) {
     ? "/convites/valeria-e-thiago/envelope-fechado.webp"
     : gold
       ? media("portas-fechadas.webp")
-      : media("modelo.webp");
+      : ivory
+        ? ivoryWedding.share.thumbnail
+        : media("modelo.webp");
   return {
     path: modelPath(row.id),
     hosts: row.hosts,
@@ -103,6 +106,7 @@ export function toModel(row: Source) {
                   : ("generic" as const),
     cover,
     video,
+    shareRevision: ivory ? ivoryWedding.share.revision : undefined,
   };
 }
 

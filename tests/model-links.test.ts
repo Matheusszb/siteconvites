@@ -3,6 +3,20 @@ import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import { canonicalModelPath } from "../lib/model-links";
 import { proxy } from "../proxy";
+import { invitationSharePath, revisedSharePath } from "../lib/invitation-share";
+
+test("novos compartilhamentos de Lucília usam a revisão da capa sem alterar os outros convites", () => {
+  assert.equal(
+    invitationSharePath("lucilia-e-pedro-henrique"),
+    "/c/lucilia-e-pedro-henrique?v=casal-2",
+  );
+  assert.equal(invitationSharePath("yasmin"), "/c/yasmin");
+  assert.equal(
+    revisedSharePath("/modelos/07f9ef1b857baab3", "casal-2"),
+    "/modelos/07f9ef1b857baab3?v=casal-2",
+  );
+  assert.equal(revisedSharePath("/modelos"), "/modelos");
+});
 
 const path = "/modelos/a40a870ec2c31569";
 

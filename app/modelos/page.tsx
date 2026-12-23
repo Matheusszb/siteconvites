@@ -69,7 +69,11 @@ export default async function Gallery() {
                 <a href={m.path} className={s.open}>
                   Ver modelo <ArrowUpRight size={19} />
                 </a>
-                <Share path={m.path} title={"Modelo de convite • " + m.hosts} />
+                <Share
+                  path={m.path}
+                  revision={m.shareRevision}
+                  title={"Modelo de convite • " + m.hosts}
+                />
               </div>
             </article>
           ))}

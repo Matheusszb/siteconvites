@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Capa de Lucília e Pedro Henrique</title>
+    <style>
+      @font-face {
+        font-family: Vibes;
+        src: url("/vibes.woff2");
+      }
+      @font-face {
+        font-family: Cormorant;
+        src: url("/serif.woff2");
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: Cormorant;
+        src: url("/italic.woff2");
+        font-weight: 500;
+        font-style: italic;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: #f7f3e9;
+      }
+      body {
+        font-family: Cormorant, Georgia, serif;
+        color: #14283f;
+        -webkit-font-smoothing: antialiased;
+      }
+      .cover {
+        width: 1200px;
+        height: 630px;
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      .paper {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: -2;
+      }
+      .border {
+        position: absolute;
+        inset: 24px;
+        border: 1px solid #b99b61;
+        opacity: 0.75;
+        z-index: -1;
+      }
+      .photo-frame {
+        position: absolute;
+        left: 44px;
+        top: 38px;
+        width: 480px;
+        height: 554px;
+        border: 1px solid #b99b61;
+        padding: 7px;
+        border-radius: 245px 245px 3px 3px;
+        background: #f7f3e9;
+      }
+      .photo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 30%;
+        border-radius: 237px 237px 0 0;
+        display: block;
+      }
+      .copy {
+        position: absolute;
+        left: 558px;
+        top: 92px;
+        width: 550px;
+        text-align: center;
+      }
+      .kicker {
+        margin: 0;
+        color: #586e4d;
+        font-size: 21px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+      .names {
+        font:
+          400 91px/1.08 Vibes,
+          cursive;
+        margin: 25px -14px 20px;
+      }
+      .amp {
+        font-size: 0.7em;
+        color: #94743b;
+      }
+      .rule {
+        width: 76px;
+        height: 1px;
+        background: #b99b61;
+        margin: 15px auto 26px;
+      }
+      .date {
+        font-size: 31px;
+        line-height: 1.3;
+        margin: 0;
+        letter-spacing: 0.04em;
+      }
+      .time {
+        font-size: 23px;
+        margin: 7px 0 0;
+        font-style: italic;
+      }
+      .note {
+        font-size: 24px;
+        margin: 28px 0 0;
+        font-style: italic;
+        color: #556448;
+      }
+      body[data-format="square"] .cover {
+        width: 1080px;
+        height: 1080px;
+      }
+      body[data-format="square"] .paper {
+        object-position: right center;
+      }
+      body[data-format="square"] .border {
+        inset: 28px;
+      }
+      body[data-format="square"] .photo-frame {
+        left: 210px;
+        top: 42px;
+        width: 660px;
+        height: 680px;
+        border-radius: 335px 335px 3px 3px;
+        padding: 8px;
+      }
+      body[data-format="square"] .photo {
+        border-radius: 327px 327px 0 0;
+        object-position: center 28%;
+      }
+      body[data-format="square"] .copy {
+        left: 60px;
+        top: 754px;
+        width: 960px;
+      }
+      body[data-format="square"] .kicker {
+        font-size: 20px;
+        margin-bottom: 12px;
+      }
+      body[data-format="square"] .names {
+        font-size: 79px;
+        line-height: 1.16;
+        margin: 0 0 15px;
+      }
+      body[data-format="square"] .names br {
+        display: none;
+      }
+      body[data-format="square"] .rule {
+        margin: 10px auto 18px;
+      }
+      body[data-format="square"] .date {
+        font-size: 32px;
+      }
+      body[data-format="square"] .time {
+        display: none;
+      }
+      body[data-format="square"] .note {
+        font-size: 26px;
+        margin-top: 12px;
+      }
+    </style>
+  </head>
+  <body data-format="wide">
+    <main class="cover">
+      <img class="paper" src="/paper.webp" alt="" />
+      <div class="border"></div>
+      <div class="photo-frame">
+        <img
+          class="photo"
+          src="/photo.webp"
+          alt="Lucília e Pedro Henrique juntos"
+        />
+      </div>
+      <div class="copy">
+        <p class="kicker">Nosso casamento</p>
+        <h1 class="names">
+          Lucília <span class="amp">&amp;</span><br />
+          Pedro Henrique
+        </h1>
+        <div class="rule"></div>
+        <p class="date">17 de abril de 2027</p>
+        <p class="time">Sábado, às 18h30</p>
+        <p class="note">O início do nosso para sempre.</p>
+      </div>
+    </main>
+  </body>
+</html>

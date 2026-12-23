@@ -1,5 +1,6 @@
 import allPhotos from "./photos.json";
 import opening from "./opening.json";
+import share from "./share.json";
 
 export type Place = {
   address: string;
@@ -13,6 +14,7 @@ export type Place = {
 export const wedding = {
   slug: "lucilia-e-pedro-henrique",
   couple: "Lucília & Pedro Henrique",
+  share,
   startsAt: "2027-04-17T18:30:00-03:00",
   timezone: "America/Sao_Paulo",
   dateLabel: "17 de abril de 2027",

@@ -3,24 +3,28 @@
 import { Check, Copy, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { site } from "@/lib/model";
+import { revisedSharePath } from "@/lib/invitation-share";
 import s from "./models.module.css";
 
 export default function Share({
   path = "/modelos",
   title = "Modelos de convites da MTS Arts",
   admin = false,
+  revision,
 }: {
   path?: string;
   title?: string;
   admin?: boolean;
+  revision?: string;
 }) {
   const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
-  const url = site + path;
+  const sharedPath = revisedSharePath(path, revision);
+  const url = site + sharedPath;
   const all = path === "/modelos";
   return (
     <div className={s.share}>
       {admin && (
-        <a href={path} target="_blank" rel="noreferrer">
+        <a href={sharedPath} target="_blank" rel="noreferrer">
           {all ? "Abrir catálogo" : "Ver modelo"}
         </a>
       )}

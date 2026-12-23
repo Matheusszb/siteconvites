@@ -10,6 +10,7 @@ import { slug as externalWedding } from "@/app/c/ana-laura-e-joao-victor/details
 import { modelHosts, modelPath } from "@/lib/portfolio";
 import { event as moises } from "@/convites/aniversariomoises/config";
 import { slug as melinda } from "@/app/c/melinda/details";
+import luciliaShare from "@/app/c/lucilia-e-pedro-henrique/share.json";
 export default async function Edit({
   e,
   defaults,
@@ -54,6 +55,9 @@ export default async function Edit({
           <Share
             admin
             path={modelPath(e.id)}
+            revision={
+              e.slug === luciliaShare.slug ? luciliaShare.revision : undefined
+            }
             title={"Modelo de convite • " + modelHosts(e)}
           />
         )}
