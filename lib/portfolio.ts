@@ -66,13 +66,15 @@ export function toModel(row: Source) {
       : undefined;
   const video = burgundy
     ? burgundyWedding.opening.video
-    : olive
-      ? "/modelos/oliva/abertura.mp4"
-      : melinda
-        ? VIDEO_SRC
-        : romantic || gold || royal
-          ? media("abertura.mp4")
-          : media("modelo.mp4");
+    : ivory
+      ? ivoryWedding.opening.video
+      : olive
+        ? "/modelos/oliva/abertura.mp4"
+        : melinda
+          ? VIDEO_SRC
+          : romantic || gold || royal
+            ? media("abertura.mp4")
+            : media("modelo.mp4");
   const cover = olive
     ? "/convites/valeria-e-thiago/envelope-fechado.webp"
     : gold

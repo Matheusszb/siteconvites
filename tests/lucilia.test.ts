@@ -7,6 +7,22 @@ import {
   photos,
 } from "../app/c/lucilia-e-pedro-henrique/details";
 import { luciliaResponse } from "../lib/lucilia-response";
+import { readFileSync, existsSync } from "node:fs";
+
+test("a abertura exclui o final defeituoso e a trilha é idêntica à de Ana Laura e João Victor", () => {
+  assert.equal(wedding.opening.frames, 94);
+  assert.ok(wedding.opening.durationSeconds < 4);
+  assert.deepEqual(
+    readFileSync("public" + wedding.music),
+    readFileSync("public/convites/ana-laura-e-joao-victor/musica.mp3"),
+  );
+  for (const file of [
+    wedding.opening.video,
+    wedding.opening.poster,
+    wedding.opening.lastFrame,
+  ])
+    assert.ok(existsSync("public" + file), file);
+});
 test("locais incompletos não geram mapas ou rotas ambíguas; fotos são apenas do casal", () => {
   assert.equal(directions(wedding.ceremony), null);
   assert.equal(routeBetween(wedding.ceremony, wedding.reception), null);

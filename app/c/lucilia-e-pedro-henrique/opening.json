@@ -1,0 +1,10 @@
+{
+  "video": "abertura-envelope-v1.mp4",
+  "poster": "abertura-primeiro-quadro.webp",
+  "lastFrame": "abertura-ultimo-quadro.webp",
+  "width": 720,
+  "height": 1280,
+  "fps": 24,
+  "frames": 94,
+  "durationSeconds": 3.9166666666666665
+}

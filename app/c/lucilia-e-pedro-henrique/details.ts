@@ -1,4 +1,5 @@
 import allPhotos from "./photos.json";
+import opening from "./opening.json";
 
 export type Place = {
   address: string;
@@ -20,7 +21,14 @@ export const wedding = {
   pix: "64999954519",
   pixQrImage: "",
   whatsapp: "",
-  music: "",
+  music:
+    "/convites/lucilia-e-pedro-henrique/musica-ana-laura-e-joao-victor.mp3",
+  opening: {
+    ...opening,
+    video: `/convites/lucilia-e-pedro-henrique/${opening.video}`,
+    poster: `/convites/lucilia-e-pedro-henrique/${opening.poster}`,
+    lastFrame: `/convites/lucilia-e-pedro-henrique/${opening.lastFrame}`,
+  },
   giftList: "",
   rsvpDeadline: "",
   groupLimit: 20,

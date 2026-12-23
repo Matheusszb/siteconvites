@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { wedding } from "../app/c/lucilia-e-pedro-henrique/details";
 const url = "http://127.0.0.1:3000/previa/lucilia-e-pedro-henrique";
 test.setTimeout(45000);
 for (const width of [320, 390, 768, 1440]) {
@@ -30,7 +31,7 @@ for (const width of [320, 390, 768, 1440]) {
     await page
       .getByRole("button", { name: "Toque no lacre para abrir o convite" })
       .press("Enter");
-    await expect(page.locator("#couple-name")).toBeFocused();
+    await expect(page.locator("#couple-name")).toBeFocused({ timeout: 12000 });
     await expect(page.locator("[inert]")).toHaveCount(0);
     await page
       .getByRole("button", { name: "Copiar chave Pix", exact: true })
@@ -95,3 +96,68 @@ for (const width of [320, 390, 768, 1440]) {
     expect(posts).toEqual([]);
   });
 }
+
+test("o vídeo aguarda o toque, termina no corte e mantém a mesma música depois da abertura", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(url, { waitUntil: "networkidle" });
+  const movie = page.locator("dialog video");
+  await expect
+    .poll(() => movie.evaluate((el: HTMLVideoElement) => el.readyState))
+    .toBeGreaterThanOrEqual(2);
+  expect(await movie.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+  expect(
+    await movie.evaluate((el: HTMLVideoElement) => el.duration),
+  ).toBeCloseTo(wedding.opening.durationSeconds, 2);
+  await page
+    .getByRole("button", { name: "Toque no lacre para abrir o convite" })
+    .click();
+  await expect
+    .poll(() => movie.evaluate((el: HTMLVideoElement) => el.currentTime))
+    .toBeGreaterThan(0.1);
+  await movie.evaluate((el: HTMLVideoElement) => el.pause());
+  await page.waitForTimeout(4100);
+  await expect(page.locator("dialog[open]")).toHaveAttribute(
+    "data-phase",
+    "playing",
+  );
+  await expect(page.locator("[inert]")).toHaveCount(1);
+  await movie.evaluate(async (el: HTMLVideoElement) => {
+    el.currentTime = el.duration - 0.25;
+    await el.play();
+  });
+  await expect(page.locator("#couple-name")).toBeFocused({ timeout: 5000 });
+  const song = page.locator("audio");
+  await expect(song).toHaveAttribute("src", wedding.music);
+  await expect
+    .poll(() =>
+      song.evaluate((el: HTMLAudioElement) => !el.paused && el.currentTime > 0),
+    )
+    .toBe(true);
+  await page
+    .getByRole("button", { name: "Pausar música", exact: true })
+    .click();
+  expect(await song.evaluate((el: HTMLAudioElement) => el.paused)).toBe(true);
+  await page
+    .getByRole("button", { name: "Ativar música", exact: true })
+    .click();
+  await expect
+    .poll(() => song.evaluate((el: HTMLAudioElement) => el.paused))
+    .toBe(false);
+});
+
+test("falha de vídeo mantém a abertura alternativa e libera o convite", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/abertura-envelope-v1.mp4", (route) => route.abort());
+  await page.goto(url, { waitUntil: "networkidle" });
+  await page
+    .getByRole("button", { name: "Toque no lacre para abrir o convite" })
+    .click();
+  await expect(page.locator("dialog video")).toHaveCount(0);
+  await expect(page.locator("#couple-name")).toBeFocused({ timeout: 5000 });
+  await expect(page.locator("[inert]")).toHaveCount(0);
+});

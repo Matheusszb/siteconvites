@@ -80,7 +80,15 @@ for (const file of await fs.readdir(`${source}/imagens site`)) {
     .webp({ quality: 91 })
     .toFile(`${out}/${artNames[n]}.webp`);
 }
-await fs.copyFile(`${out}/envelope.webp`, `${out}/modelo.webp`);
+await fs.copyFile(
+  (await fs.access(`${out}/abertura-primeiro-quadro.webp`).then(
+    () => true,
+    () => false,
+  ))
+    ? `${out}/abertura-primeiro-quadro.webp`
+    : `${out}/envelope.webp`,
+  `${out}/modelo.webp`,
+);
 await fs.mkdir("app/c/lucilia-e-pedro-henrique", { recursive: true });
 await fs.writeFile(
   "app/c/lucilia-e-pedro-henrique/photos.json",

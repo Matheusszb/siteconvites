@@ -260,11 +260,13 @@ export default function Invitation({
     setOpened(true);
   }, []);
   const startMusic = useCallback(() => {
-    if (wedding.music && audio.current)
+    if (wedding.music && audio.current) {
+      audio.current.volume = 0.4;
       void audio.current
         .play()
         .then(() => setPlaying(true))
         .catch(() => setPlaying(false));
+    }
   }, []);
   useEffect(() => {
     if (opened) heading.current?.focus({ preventScroll: true });
@@ -617,7 +619,9 @@ export default function Invitation({
               ref={audio}
               src={wedding.music}
               loop
-              preload="none"
+              preload="metadata"
+              onPlaying={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
               onError={() => {
                 setAudioError("Música indisponível no momento.");
                 setPlaying(false);

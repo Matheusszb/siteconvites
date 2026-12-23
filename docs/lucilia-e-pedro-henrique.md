@@ -14,7 +14,13 @@ Papel marfim `#F7F3E9`, azul-marinho `#14283F`, champagne `#B99B61`, oliva `#586
 
 Conceitos gerados com a ferramenta integrada Image Gen, usando um briefing coordenado: abertura mobile em papel azul com envelope e lacre LP; hero desktop com nomes à esquerda e retrato em arco à direita; alianças e narrativa editorial; contagem regressiva e dois locais em aquarela; presente Pix e formulário botânico; encerramento mobile. Referências em `docs/lucilia-design/`. Os textos e as fotos do briefing prevalecem sobre qualquer conteúdo ilustrativo dessas referências. Nenhuma fotografia gerada nos conceitos substitui as fotos fornecidas no site.
 
-Envelope em camadas CSS com perspectiva, desprendimento do lacre, abertura da aba, saída e aproximação do cartão. Movimento da foto inicial e entradas suaves com Motion. Movimento reduzido desliga deslocamentos e encurta a abertura. Galeria em dialog nativo, com botões, teclado, Escape e gestos de deslizar. Imagens WebP mantêm transparência e proporções; o carregamento é responsivo com Next Image. Metadados de compartilhamento e favicon LP próprios. Convite pessoal fica fora da indexação e do sitemap público.
+O vídeo fornecido pelo usuário é a abertura principal. O corte mantém os primeiros 94 quadros, de 0 a aproximadamente 3,917 s, antes de aparecer o texto estranho do cartão. A entrega H.264 Main/yuv420p preserva 720 × 1280 e 24 fps, sem áudio e com `faststart`. O original permanece em `convites/Lucília & Pedro Henrique/abertura-original.mp4`. O primeiro quadro vira o pôster e a capa da galeria; o último quadro confirma o ponto do corte. Nenhuma marca ou identificação do arquivo original é removida.
+
+O vídeo começa somente ao tocar no lacre. Seu evento `ended` inicia a dissolução para o site; um temporizador não antecipa o final da reprodução. O pôster só é ocultado quando há quadro apresentado. Se o arquivo falhar, a reprodução for recusada ou ficar sem progresso, a abertura em camadas CSS continua disponível. Há botão de pular e o foco volta ao título ao concluir. Movimento reduzido encurta a dissolução e elimina os movimentos da alternativa CSS; a reprodução do vídeo permanece voluntária.
+
+A música é uma cópia byte a byte de `public/convites/ana-laura-e-joao-victor/musica.mp3`, salva como `musica-ana-laura-e-joao-victor.mp3` neste convite. Começa dentro do toque no lacre e continua em loop depois da abertura, a 40% do volume do elemento de áudio. O botão flutuante permite pausar e retomar; estados acompanham a reprodução real.
+
+Movimento da foto inicial e entradas suaves com Motion. Galeria em dialog nativo, com botões, teclado, Escape e gestos de deslizar. Imagens WebP mantêm transparência e proporções; o carregamento é responsivo com Next Image. Metadados de compartilhamento e favicon LP próprios. Convite pessoal fica fora da indexação e do sitemap público.
 
 ## Configuração pendente
 
@@ -43,3 +49,5 @@ Documentação consultada: [Supabase SSR](https://supabase.com/docs/guides/auth/
 `npm run check`, `npm run lint`, `npm test`, `npm run build` e `npx playwright test tests/lucilia-browser.spec.ts --reporter=line`. A suíte PostgreSQL local aplica todas as migrações e verifica gravação, recusas, categorias, limite de capacidade, reenvio, conflito e isolamento por evento. A suíte de navegador verifica abertura por teclado, foco, movimento reduzido, galeria, cópia Pix, campos dinâmicos, recusa sem acompanhantes e ausência de envio na prévia em 320, 390, 768 e 1440 px. A validação local não substitui um envio em homologação com o Supabase e a proteção antispam configurados.
 
 Reprocessamento dos recursos: `node scripts/prepare-lucilia.mjs`. Requer as imagens originais e gera recursos próprios deste convite sem alterar os arquivos de origem.
+
+Reprocessamento da abertura e trilha: `node scripts/prepare-lucilia-opening.mjs [caminho-do-original.mp4]`. O caminho opcional importa uma cópia do original. Usa FFmpeg local (ou `FFMPEG` no ambiente), gera vídeo, pôster, último quadro, capa e `opening.json`, e copia a trilha já existente do outro convite.

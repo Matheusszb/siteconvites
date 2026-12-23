@@ -1,18 +1,160 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { asset, wedding } from "./details";
 import s from "./wedding.module.css";
-export default function Opening({
+type Props = { onOpen: () => void; onStart: () => void };
+
+function FilmOpening({
   onOpen,
   onStart,
+  onFallback,
+}: Props & { onFallback: (started: boolean) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const started = useRef(false),
+    lastProgress = useRef(0),
+    frameCallback = useRef<number | null>(null);
+  const [phase, setPhase] = useState<"closed" | "playing" | "reveal">("closed");
+  const [presented, setPresented] = useState(false);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    dialog.current?.showModal();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const movie = video.current;
+    // A preload can fail before React attaches the media error listener.
+    if (movie?.error) onFallback(started.current);
+    return () => {
+      movie?.pause();
+      if (frameCallback.current !== null)
+        movie?.cancelVideoFrameCallback?.(frameCallback.current);
+      document.body.style.overflow = previous;
+    };
+  }, [onFallback]);
+  useEffect(() => {
+    if (phase !== "playing") return;
+    const timer = setInterval(() => {
+      if (!document.hidden && Date.now() - lastProgress.current > 8000)
+        onFallback(true);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [phase, onFallback]);
+  useEffect(() => {
+    if (phase !== "reveal") return;
+    const timer = setTimeout(
+      () => {
+        dialog.current?.close();
+        onOpen();
+      },
+      reduced ? 160 : 700,
+    );
+    return () => clearTimeout(timer);
+  }, [phase, reduced, onOpen]);
+  function play() {
+    if (started.current) return;
+    started.current = true;
+    lastProgress.current = Date.now();
+    onStart();
+    setPhase("playing");
+    const movie = video.current;
+    if (!movie) return onFallback(true);
+    movie.muted = true;
+    void movie.play().catch(() => onFallback(true));
+  }
+  function showFrame() {
+    const movie = video.current;
+    if (movie?.requestVideoFrameCallback)
+      frameCallback.current = movie.requestVideoFrameCallback(() =>
+        setPresented(true),
+      );
+    else setPresented(true);
+  }
+  return (
+    <dialog
+      ref={dialog}
+      className={`${s.opening} ${s.filmOpening} ${phase === "reveal" ? s.filmReveal : ""}`}
+      aria-label={`Convite de casamento de ${wedding.couple}`}
+      data-phase={phase}
+      onCancel={(e) => {
+        e.preventDefault();
+        onOpen();
+      }}
+    >
+      <div className={s.filmScene}>
+        <video
+          ref={video}
+          className={presented ? s.filmPresented : ""}
+          src={wedding.opening.video}
+          poster={wedding.opening.poster}
+          width={wedding.opening.width}
+          height={wedding.opening.height}
+          preload="auto"
+          muted
+          playsInline
+          aria-hidden="true"
+          onPlaying={showFrame}
+          onTimeUpdate={() => {
+            lastProgress.current = Date.now();
+          }}
+          onEnded={() => {
+            video.current?.pause();
+            setPhase("reveal");
+          }}
+          onError={() => onFallback(started.current)}
+        />
+        <Image
+          className={`${s.filmPoster} ${presented ? s.filmPosterHidden : ""}`}
+          src={wedding.opening.poster}
+          alt="Envelope azul-marinho com lacre dourado LP, cercado de flores brancas"
+          fill
+          sizes="(max-width:700px) 100vw, 565px"
+          preload
+        />
+        {phase === "closed" && (
+          <button
+            type="button"
+            className={s.filmSeal}
+            aria-label="Toque no lacre para abrir o convite"
+            onClick={play}
+          />
+        )}
+        {(phase === "closed" || !presented) && (
+          <p className={s.filmHint} role="status">
+            {phase === "closed"
+              ? "Toque no lacre para abrir o convite"
+              : "Preparando a abertura…"}
+          </p>
+        )}
+      </div>
+      {phase === "playing" && (
+        <button
+          type="button"
+          className={s.filmSkip}
+          onClick={() => {
+            video.current?.pause();
+            setPhase("reveal");
+          }}
+        >
+          Pular animação
+        </button>
+      )}
+    </dialog>
+  );
+}
+
+function EnvelopeOpening({
+  onOpen,
+  onStart,
+  autoStart = false,
 }: {
   onOpen: () => void;
   onStart: () => void;
+  autoStart?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [opening, setOpening] = useState(false);
+  const [opening, setOpening] = useState(autoStart);
   const reduced = useReducedMotion();
   useEffect(() => {
     dialog.current?.showModal();
@@ -105,5 +247,15 @@ export default function Opening({
         )}
       </div>
     </dialog>
+  );
+}
+
+export default function Opening(props: Props) {
+  const [fallback, setFallback] = useState<boolean | null>(null);
+  const fail = useCallback((started: boolean) => setFallback(started), []);
+  return fallback === null ? (
+    <FilmOpening {...props} onFallback={fail} />
+  ) : (
+    <EnvelopeOpening {...props} autoStart={fallback} />
   );
 }

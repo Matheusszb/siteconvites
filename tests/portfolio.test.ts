@@ -49,7 +49,8 @@ test("Lucília e Pedro Henrique usam a prévia completa com capa própria e link
   assert.equal(item.hosts, ivoryWedding.couple);
   assert.equal(item.cover, "/convites/lucilia-e-pedro-henrique/modelo.webp");
   assert.ok(existsSync("public" + item.cover));
-  assert.equal(item.video, undefined); // A abertura própria usa camadas 3D em CSS.
+  assert.equal(item.video, ivoryWedding.opening.video);
+  assert.ok(existsSync("public" + item.video));
 });
 
 test("o catálogo recebe somente nomes, tipo, link e mídia de demonstração", () => {
