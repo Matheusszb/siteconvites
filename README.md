@@ -122,6 +122,10 @@ O vídeo definitivo de abertura já está incluído. O painel consulta os víncu
 
 O painel dos responsáveis mostra confirmações, convidados individuais, telefone, quantidade por grupo e data da confirmação. **Lista de convidados → Exportar PDF** exporta o resultado dos filtros aplicados. O XLSX também está disponível. **Editar** e **Excluir convidado** estão disponíveis em cada pessoa, incluindo convidados cancelados. A exclusão individual ajusta a quantidade e escolhe o primeiro nome restante como responsável do grupo. Excluir a última pessoa também remove a confirmação e suas notificações. Para remover todos de uma vez, use **Editar → Excluir grupo inteiro** na linha do responsável. **Cancelar confirmação do grupo** conserva os dados com status cancelado. As alterações exigem autorização no servidor e no banco.
 
+## Lucília & Pedro Henrique
+
+A [prévia local](http://127.0.0.1:3000/previa/lucilia-e-pedro-henrique) inclui abertura animada, as dez artes fornecidas, galeria com nove fotos originais, Pix e formulário com adultos, crianças e recusas. A prévia não envia dados. A integração de produção e os campos pendentes estão descritos em [docs/lucilia-e-pedro-henrique.md](docs/lucilia-e-pedro-henrique.md).
+
 ## Segurança e testes
 
 Confira [as políticas de RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) e [a autorização no servidor do Next.js](https://nextjs.org/docs/app/guides/authentication). A leitura privada usa a sessão em cada requisição. As alterações de convidados verificam permissão no banco. A gravação de grupos é reservada ao servidor, bloqueia o evento durante a operação e usa uma chave de idempotência. Um reenvio do mesmo formulário na mesma aba tenta reutilizar a chave. Uma nova aba ou outro dispositivo pode representar uma nova inscrição. Confira possíveis duplicações operacionais pelo painel.

@@ -9,7 +9,10 @@ export async function exportList(type: string, slug: string, body: string[][]) {
     "Pessoas no grupo",
     "Confirmação",
     ...(slug === beachSlug ? ["Chegada", "Palpite"] : []),
-    ...(slug === "gleidson-e-irene" ? ["Resposta", "Mensagem aos noivos"] : []),
+    ...(["gleidson-e-irene", "lucilia-e-pedro-henrique"].includes(slug)
+      ? ["Resposta", "Mensagem aos noivos"]
+      : []),
+    ...(slug === "lucilia-e-pedro-henrique" ? ["Categoria"] : []),
   ];
   if (type === "CSV") {
     const csv = [head, ...body]

@@ -1,0 +1,43 @@
+# Lucília & Pedro Henrique
+
+Convite implementado a partir do briefing e dos arquivos em `convites/Lucília & Pedro Henrique`. Os arquivos originais foram preservados. As dez artes estão distribuídas na abertura, primeira página, versículo, locais, presentes, formulário e encerramento. A galeria usa as nove fotografias originais do casal; fotos dos locais e capturas de texto não entram como fotos do casal.
+
+Prévia local: <http://127.0.0.1:3000/previa/lucilia-e-pedro-henrique>. Execute `npm run dev` na raiz. A prévia não grava dados nem simula sucesso. Em produção, a prévia exige administrador; ambientes de desenvolvimento e Vercel Preview seguem a convenção existente do projeto.
+
+Rota dos convidados: `https://mtsconvites.vercel.app/c/lucilia-e-pedro-henrique`. Ela exige registro ativo no Supabase. A publicação foi autorizada em 23/12/2026 e utiliza a integração GitHub–Vercel existente, pela branch `main`. A liberação pública do registro é feita depois de o deploy de produção concluir. As confirmações permanecem fechadas até a definição do prazo real.
+
+## Direção visual e implementação
+
+Papel marfim `#F7F3E9`, azul-marinho `#14283F`, champagne `#B99B61`, oliva `#586E4D`. Texto dourado usa um tom mais escuro `#81642F` para leitura sobre marfim. Great Vibes nos nomes, Cormorant Garamond nos textos e Manrope nos controles, com fontes locais. Composição aberta, linhas finas, retrato em arco e proporções naturais na galeria. Botões arredondados na apresentação; formulário com controles retangulares e rótulos visíveis. Ícones Lucide de traço simples.
+
+Conceitos gerados com a ferramenta integrada Image Gen, usando um briefing coordenado: abertura mobile em papel azul com envelope e lacre LP; hero desktop com nomes à esquerda e retrato em arco à direita; alianças e narrativa editorial; contagem regressiva e dois locais em aquarela; presente Pix e formulário botânico; encerramento mobile. Referências em `docs/lucilia-design/`. Os textos e as fotos do briefing prevalecem sobre qualquer conteúdo ilustrativo dessas referências. Nenhuma fotografia gerada nos conceitos substitui as fotos fornecidas no site.
+
+Envelope em camadas CSS com perspectiva, desprendimento do lacre, abertura da aba, saída e aproximação do cartão. Movimento da foto inicial e entradas suaves com Motion. Movimento reduzido desliga deslocamentos e encurta a abertura. Galeria em dialog nativo, com botões, teclado, Escape e gestos de deslizar. Imagens WebP mantêm transparência e proporções; o carregamento é responsivo com Next Image. Metadados de compartilhamento e favicon LP próprios. Convite pessoal fica fora da indexação e do sitemap público.
+
+## Configuração pendente
+
+Edite `app/c/lucilia-e-pedro-henrique/details.ts` para cidade, estado, coordenadas, WhatsApp dos responsáveis, música, lista externa, imagem QR Pix e prazo de resposta. Os campos ainda não fornecidos ficam vazios. O horário está configurado em `-03:00`, seguindo o fuso padrão do projeto; confirme o fuso do local antes de publicar.
+
+Mapas interativos OpenStreetMap aparecem apenas com coordenadas; links de rota Google Maps exigem coordenadas ou endereço com cidade e estado. Não existem marcadores aproximados nem links ambíguos para endereços incompletos. A chave Pix é `64999954519` e não é usada como WhatsApp. O botão de música aparece somente quando há arquivo configurado. O QR exige uma imagem válida fornecida pelos responsáveis, sem inventar recebedor. Presentes ficam acessíveis independentemente da resposta de presença.
+
+O prazo em configuração controla o texto do convite. O prazo efetivo e a abertura das confirmações são controlados pelo cadastro do evento no painel; mantenha os dois sincronizados ao definir um prazo.
+
+## Supabase e painel
+
+A migração `supabase/migrations/20261223170208_lucilia_wedding.sql` adiciona a categoria adulto/criança e a transação exclusiva deste convite. Herda as políticas RLS existentes, mantém RPC público de escrita restrito ao servidor e cria o evento como rascunho, com confirmações fechadas. Foi aplicada e verificada no projeto `site convite` em 23/12/2026. O valor interno inicial de `deadline` coincide com o início do evento apenas para satisfazer o esquema; não é apresentado como prazo escolhido pelos noivos. Defina o prazo real antes de abrir confirmações.
+
+A produção reutiliza a configuração Supabase e a proteção antispam existentes na Vercel. Credenciais não foram adicionadas ao repositório nem copiadas para o ambiente local. A migração foi aplicada pela conexão Supabase do projeto da plataforma, confirmada pelos cadastros dos outros convites. Nenhum convidado real foi criado para testar. As contas reais dos noivos ainda precisam ser indicadas e vinculadas pelo painel; nenhum acesso foi atribuído a outros clientes.
+
+A verificação remota confirmou a categoria em `guests`, a função `record_lucilia_group` e a ausência de permissão de execução para `anon` e `authenticated`; apenas o servidor pode usá-la. A auditoria não reportou alertas específicos da nova categoria ou função. Os avisos preexistentes sobre proteção de senhas vazadas e RLS sem políticas em `invitation_models` permanecem documentados no checklist da plataforma; a tabela de modelos é consultada pelo servidor.
+
+O envio reutiliza validação Zod, proteção antispam e prevenção de duplicidades da plataforma. Confirmações e recusas incluem mensagem opcional. Cada nome acompanha sua categoria; recusas não entram na contagem de confirmados. O resumo WhatsApp aparece somente depois da gravação e apenas com destino configurado.
+
+O painel existente em `/painel` usa Supabase Auth e autorização por vínculo com o evento: busca, filtros, nomes, telefone, mensagens, recusas, edição, categoria adulto/criança, cancelamento e exclusão. A lista mostra total, adultos, crianças e registros sem classificação. Exportações PDF, CSV e XLSX incluem categoria, resposta e mensagem. Inclusões manuais sem categoria ficam explicitamente como não classificadas, podendo ser corrigidas em Editar → Salvar categoria.
+
+Documentação consultada: [Supabase SSR](https://supabase.com/docs/guides/auth/server-side/nextjs), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), changelog e guias locais do Next.js instalado.
+
+## Verificação
+
+`npm run check`, `npm run lint`, `npm test`, `npm run build` e `npx playwright test tests/lucilia-browser.spec.ts --reporter=line`. A suíte PostgreSQL local aplica todas as migrações e verifica gravação, recusas, categorias, limite de capacidade, reenvio, conflito e isolamento por evento. A suíte de navegador verifica abertura por teclado, foco, movimento reduzido, galeria, cópia Pix, campos dinâmicos, recusa sem acompanhantes e ausência de envio na prévia em 320, 390, 768 e 1440 px. A validação local não substitui um envio em homologação com o Supabase e a proteção antispam configurados.
+
+Reprocessamento dos recursos: `node scripts/prepare-lucilia.mjs`. Requer as imagens originais e gera recursos próprios deste convite sem alterar os arquivos de origem.

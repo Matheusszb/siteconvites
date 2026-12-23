@@ -117,6 +117,7 @@ export type Submission = {
   created_at: string;
 };
 export type Guest = {
+  category?: "adult" | "child" | null;
   id: string;
   submission_id: string;
   name: string;

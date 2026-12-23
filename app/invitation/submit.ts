@@ -8,6 +8,8 @@ import { whatsapp } from "@/lib/whatsapp";
 import { arrivals, answers, beachSlug } from "@/lib/beach";
 import { wedding } from "@/app/c/gleidson-e-irene/details";
 import { weddingAnswers, weddingWhatsApp } from "@/lib/wedding-response";
+import { luciliaResponse } from "@/lib/lucilia-response";
+import { wedding as lucilia } from "@/app/c/lucilia-e-pedro-henrique/details";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 async function challenge(token: string) {
@@ -101,6 +103,15 @@ export async function submit(
   if (names.length > e.per_group)
     return { error: "O grupo excede o limite do evento." };
   const beach = !manual && slug === beachSlug;
+  const isLucilia = !manual && slug === lucilia.slug;
+  const luciliaAnswer = isLucilia
+    ? luciliaResponse.safeParse(data).data
+    : undefined;
+  if (isLucilia && !luciliaAnswer)
+    return {
+      error:
+        "Confira a presença, os nomes e a quantidade de adultos e crianças.",
+    };
   const isWedding = !manual && slug === wedding.slug;
   const response = isWedding ? weddingAnswers.safeParse(data).data : undefined;
   if (isWedding && (!response || (!response.attendance && names.length !== 1)))
@@ -109,21 +120,29 @@ export async function submit(
   if (beach && !extra)
     return { error: "Revise a previsão de chegada e o palpite." };
   const { data: code, error } = await db.rpc(
-    response
-      ? "record_wedding_group"
-      : extra
-        ? "record_beach_group"
-        : "record_group",
+    luciliaAnswer
+      ? "record_lucilia_group"
+      : response
+        ? "record_wedding_group"
+        : extra
+          ? "record_beach_group"
+          : "record_group",
     {
       eid: id,
       names,
       tel,
       request_key: manual ? request_key : publicRequestKey(e.id, names, tel),
-      ...(response
-        ? { attending: response.attendance, note: response.message }
-        : extra
-          ? { arrival_choice: extra.arrival, prediction: extra.guess || null }
-          : { slug_check: slug, actor }),
+      ...(luciliaAnswer
+        ? {
+            attending: luciliaAnswer.attendance,
+            note: luciliaAnswer.message,
+            categories: luciliaAnswer.categories,
+          }
+        : response
+          ? { attending: response.attendance, note: response.message }
+          : extra
+            ? { arrival_choice: extra.arrival, prediction: extra.guess || null }
+            : { slug_check: slug, actor }),
     },
   );
   if (error?.message === "conflict")
@@ -142,6 +161,30 @@ export async function submit(
     };
   if (manual) revalidatePath("/painel", "layout");
   let url = manual ? undefined : whatsapp(e as EventRow, names, tel);
+  if (luciliaAnswer) {
+    const destination = e.whatsapp || lucilia.whatsapp;
+    url = destination
+      ? `https://wa.me/${destination}?text=${encodeURIComponent(
+          [
+            `Olá, ${lucilia.couple}!`,
+            `Casamento: ${lucilia.dateLabel}, às ${lucilia.time}.`,
+            `Responsável: ${names[0]}`,
+            `Resposta: ${luciliaAnswer.attendance ? "Sim, estarei presente!" : "Não poderei comparecer."}`,
+            ...(luciliaAnswer.attendance
+              ? [
+                  `Adultos: ${luciliaAnswer.categories.filter((c) => c === "adult").length}`,
+                  `Crianças: ${luciliaAnswer.categories.filter((c) => c === "child").length}`,
+                  `Convidados: ${names.join(", ")}`,
+                ]
+              : []),
+            ...(luciliaAnswer.message
+              ? [`Mensagem: ${luciliaAnswer.message}`]
+              : []),
+            `Código: ${code}`,
+          ].join("\n"),
+        )}`
+      : undefined;
+  }
   if (response)
     url = weddingWhatsApp(
       names,

@@ -171,6 +171,65 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
       `reset role;delete from rsvp_submissions where event_id='${wedding}';update events set status='draft' where id='${wedding}'`,
     );
   }
+  {
+    await sql("reset role");
+    const lucilia = await scalar(
+      "select id from events where slug='lucilia-e-pedro-henrique'",
+    );
+    const request = crypto.randomUUID();
+    const call = (
+      categories = "'adult','child'",
+      key = request,
+      attending = true,
+    ) =>
+      `select record_lucilia_group('${lucilia}',array[${attending ? "'Ana','Bia'" : "'Ana'"}],'11988887777','${key}',${attending},'Felicidades!',array[${categories}])`;
+    for (const role of ["anon", "authenticated"]) {
+      await sql(`reset role;set role ${role}`);
+      await assert.rejects(sql(call()), /permission denied/);
+    }
+    await sql("reset role;set role service_role");
+    await assert.rejects(sql(call()), /closed/);
+    await sql(
+      `update events set status='active',accepting=true,starts_at='2099-02-01',deadline='2099-01-01',capacity=2 where id='${lucilia}'`,
+    );
+    await assert.rejects(sql(call("'child','adult'")), /answer/);
+    await assert.rejects(sql(call("'adult'")), /answer/);
+    const receipt = await scalar(call());
+    assert.equal(await scalar(call()), receipt);
+    await assert.rejects(sql(call("'adult','adult'")), /conflict/);
+    await assert.rejects(
+      sql(call("'adult','child'", crypto.randomUUID())),
+      /capacity/,
+    );
+    assert.deepEqual(
+      (
+        await db.query(
+          `select category,count(*)::int as total from guests where event_id='${lucilia}' and status='confirmed' group by category order by category`,
+        )
+      ).rows,
+      [
+        { category: "adult", total: 1 },
+        { category: "child", total: 1 },
+      ],
+    );
+    const absenceKey = crypto.randomUUID();
+    const absence = await scalar(call("'adult'", absenceKey, false));
+    assert.equal(await scalar(call("'adult'", absenceKey, false)), absence);
+    assert.equal(
+      await scalar(
+        `select sum(quantity) from rsvp_submissions where event_id='${lucilia}' and status='confirmed'`,
+      ),
+      2,
+    );
+    await as(b);
+    assert.equal(
+      await scalar(`select count(*) from guests where event_id='${lucilia}'`),
+      0,
+    );
+    await sql(
+      `reset role;delete from rsvp_submissions where event_id='${lucilia}';update events set status='draft',accepting=false where id='${lucilia}'`,
+    );
+  }
   const add = (names: string, key = crypto.randomUUID() as string) =>
     `select record_group('${e}','teste',array[${names}],'11988887777','${key}')`;
   await sql("reset role; set role anon");

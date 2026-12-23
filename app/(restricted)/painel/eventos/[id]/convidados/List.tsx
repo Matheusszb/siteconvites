@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Guest, Submission, EventRow, mask, date } from "@/lib/model";
 import { Modal, Phone, Form } from "@/app/forms";
 import RSVP from "@/app/invitation/RSVP";
-import { manage, removeGroup } from "./manage";
+import { manage, removeGroup, updateGuestCategory } from "./manage";
 import { Download } from "lucide-react";
 import { arrivals, beachSlug } from "@/lib/beach";
 import { updateAnswers } from "./manage";
@@ -21,7 +21,8 @@ export default function List({
     [error, warn] = useState("");
   const groups = new Map(list.map((r) => [r.id, r]));
   const beach = event.slug === beachSlug;
-  const wedding = event.slug === "gleidson-e-irene";
+  const lucilia = event.slug === "lucilia-e-pedro-henrique";
+  const wedding = event.slug === "gleidson-e-irene" || lucilia;
   const [arrival, setArrival] = useState("");
   const filtered = guests
     .filter(
@@ -62,6 +63,15 @@ export default function List({
               ? [
                   r?.attendance === false ? "Não comparecerá" : "Confirmada",
                   r?.message || "",
+                ]
+              : []),
+            ...(lucilia
+              ? [
+                  g.category === "child"
+                    ? "Criança"
+                    : g.category === "adult"
+                      ? "Adulto"
+                      : "Não informado",
                 ]
               : []),
           ];
@@ -111,21 +121,46 @@ export default function List({
       </div>
       <div className="actions">
         <RSVP manual slug={event.slug} limit={event.per_group} id={event.id} />
-        {(beach ? ["PDF", "CSV", "XLSX"] : ["PDF", "XLSX"]).map((t) => (
-          <button
-            disabled={!filtered.length}
-            key={t}
-            className="btn light"
-            onClick={() => download(t)}
-          >
-            <Download />
-            Exportar {t}
-          </button>
-        ))}
+        {(beach || lucilia ? ["PDF", "CSV", "XLSX"] : ["PDF", "XLSX"]).map(
+          (t) => (
+            <button
+              disabled={!filtered.length}
+              key={t}
+              className="btn light"
+              onClick={() => download(t)}
+            >
+              <Download />
+              Exportar {t}
+            </button>
+          ),
+        )}
       </div>
       {error && <p role="alert">{error}</p>}
       <section className="box">
         <h2>Lista de convidados ({filtered.length})</h2>
+        {lucilia && (
+          <p>
+            Confirmados: {guests.filter((g) => g.status === "confirmed").length}{" "}
+            · Adultos:{" "}
+            {
+              guests.filter(
+                (g) => g.status === "confirmed" && g.category === "adult",
+              ).length
+            }{" "}
+            · Crianças:{" "}
+            {
+              guests.filter(
+                (g) => g.status === "confirmed" && g.category === "child",
+              ).length
+            }{" "}
+            · Sem classificação:{" "}
+            {
+              guests.filter((g) => g.status === "confirmed" && !g.category)
+                .length
+            }{" "}
+            · Recusas: {list.filter((r) => r.attendance === false).length}
+          </p>
+        )}
         {!filtered.length && (
           <p className="empty">Nenhum convidado encontrado.</p>
         )}
@@ -141,6 +176,15 @@ export default function List({
             <article key={g.id} className="row">
               <div>
                 <h3>{g.name}</h3>
+                {lucilia && (
+                  <p>
+                    {g.category === "child"
+                      ? "Criança"
+                      : g.category === "adult"
+                        ? "Adulto"
+                        : "Classificação não informada"}
+                  </p>
+                )}
                 {beach && r?.arrival && <p>Chegada · {arrivals[r.arrival]}</p>}
                 {beach && r?.guess && <p>Palpite · {r.guess}</p>}
                 {wedding && g.position === 1 && r?.message && (
@@ -191,6 +235,25 @@ export default function List({
                     </label>
                     <Phone label="Telefone do grupo" value={r?.phone} />
                   </Form>
+                  {lucilia && (
+                    <Form action={updateGuestCategory} label="Salvar categoria">
+                      {fields}
+                      <label>
+                        Categoria do convidado
+                        <select
+                          name="category"
+                          defaultValue={g.category || ""}
+                          required
+                        >
+                          <option value="" disabled>
+                            Selecione
+                          </option>
+                          <option value="adult">Adulto</option>
+                          <option value="child">Criança</option>
+                        </select>
+                      </label>
+                    </Form>
+                  )}
                   {beach && r && (
                     <Form
                       action={updateAnswers}

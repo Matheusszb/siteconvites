@@ -4,6 +4,30 @@ import { name, phone, Result } from "@/lib/model";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { answers, beachSlug } from "@/lib/beach";
+export async function updateGuestCategory(
+  _: Result,
+  f: FormData,
+): Promise<Result> {
+  const { event } = await eventById(String(f.get("event")));
+  const parsed = z
+    .object({ guest: z.uuid(), category: z.enum(["adult", "child"]) })
+    .safeParse(Object.fromEntries(f));
+  if (event.slug !== "lucilia-e-pedro-henrique" || !parsed.success)
+    return { error: "Confira a categoria do convidado." };
+  const { error } = await service()
+    .from("guests")
+    .update({ category: parsed.data.category })
+    .eq("event_id", event.id)
+    .eq("id", parsed.data.guest)
+    .select("id")
+    .single();
+  if (error)
+    return {
+      error: "Não foi possível atualizar a categoria. Recarregue a lista.",
+    };
+  revalidatePath("/painel", "layout");
+  return { message: "Categoria atualizada." };
+}
 export async function updateAnswers(_: Result, f: FormData): Promise<Result> {
   const { event } = await eventById(String(f.get("event")));
   const input = answers
