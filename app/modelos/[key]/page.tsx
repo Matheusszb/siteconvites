@@ -19,6 +19,8 @@ import melindaStyles from "@/app/c/melinda/melinda.module.css";
 import RoyalInvitation from "@/app/c/yasmin/Invitation";
 import BurgundyInvitation from "@/app/c/gleidson-e-irene/Invitation";
 import { previewData as burgundyData } from "@/app/c/gleidson-e-irene/details";
+import IvoryInvitation from "@/app/c/lucilia-e-pedro-henrique/Invitation";
+import { previewData as ivoryData } from "@/app/c/lucilia-e-pedro-henrique/details";
 import {
   event as royalEvent,
   presentation as royalPresentation,
@@ -44,7 +46,9 @@ export async function generateMetadata({ params }: Props) {
     ? "Convite de aniversário à beira-mar com três brindes interativos. Nomes, retratos, data e local de exemplo."
     : item.design === "melinda"
       ? "O convite original dos 4 anos da Melinda, com vídeo, laços e um salão rosa. Demonstração sem registro de presença."
-      : item.design === "royal" || item.design === "burgundy"
+      : item.design === "royal" ||
+          item.design === "burgundy" ||
+          item.design === "ivory"
         ? "Convite original, com suas artes, informações e abertura. Demonstração sem registro de presença."
         : "Demonstração de convite digital da MTS Arts. As datas e o local são ilustrativos.";
   return {
@@ -118,6 +122,7 @@ export default async function Sample({ params }: Props) {
         item.design === "gold" ||
         item.design === "melinda" ||
         item.design === "burgundy" ||
+        item.design === "ivory" ||
         item.design === "royal"
           ? s.immersive
           : undefined
@@ -134,7 +139,9 @@ export default async function Sample({ params }: Props) {
           </a>
         )}
       </header>
-      {item.design === "burgundy" ? (
+      {item.design === "ivory" ? (
+        <IvoryInvitation preview data={ivoryData} />
+      ) : item.design === "burgundy" ? (
         <BurgundyInvitation preview data={burgundyData} />
       ) : item.design === "royal" ? (
         <RoyalInvitation
@@ -198,6 +205,7 @@ export default async function Sample({ params }: Props) {
         <p>
           {item.design === "melinda" ||
           item.design === "royal" ||
+          item.design === "ivory" ||
           item.design === "burgundy"
             ? "Arte e dados do convite original."
             : item.beach

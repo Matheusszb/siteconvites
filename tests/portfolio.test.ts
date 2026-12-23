@@ -11,6 +11,7 @@ import {
 import { existsSync } from "node:fs";
 import { proof } from "../app/c/valeria-e-thiago/details";
 import { wedding as burgundyWedding } from "../app/c/gleidson-e-irene/details";
+import { wedding as ivoryWedding } from "../app/c/lucilia-e-pedro-henrique/details";
 
 const wedding = {
   ...proof,
@@ -34,6 +35,21 @@ test("Gleidson e Irene seleciona o convite completo e a abertura original do env
   assert.equal(item.video, burgundyWedding.opening.video);
   for (const path of [item.cover, item.video])
     assert.ok(existsSync("public" + path), path);
+});
+
+test("Lucília e Pedro Henrique usam a prévia completa com capa própria e link permanente", () => {
+  const row = {
+    ...wedding,
+    slug: ivoryWedding.slug,
+    hosts: ivoryWedding.couple,
+  };
+  const item = toModel(row);
+  assert.equal(item.design, "ivory");
+  assert.equal(item.path, modelPath(row.id));
+  assert.equal(item.hosts, ivoryWedding.couple);
+  assert.equal(item.cover, "/convites/lucilia-e-pedro-henrique/modelo.webp");
+  assert.ok(existsSync("public" + item.cover));
+  assert.equal(item.video, undefined); // A abertura própria usa camadas 3D em CSS.
 });
 
 test("o catálogo recebe somente nomes, tipo, link e mídia de demonstração", () => {

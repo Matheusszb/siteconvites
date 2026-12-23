@@ -9,6 +9,7 @@ import { presentation } from "@/app/c/aniversariomoises/presentation";
 import { slug as melindaSlug, VIDEO_SRC } from "@/app/c/melinda/details";
 import { event as royalEvent } from "@/app/c/yasmin/details";
 import { wedding as burgundyWedding } from "@/app/c/gleidson-e-irene/details";
+import { wedding as ivoryWedding } from "@/app/c/lucilia-e-pedro-henrique/details";
 
 import {
   art,
@@ -57,6 +58,7 @@ export function toModel(row: Source) {
   const melinda = row.slug === melindaSlug;
   const royal = row.slug === royalEvent.slug;
   const burgundy = row.slug === burgundyWedding.slug;
+  const ivory = row.slug === ivoryWedding.slug;
   const files = (catalog as Record<string, string[]>)[row.slug] || [];
   const media = (name: string) =>
     Array.isArray(files) && files.includes(name)
@@ -92,9 +94,11 @@ export function toModel(row: Source) {
             ? ("melinda" as const)
             : burgundy
               ? ("burgundy" as const)
-              : royal
-                ? ("royal" as const)
-                : ("generic" as const),
+              : ivory
+                ? ("ivory" as const)
+                : royal
+                  ? ("royal" as const)
+                  : ("generic" as const),
     cover,
     video,
   };

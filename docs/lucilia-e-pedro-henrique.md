@@ -4,7 +4,9 @@ Convite implementado a partir do briefing e dos arquivos em `convites/Lucília &
 
 Prévia local: <http://127.0.0.1:3000/previa/lucilia-e-pedro-henrique>. Execute `npm run dev` na raiz. A prévia não grava dados nem simula sucesso. Em produção, a prévia exige administrador; ambientes de desenvolvimento e Vercel Preview seguem a convenção existente do projeto.
 
-Rota dos convidados: `https://mtsconvites.vercel.app/c/lucilia-e-pedro-henrique`. Ela exige registro ativo no Supabase. A publicação foi autorizada em 23/12/2026 e utiliza a integração GitHub–Vercel existente, pela branch `main`. A liberação pública do registro é feita depois de o deploy de produção concluir. As confirmações permanecem fechadas até a definição do prazo real.
+Rota dos convidados: `https://mtsconvites.vercel.app/c/lucilia-e-pedro-henrique`. Ela exige registro ativo no Supabase. A publicação foi autorizada em 23/12/2026 e utiliza a integração GitHub–Vercel existente, pela branch `main`. As confirmações foram liberadas a pedido do usuário, mantendo o limite técnico já cadastrado no início da cerimônia. Um prazo de organização anterior pode ser definido posteriormente pelo painel, sem mudar o endereço do convite.
+
+A galeria `/modelos` inclui a prévia personalizada deste casamento, com a capa do envelope em `modelo.webp` e o mesmo componente visual e animação do original. A prévia pública é acessada pelo link permanente do modelo e não exige login. Usa `previewData` sem identificador do evento e nunca envia confirmações. Os dados e as artes do convite original são mostrados, seguindo a convenção dos modelos de Gleidson & Irene e Yasmym. A rota `/previa/...` continua destinada à revisão administrativa em produção.
 
 ## Direção visual e implementação
 
@@ -24,11 +26,11 @@ O prazo em configuração controla o texto do convite. O prazo efetivo e a abert
 
 ## Supabase e painel
 
-A migração `supabase/migrations/20261223170208_lucilia_wedding.sql` adiciona a categoria adulto/criança e a transação exclusiva deste convite. Herda as políticas RLS existentes, mantém RPC público de escrita restrito ao servidor e cria o evento como rascunho, com confirmações fechadas. Foi aplicada e verificada no projeto `site convite` em 23/12/2026. O valor interno inicial de `deadline` coincide com o início do evento apenas para satisfazer o esquema; não é apresentado como prazo escolhido pelos noivos. Defina o prazo real antes de abrir confirmações.
+A migração `supabase/migrations/20261223170208_lucilia_wedding.sql` adiciona a categoria adulto/criança e a transação exclusiva deste convite. Herda as políticas RLS existentes, mantém RPC público de escrita restrito ao servidor e cria o evento inicialmente como rascunho, com confirmações fechadas. Foi aplicada e verificada no projeto `site convite` em 23/12/2026. A publicação posterior ativa o registro; o usuário solicitou também a liberação das confirmações. O limite técnico de `deadline` coincide com o início do evento e pode ser antecipado pelo painel quando o prazo de organização for informado.
 
 A produção reutiliza a configuração Supabase e a proteção antispam existentes na Vercel. Credenciais não foram adicionadas ao repositório nem copiadas para o ambiente local. A migração foi aplicada pela conexão Supabase do projeto da plataforma, confirmada pelos cadastros dos outros convites. Nenhum convidado real foi criado para testar. As contas reais dos noivos ainda precisam ser indicadas e vinculadas pelo painel; nenhum acesso foi atribuído a outros clientes.
 
-A verificação remota confirmou a categoria em `guests`, a função `record_lucilia_group` e a ausência de permissão de execução para `anon` e `authenticated`; apenas o servidor pode usá-la. A auditoria não reportou alertas específicos da nova categoria ou função. Os avisos preexistentes sobre proteção de senhas vazadas e RLS sem políticas em `invitation_models` permanecem documentados no checklist da plataforma; a tabela de modelos é consultada pelo servidor.
+A verificação remota confirmou a categoria em `guests`, a função `record_lucilia_group` e a ausência de permissão de execução para `anon` e `authenticated`; apenas o servidor pode usá-la. Uma transação com rollback verificou gravação de adultos/crianças, reenvio e recusa no banco real, sem manter registros de teste. A auditoria não reportou alertas específicos da nova categoria ou função. Os avisos preexistentes sobre proteção de senhas vazadas e RLS sem políticas em `invitation_models` permanecem documentados no checklist da plataforma; a tabela de modelos é consultada pelo servidor.
 
 O envio reutiliza validação Zod, proteção antispam e prevenção de duplicidades da plataforma. Confirmações e recusas incluem mensagem opcional. Cada nome acompanha sua categoria; recusas não entram na contagem de confirmados. O resumo WhatsApp aparece somente depois da gravação e apenas com destino configurado.
 
