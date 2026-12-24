@@ -846,6 +846,12 @@
 .opening[data-film="true"][data-phase="leaving"] .openingVideo {
   opacity: 1;
 }
+.opening[data-film="true"][data-phase="leaving"] {
+  background: transparent;
+  opacity: 0;
+  transition: opacity 650ms ease;
+  pointer-events: none;
+}
 .opening[data-film="true"] .openingBackdrop,
 .opening[data-film="true"] .openingIdentity,
 .opening[data-film="true"] .envelopeStage,

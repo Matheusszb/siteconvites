@@ -50,9 +50,9 @@ export default function Opening({
     done.current = true;
     video.current?.pause();
     setPhase("leaving");
-    // The film's final frame is already the first screen of the invitation.
-    // Opening the page in this frame avoids a flat-color flash or extra fade.
-    timer.current = setTimeout(onOpen, 80);
+    // Keep the video's final frame visible while the real page crossfades in.
+    // This avoids a broken or empty frame between the film and the invitation.
+    timer.current = setTimeout(onOpen, 650);
   }
   return (
     <section
