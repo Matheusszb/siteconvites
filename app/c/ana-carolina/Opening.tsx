@@ -49,10 +49,7 @@ export default function Opening({
     if (done.current) return;
     done.current = true;
     video.current?.pause();
-    setPhase("leaving");
-    // Replace the film with an exact captured frame of the real first page.
-    // Then remove the overlay, so no empty or mismatched frame can appear.
-    timer.current = setTimeout(onOpen, 650);
+    onOpen();
   }
   return (
     <section
@@ -75,26 +72,6 @@ export default function Opening({
           onEnded={finish}
           onError={finish}
         />
-      )}
-      {source && (
-        <picture
-          className={s.openingFinalFrame}
-          aria-hidden="true"
-        >
-          <source
-            media="(min-width: 1101px)"
-            srcSet="/convites/ana-carolina/primeira-pagina-desktop.webp"
-          />
-          <source
-            media="(min-width: 701px)"
-            srcSet="/convites/ana-carolina/primeira-pagina-tablet.webp"
-          />
-          <img
-            src="/convites/ana-carolina/primeira-pagina-mobile.webp"
-            alt=""
-            decoding="sync"
-          />
-        </picture>
       )}
       {source && phase === "closed" && (
         <button
