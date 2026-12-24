@@ -43,7 +43,6 @@ export default function Opening({
     }
     setPhase("opening");
     void video.current?.play().catch(finish);
-    timer.current = setTimeout(finish, 9500);
   }
   function finish() {
     if (done.current) return;

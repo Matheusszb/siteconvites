@@ -11,6 +11,6 @@ export function music() {
 
 export function opening() {
   return existsSync("public/convites/ana-carolina/abertura.mp4")
-    ? "/convites/ana-carolina/abertura.mp4"
+    ? "/convites/ana-carolina/abertura.mp4?v=20261224"
     : null;
 }
