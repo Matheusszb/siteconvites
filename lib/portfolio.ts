@@ -10,6 +10,7 @@ import { slug as melindaSlug, VIDEO_SRC } from "@/app/c/melinda/details";
 import { event as royalEvent } from "@/app/c/yasmin/details";
 import { wedding as burgundyWedding } from "@/app/c/gleidson-e-irene/details";
 import { wedding as ivoryWedding } from "@/app/c/lucilia-e-pedro-henrique/details";
+import { event as enchantedEvent } from "@/app/c/ana-carolina/details";
 
 import {
   art,
@@ -60,6 +61,7 @@ export function toModel(row: Source) {
   const royal = row.slug === royalEvent.slug;
   const burgundy = row.slug === burgundyWedding.slug;
   const ivory = row.slug === ivoryWedding.slug;
+  const enchanted = row.slug === enchantedEvent.slug;
   const files = (catalog as Record<string, string[]>)[row.slug] || [];
   const media = (name: string) =>
     Array.isArray(files) && files.includes(name)
@@ -89,21 +91,23 @@ export function toModel(row: Source) {
     kind: row.kind,
     olive,
     beach: false,
-    design: olive
-      ? ("olive" as const)
-      : romantic
-        ? ("romantic" as const)
-        : gold
-          ? ("gold" as const)
-          : melinda
-            ? ("melinda" as const)
-            : burgundy
-              ? ("burgundy" as const)
-              : ivory
-                ? ("ivory" as const)
-                : royal
-                  ? ("royal" as const)
-                  : ("generic" as const),
+    design: enchanted
+      ? ("enchanted" as const)
+      : olive
+        ? ("olive" as const)
+        : romantic
+          ? ("romantic" as const)
+          : gold
+            ? ("gold" as const)
+            : melinda
+              ? ("melinda" as const)
+              : burgundy
+                ? ("burgundy" as const)
+                : ivory
+                  ? ("ivory" as const)
+                  : royal
+                    ? ("royal" as const)
+                    : ("generic" as const),
     cover,
     video,
     shareRevision: ivory ? ivoryWedding.share.revision : undefined,

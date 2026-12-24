@@ -29,6 +29,13 @@ export default async function Edit({
     members = e ? await rows("event_members", e.id) : [];
   return (
     <div className="box stack">
+      {values?.slug === "ana-carolina" && (!e || e.status === "draft") && (
+        <p>
+          O briefing não informa um prazo de confirmação. Defina o prazo,
+          vincule os responsáveis e abra as confirmações quando o convite
+          estiver pronto para compartilhar.
+        </p>
+      )}
       {values?.slug === moises.slug && !e && (
         <p>
           Aniversário em {moises.dateLabel}, na {moises.venue}. Preencha o

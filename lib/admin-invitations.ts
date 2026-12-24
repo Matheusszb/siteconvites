@@ -12,6 +12,7 @@ import { slug as melinda } from "@/app/c/melinda/details";
 import { event as yasmin } from "@/app/c/yasmin/details";
 import { wedding as gleidson } from "@/app/c/gleidson-e-irene/details";
 import { wedding as lucilia } from "@/app/c/lucilia-e-pedro-henrique/details";
+import { event as anaCarolina } from "@/app/c/ana-carolina/details";
 
 export type InvitationDesign = {
   slug: string;
@@ -21,6 +22,11 @@ export type InvitationDesign = {
   dateLabel?: string;
 };
 export const invitationDesigns: InvitationDesign[] = [
+  {
+    slug: anaCarolina.slug,
+    title: `${anaCarolina.name} · 15 anos`,
+    startsAt: anaCarolina.starts_at,
+  },
   {
     slug: lucilia.slug,
     title: lucilia.couple,

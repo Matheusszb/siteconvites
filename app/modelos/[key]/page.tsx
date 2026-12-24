@@ -29,6 +29,10 @@ import {
   presentation as royalPresentation,
 } from "@/app/c/yasmin/details";
 import { media as royalMedia } from "@/app/c/yasmin/media";
+import EnchantedExperience from "@/app/c/ana-carolina/Experience";
+import EnchantedContent from "@/app/c/ana-carolina/Content";
+import { presentation as enchantedPresentation } from "@/app/c/ana-carolina/details";
+import { music as enchantedMusic } from "@/app/c/ana-carolina/media";
 import "@fontsource/great-vibes/latin-400.css";
 import { model } from "../data";
 import DemoResponse from "../DemoResponse";
@@ -49,7 +53,8 @@ export async function generateMetadata({ params }: Props) {
     ? "Convite de aniversário à beira-mar com três brindes interativos. Nomes, retratos, data e local de exemplo."
     : item.design === "melinda"
       ? "O convite original dos 4 anos da Melinda, com vídeo, laços e um salão rosa. Demonstração sem registro de presença."
-      : item.design === "royal" ||
+      : item.design === "enchanted" ||
+          item.design === "royal" ||
           item.design === "burgundy" ||
           item.design === "ivory"
         ? "Convite original, com suas artes, informações e abertura. Demonstração sem registro de presença."
@@ -131,6 +136,7 @@ export default async function Sample({ params }: Props) {
   return (
     <div
       className={
+        item.design === "enchanted" ||
         item.design === "romantic" ||
         item.design === "gold" ||
         item.design === "melinda" ||
@@ -152,7 +158,11 @@ export default async function Sample({ params }: Props) {
           </a>
         )}
       </header>
-      {item.design === "ivory" ? (
+      {item.design === "enchanted" ? (
+        <EnchantedExperience music={enchantedMusic()}>
+          <EnchantedContent info={enchantedPresentation()} preview />
+        </EnchantedExperience>
+      ) : item.design === "ivory" ? (
         <IvoryInvitation preview data={ivoryData} />
       ) : item.design === "burgundy" ? (
         <BurgundyInvitation preview data={burgundyData} />
@@ -216,7 +226,8 @@ export default async function Sample({ params }: Props) {
       )}
       <footer className={s.end}>
         <p>
-          {item.design === "melinda" ||
+          {item.design === "enchanted" ||
+          item.design === "melinda" ||
           item.design === "royal" ||
           item.design === "ivory" ||
           item.design === "burgundy"
