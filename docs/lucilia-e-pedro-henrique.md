@@ -1,6 +1,6 @@
 # Lucília & Pedro Henrique
 
-Convite implementado a partir do briefing e dos arquivos em `convites/Lucília & Pedro Henrique`. Os arquivos originais foram preservados. As dez artes estão distribuídas na abertura, primeira página, versículo, locais, presentes, formulário e encerramento. A galeria usa as nove fotografias originais do casal; fotos dos locais e capturas de texto não entram como fotos do casal.
+Convite implementado a partir do briefing e dos arquivos em `convites/Lucília & Pedro Henrique`. Os arquivos originais foram preservados. As dez artes estão distribuídas na abertura, primeira página, versículo, locais, presentes, formulário e encerramento. A galeria usa oito fotografias do casal, após a retirada de `foto-3.webp` a pedido dos noivos em 24/12/2026; fotos dos locais e capturas de texto não entram como fotos do casal. Os botões de presença, presentes e locais aparecem abaixo da primeira foto. Os locais identificam a igreja Matriz Mãe de Deus e o salão Casarão Eventos.
 
 Prévia local: <http://127.0.0.1:3000/previa/lucilia-e-pedro-henrique>. Execute `npm run dev` na raiz. A prévia não grava dados nem simula sucesso. Em produção, a prévia exige administrador; ambientes de desenvolvimento e Vercel Preview seguem a convenção existente do projeto.
 

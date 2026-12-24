@@ -43,7 +43,7 @@ for (const width of [320, 390, 768, 1440]) {
       "64999954519",
     );
     const galleryTrigger = page.getByRole("button", {
-      name: "Ampliar fotografia 1 de 9",
+      name: "Ampliar fotografia 1 de 8",
       exact: true,
     });
     await galleryTrigger.click();
@@ -54,11 +54,11 @@ for (const width of [320, 390, 768, 1440]) {
       .getByRole("button", { name: "Próxima fotografia", exact: true })
       .click();
     await expect(page.locator("dialog[open] p[aria-live=polite]")).toHaveText(
-      "2 / 9",
+      "2 / 8",
     );
     await page.keyboard.press("ArrowLeft");
     await expect(page.locator("dialog[open] p[aria-live=polite]")).toHaveText(
-      "1 / 9",
+      "1 / 8",
     );
     await page.keyboard.press("Escape");
     await expect(galleryTrigger).toBeFocused();

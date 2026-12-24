@@ -324,18 +324,6 @@ export default function Invitation({
                 <Ornament />
                 <p className={s.heroDate}>{wedding.dateLabel}</p>
                 <p className={s.heroTime}>Sábado, às {wedding.time}.</p>
-                <div className={s.heroActions}>
-                  <a className={s.primary} href="#presenca">
-                    Confirmar presença
-                  </a>
-                  <a className={s.outline} href="#presentes">
-                    Presentear os noivos
-                  </a>
-                  <a className={s.outline} href="#locais">
-                    <MapPin size={15} />
-                    Ver localizações
-                  </a>
-                </div>
               </div>
               <div className={s.portraitFrame}>
                 <motion.div
@@ -359,6 +347,18 @@ export default function Invitation({
                   height={1198}
                   sizes="240px"
                 />
+              </div>
+              <div className={s.heroActions}>
+                <a className={s.primary} href="#presenca">
+                  Confirmar presença
+                </a>
+                <a className={s.outline} href="#presentes">
+                  Presentear os noivos
+                </a>
+                <a className={s.outline} href="#locais">
+                  <MapPin size={15} />
+                  Ver localizações
+                </a>
               </div>
             </div>
             <a
@@ -469,6 +469,7 @@ export default function Invitation({
                     />
                   </div>
                   <h3>{item.title}</h3>
+                  <p className={s.venueName}>{item.place.name}</p>
                   <p className={s.venueTime}>{item.time}</p>
                   <address>
                     {item.place.address}

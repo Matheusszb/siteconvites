@@ -3,6 +3,7 @@ import opening from "./opening.json";
 import share from "./share.json";
 
 export type Place = {
+  name: string;
   address: string;
   district: string;
   city: string;
@@ -35,6 +36,7 @@ export const wedding = {
   rsvpDeadline: "",
   groupLimit: 20,
   ceremony: {
+    name: "Matriz Mãe de Deus",
     address: "Avenida João XXIII, nº 351",
     district: "Bairro Centro",
     city: "",
@@ -42,6 +44,7 @@ export const wedding = {
     coordinates: null,
   } as Place,
   reception: {
+    name: "Casarão Eventos",
     address: "Rua 03, nº 11",
     district: "Bairro Jardim Laranjeiras",
     city: "",

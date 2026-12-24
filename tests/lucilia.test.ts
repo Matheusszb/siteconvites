@@ -27,7 +27,7 @@ test("locais incompletos não geram mapas ou rotas ambíguas; fotos são apenas 
   assert.equal(directions(wedding.ceremony), null);
   assert.equal(routeBetween(wedding.ceremony, wedding.reception), null);
   assert.equal(wedding.whatsapp, "");
-  assert.equal(photos.length, 9);
+  assert.equal(photos.length, 8);
   assert.equal(
     new Date(wedding.startsAt).toISOString(),
     "2027-04-17T21:30:00.000Z",

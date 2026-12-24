@@ -11,7 +11,8 @@ const originals = (await fs.readdir(source))
 const photos = [];
 const cells = [];
 for (const [i, file] of originals.entries()) {
-  if ([0, 1, 11, 12].includes(i)) continue;
+  // A terceira foto foi retirada da galeria a pedido dos noivos.
+  if ([0, 1, 2, 11, 12].includes(i)) continue;
   const image = sharp(path.join(source, file)).rotate();
   const result = await image
     .resize({
