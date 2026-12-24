@@ -43,13 +43,14 @@ export default function Opening({
     }
     setPhase("opening");
     void video.current?.play().catch(finish);
-    // The watchdog is only an emergency fallback.
-    timer.current = setTimeout(finish, 10000);
+    timer.current = setTimeout(finish, 9500);
   }
   function finish() {
     if (done.current) return;
     done.current = true;
     video.current?.pause();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.body.style.overflow = "";
     onOpen();
   }
   return (
@@ -72,14 +73,6 @@ export default function Opening({
           aria-label="Animação de abertura dos 15 anos"
           onEnded={finish}
           onError={finish}
-          onTimeUpdate={(event) => {
-            const film = event.currentTarget;
-            if (
-              Number.isFinite(film.duration) &&
-              film.currentTime >= Math.max(0, film.duration - 0.12)
-            )
-              finish();
-          }}
         />
       )}
       {source && phase === "closed" && (
