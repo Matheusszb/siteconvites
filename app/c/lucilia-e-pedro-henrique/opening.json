@@ -1,10 +1,10 @@
 {
-  "video": "abertura-envelope-v1.mp4",
-  "poster": "abertura-primeiro-quadro.webp",
-  "lastFrame": "abertura-ultimo-quadro.webp",
-  "width": 720,
-  "height": 1280,
+  "video": "abertura-envelope-v2.mp4",
+  "poster": "abertura-primeiro-quadro-v2.webp",
+  "lastFrame": "abertura-ultimo-quadro-v2.webp",
+  "width": 1080,
+  "height": 1916,
   "fps": 24,
-  "frames": 94,
-  "durationSeconds": 3.9166666666666665
+  "frames": 121,
+  "durationSeconds": 5.041666666666667
 }

@@ -47,7 +47,7 @@
 .wedding section[id] {
   scroll-margin-top: 90px;
 }
-.wedding :is(a, button, input, textarea):focus-visible {
+.wedding :is(a, button, input, textarea, select):focus-visible {
   outline: 2px solid var(--dark-gold);
   outline-offset: 5px;
 }
@@ -710,7 +710,7 @@
   font-size: 11px;
   font-weight: 400;
 }
-.form :is(input:not([type="radio"]), textarea) {
+.form :is(input:not([type="radio"]), textarea, select) {
   display: block;
   min-height: 48px;
   padding: 11px 13px;
@@ -730,6 +730,170 @@
 }
 .form textarea {
   min-height: 110px;
+}
+.form select {
+  font-size: 16px;
+  min-width: 0;
+}
+.giftDialog {
+  width: 1080px;
+  max-width: calc(100vw - 24px);
+  max-height: 92dvh;
+  padding: 0;
+  margin: auto;
+  border: 1px solid var(--gold);
+  background: var(--ivory);
+  color: var(--navy);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 100px;
+}
+.giftDialog::backdrop {
+  background: #14283faa;
+}
+.giftDialogHeader {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 30px;
+  background: var(--ivory);
+  border-bottom: 1px solid var(--line);
+}
+.giftDialogHeader h2 {
+  font-size: clamp(30px, 4vw, 42px);
+}
+.giftDialogHeader button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--navy);
+  background: transparent;
+  cursor: pointer;
+}
+.giftDialogContent {
+  padding: 28px 30px 36px;
+}
+.giftInstruction {
+  font-size: 24px;
+  line-height: 1.4;
+  max-width: 760px;
+}
+.giftHelp {
+  font: 400 13px/1.7 var(--plain);
+  margin-top: 12px !important;
+}
+.giftCategory {
+  margin: 36px 0;
+}
+.giftCategory h3 {
+  font: 500 30px/1.2 var(--type);
+  margin-bottom: 18px;
+}
+.giftGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.giftCard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px;
+  border: 1px solid var(--line);
+  background: #fff4;
+}
+.giftCard[data-selected="true"] {
+  border-color: var(--olive);
+  background: #586e4d0d;
+}
+.giftCard h4 {
+  font: 600 25px/1.25 var(--type);
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+.giftValue {
+  font: 500 28px/1.3 var(--type);
+  color: var(--dark-gold);
+}
+.giftSelection {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 18px 0 12px;
+  font: 400 12px/1.5 var(--plain);
+  cursor: pointer;
+}
+.giftDialog .giftSelection input {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  margin: 0;
+  accent-color: var(--olive);
+  flex: none;
+}
+.giftCard > button {
+  margin-top: auto;
+  width: 100%;
+}
+.giftFeedback {
+  font: 400 12px/1.6 var(--plain);
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.giftFeedback:not(:empty) {
+  margin-top: 14px;
+}
+.giftFeedback label {
+  width: 100%;
+  display: block;
+  margin-top: 12px;
+}
+.giftDialog .giftFeedback input {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 8px;
+  font: 400 16px/1.5 var(--plain);
+  color: var(--navy);
+  border: 1px solid var(--gold);
+  background: var(--ivory);
+}
+@media (max-width: 900px) {
+  .giftGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .giftGrid {
+    grid-template-columns: 1fr;
+  }
+  .giftDialogHeader {
+    padding: 16px;
+  }
+  .giftDialogContent {
+    padding: 22px 16px 28px;
+  }
+  .giftInstruction {
+    font-size: 23px;
+  }
+  .giftCard {
+    padding: 20px;
+  }
 }
 .form .attendance {
   margin-top: 25px;
@@ -1003,8 +1167,8 @@
   background: transparent;
 }
 .filmScene {
-  width: min(100vw, calc(100svh * 9 / 16));
-  aspect-ratio: 9/16;
+  width: min(100vw, calc(100svh * 1080 / 1916));
+  aspect-ratio: 1080/1916;
   position: relative;
   flex: none;
 }
@@ -1032,7 +1196,7 @@
 .filmSeal {
   position: absolute;
   left: 50%;
-  top: 54%;
+  top: 52.5%;
   width: 30%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);

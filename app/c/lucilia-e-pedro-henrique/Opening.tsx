@@ -107,7 +107,7 @@ function FilmOpening({
         <Image
           className={`${s.filmPoster} ${presented ? s.filmPosterHidden : ""}`}
           src={wedding.opening.poster}
-          alt="Envelope azul-marinho com lacre dourado LP, cercado de flores brancas"
+          alt="Envelope marfim com lacre dourado de Nossa Senhora, cercado de rosas brancas"
           fill
           sizes="(max-width:700px) 100vw, 565px"
           preload

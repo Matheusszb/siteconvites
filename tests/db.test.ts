@@ -8,6 +8,7 @@ import { proof } from "../app/c/valeria-e-thiago/details";
 import { accepting, type Submission } from "../lib/model";
 import { totals } from "../app/(restricted)/Stats";
 import { whatsapp } from "../lib/whatsapp";
+import { luciliaNote } from "../lib/lucilia-gifts";
 test("telefone, grupo, prazo e mensagem", () => {
   assert.equal(phone.parse("(11) 99999-9999"), "11999999999");
   assert(!phone.safeParse("000000000").success);
@@ -177,12 +178,17 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
       "select id from events where slug='lucilia-e-pedro-henrique'",
     );
     const request = crypto.randomUUID();
+    const giftNote = luciliaNote({
+      message: "Felicidades!",
+      giftChoice: "planned",
+      giftId: "presente-1-1",
+    });
     const call = (
       categories = "'adult','child'",
       key = request,
       attending = true,
     ) =>
-      `select record_lucilia_group('${lucilia}',array[${attending ? "'Ana','Bia'" : "'Ana'"}],'11988887777','${key}',${attending},'Felicidades!',array[${categories}])`;
+      `select record_lucilia_group('${lucilia}',array[${attending ? "'Ana','Bia'" : "'Ana'"}],'11988887777','${key}',${attending},'${giftNote}',array[${categories}])`;
     for (const role of ["anon", "authenticated"]) {
       await sql(`reset role;set role ${role}`);
       await assert.rejects(sql(call()), /permission denied/);
@@ -195,6 +201,12 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
     await assert.rejects(sql(call("'child','adult'")), /answer/);
     await assert.rejects(sql(call("'adult'")), /answer/);
     const receipt = await scalar(call());
+    assert.equal(
+      await scalar(
+        `select message from rsvp_submissions where event_id='${lucilia}' and code='${receipt}'`,
+      ),
+      giftNote,
+    );
     assert.equal(await scalar(call()), receipt);
     await assert.rejects(sql(call("'adult','adult'")), /conflict/);
     await assert.rejects(

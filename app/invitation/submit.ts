@@ -9,6 +9,7 @@ import { arrivals, answers, beachSlug } from "@/lib/beach";
 import { wedding } from "@/app/c/gleidson-e-irene/details";
 import { weddingAnswers, weddingWhatsApp } from "@/lib/wedding-response";
 import { luciliaResponse } from "@/lib/lucilia-response";
+import { luciliaNote, giftDescription } from "@/lib/lucilia-gifts";
 import { wedding as lucilia } from "@/app/c/lucilia-e-pedro-henrique/details";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
@@ -135,7 +136,7 @@ export async function submit(
       ...(luciliaAnswer
         ? {
             attending: luciliaAnswer.attendance,
-            note: luciliaAnswer.message,
+            note: luciliaNote(luciliaAnswer),
             categories: luciliaAnswer.categories,
           }
         : response
@@ -179,6 +180,14 @@ export async function submit(
               : []),
             ...(luciliaAnswer.message
               ? [`Mensagem: ${luciliaAnswer.message}`]
+              : []),
+            ...(luciliaAnswer.giftChoice
+              ? [
+                  giftDescription(
+                    luciliaAnswer.giftChoice,
+                    luciliaAnswer.giftId,
+                  ),
+                ]
               : []),
             `Código: ${code}`,
           ].join("\n"),

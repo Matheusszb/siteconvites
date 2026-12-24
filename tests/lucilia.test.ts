@@ -8,10 +8,89 @@ import {
 } from "../app/c/lucilia-e-pedro-henrique/details";
 import { luciliaResponse } from "../lib/lucilia-response";
 import { readFileSync, existsSync } from "node:fs";
+import { gifts, giftGroups, luciliaNote } from "../lib/lucilia-gifts";
 
-test("a abertura exclui o final defeituoso e a trilha é idêntica à de Ana Laura e João Victor", () => {
-  assert.equal(wedding.opening.frames, 94);
-  assert.ok(wedding.opening.durationSeconds < 4);
+test("os 48 presentes têm valores e identificadores próprios nas cinco categorias", () => {
+  assert.equal(gifts.length, 48);
+  assert.equal(new Set(gifts.map((gift) => gift.id)).size, 48);
+  assert.deepEqual(
+    giftGroups.map((group) => group.items.length),
+    [12, 11, 12, 6, 7],
+  );
+  assert.equal(gifts.find((gift) => gift.name === "Air fryer")?.value, 400);
+  assert.equal(
+    gifts.find(
+      (gift) => gift.name === "Estoque de chocolate para evitar discussões",
+    )?.value,
+    50,
+  );
+  assert.equal(
+    gifts.find((gift) => gift.name === "Ajuda para a viagem de lua de mel")
+      ?.value,
+    500,
+  );
+});
+
+test("presente é opcional, validado no servidor e salvo como informação do convidado", () => {
+  const response = {
+    names: ["Ana Silva"],
+    tel: "11988887777",
+    request_key: crypto.randomUUID(),
+    attendance: true,
+    categories: ["adult"],
+    message: "Felicidades!",
+  };
+  for (const giftChoice of ["planned", "given"] as const) {
+    const parsed = luciliaResponse.parse({
+      ...response,
+      giftChoice,
+      giftId: gifts[0].id,
+    });
+    assert.match(
+      luciliaNote(parsed),
+      /Felicidades!\n\nPresente informado pelo convidado:.*Jogo de panelas \(R\$ 350\)/,
+    );
+    assert.ok(
+      !luciliaResponse.safeParse({ ...response, giftChoice, giftId: "forjado" })
+        .success,
+    );
+    assert.ok(!luciliaResponse.safeParse({ ...response, giftChoice }).success);
+  }
+  for (const giftChoice of ["later", "none"] as const) {
+    assert.ok(luciliaResponse.safeParse({ ...response, giftChoice }).success);
+    assert.ok(
+      !luciliaResponse.safeParse({
+        ...response,
+        giftChoice,
+        giftId: gifts[0].id,
+      }).success,
+    );
+  }
+  assert.ok(
+    !luciliaResponse.safeParse({ ...response, giftChoice: "paid" }).success,
+  );
+  assert.ok(
+    !luciliaResponse.safeParse({
+      ...response,
+      giftChoice: "later",
+      message: "a".repeat(1000),
+    }).success,
+  );
+  assert.ok(
+    luciliaNote(
+      luciliaResponse.parse({
+        ...response,
+        giftChoice: "given",
+        giftId: gifts[0].id,
+        message: "a".repeat(800),
+      }),
+    ).length <= 1000,
+  );
+});
+
+test("a nova abertura completa mantém a trilha de Ana Laura e João Victor", () => {
+  assert.equal(wedding.opening.frames, 121);
+  assert.equal(wedding.opening.durationSeconds, 121 / 24);
   assert.deepEqual(
     readFileSync("public" + wedding.music),
     readFileSync("public/convites/ana-laura-e-joao-victor/musica.mp3"),

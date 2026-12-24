@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { wedding } from "../app/c/lucilia-e-pedro-henrique/details";
+import { gifts, giftMoney } from "../lib/lucilia-gifts";
 const url = "http://127.0.0.1:3000/previa/lucilia-e-pedro-henrique";
 test.setTimeout(45000);
 for (const width of [320, 390, 768, 1440]) {
@@ -33,6 +34,66 @@ for (const width of [320, 390, 768, 1440]) {
       .press("Enter");
     await expect(page.locator("#couple-name")).toBeFocused({ timeout: 12000 });
     await expect(page.locator("[inert]")).toHaveCount(0);
+    const giftTrigger = page.getByRole("link", {
+      name: "Presentear os noivos",
+      exact: true,
+    });
+    await giftTrigger.click();
+    const giftList = page.getByRole("dialog", {
+      name: "Lista de presentes",
+      exact: true,
+    });
+    await expect(giftList).toBeVisible();
+    await expect(giftList.getByRole("article")).toHaveCount(48);
+    const radioSize = await giftList.getByRole("radio").first().boundingBox();
+    expect(radioSize!.width).toBeLessThanOrEqual(24);
+    expect(radioSize!.height).toBeLessThanOrEqual(24);
+    for (const gift of gifts) {
+      const card = giftList.getByRole("article", {
+        name: gift.name,
+        exact: true,
+      });
+      await card
+        .getByRole("button", { name: "Copiar Pix", exact: true })
+        .click();
+      await expect(card.getByRole("status")).toHaveText(
+        `Pix copiado! No banco, digite ${giftMoney(gift.value)}.`,
+      );
+      expect(await page.locator("html").getAttribute("data-copied")).toBe(
+        wedding.pix,
+      );
+    }
+    await giftList
+      .getByRole("article", { name: "Jogo de panelas", exact: true })
+      .getByRole("radio")
+      .check();
+    expect(
+      await giftList.evaluate((el) => el.scrollWidth > el.clientWidth),
+    ).toBe(false);
+    await page.keyboard.press("Escape");
+    await expect(giftList).not.toBeVisible();
+    await expect(giftTrigger).toBeFocused();
+    await expect(
+      page.getByLabel("Sobre o presente", { exact: false }),
+    ).toHaveValue("planned");
+    await expect(
+      page.getByLabel("Qual presente?", { exact: true }),
+    ).toHaveValue("presente-1-1");
+    await page
+      .getByLabel("Sobre o presente", { exact: false })
+      .selectOption("given");
+    await expect(
+      page.getByLabel("Qual presente?", { exact: true }),
+    ).toHaveValue("presente-1-1");
+    await page
+      .getByLabel("Sobre o presente", { exact: false })
+      .selectOption("none");
+    await expect(
+      page.getByLabel("Qual presente?", { exact: true }),
+    ).toHaveCount(0);
+    await page
+      .getByLabel("Sobre o presente", { exact: false })
+      .selectOption("later");
     await page
       .getByRole("button", { name: "Copiar chave Pix", exact: true })
       .click();
@@ -97,7 +158,7 @@ for (const width of [320, 390, 768, 1440]) {
   });
 }
 
-test("o vídeo aguarda o toque, termina no corte e mantém a mesma música depois da abertura", async ({
+test("o novo vídeo completo aguarda o toque e mantém a mesma música depois da abertura", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -148,11 +209,51 @@ test("o vídeo aguarda o toque, termina no corte e mantém a mesma música depoi
     .toBe(false);
 });
 
+test("falha de cópia mostra o Pix original para seleção manual", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async () => {
+          throw new Error("blocked");
+        },
+      },
+    });
+  });
+  await page.goto(url, { waitUntil: "networkidle" });
+  await page
+    .getByRole("button", { name: "Toque no lacre para abrir o convite" })
+    .click();
+  await expect(page.locator("#couple-name")).toBeFocused({ timeout: 12000 });
+  await page
+    .getByRole("link", { name: "Presentear os noivos", exact: true })
+    .click();
+  const card = page.getByRole("article", { name: "Air fryer", exact: true });
+  await card.getByRole("button", { name: "Copiar Pix", exact: true }).click();
+  const manual = card.getByLabel("Pix para copiar manualmente");
+  await expect(manual).toHaveValue(wedding.pix);
+  await expect(manual).toBeFocused();
+  await expect(card.getByRole("status")).toContainText(
+    "No banco, digite R$ 400.",
+  );
+  expect(
+    await manual.evaluate(
+      (el: HTMLInputElement) => el.selectionEnd! - el.selectionStart!,
+    ),
+  ).toBe(wedding.pix.length);
+});
+
 test("falha de vídeo mantém a abertura alternativa e libera o convite", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.route("**/abertura-envelope-v1.mp4", (route) => route.abort());
+  await page.route(`**/${wedding.opening.video.split("/").pop()}`, (route) =>
+    route.abort(),
+  );
   await page.goto(url, { waitUntil: "networkidle" });
   await page
     .getByRole("button", { name: "Toque no lacre para abrir o convite" })

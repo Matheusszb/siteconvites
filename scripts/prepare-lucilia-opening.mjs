@@ -2,7 +2,7 @@ import { mkdir, copyFile, writeFile, access } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import sharp from "sharp";
 
-const original = "convites/Lucília & Pedro Henrique/abertura-original.mp4";
+const original = "convites/Lucília & Pedro Henrique/abertura-kling-20261224.mp4";
 const output = "public/convites/lucilia-e-pedro-henrique";
 const ffmpeg =
   process.env.FFMPEG ||
@@ -10,16 +10,16 @@ const ffmpeg =
 await mkdir(output, { recursive: true });
 if (process.argv[2]) await copyFile(process.argv[2], original);
 await access(original);
-// Keep frames 0–93. Later frames expose the unrelated AI-generated text.
+// Nova animação fornecida em 24/12/2026, preservada integralmente.
 const info = {
-  video: "abertura-envelope-v1.mp4",
-  poster: "abertura-primeiro-quadro.webp",
-  lastFrame: "abertura-ultimo-quadro.webp",
-  width: 720,
-  height: 1280,
+  video: "abertura-envelope-v2.mp4",
+  poster: "abertura-primeiro-quadro-v2.webp",
+  lastFrame: "abertura-ultimo-quadro-v2.webp",
+  width: 1080,
+  height: 1916,
   fps: 24,
-  frames: 94,
-  durationSeconds: 94 / 24,
+  frames: 121,
+  durationSeconds: 121 / 24,
 };
 execFileSync(
   ffmpeg,

@@ -6,13 +6,26 @@ import { luciliaResponse } from "@/lib/lucilia-response";
 import { submit } from "@/app/invitation/submit";
 import { Challenge } from "@/app/invitation/RSVP";
 import { wedding, type InvitationData } from "./details";
+import {
+  gifts,
+  giftGroups,
+  giftChoices,
+  giftMoney,
+  type GiftChoice,
+} from "@/lib/lucilia-gifts";
 import s from "./wedding.module.css";
 export default function Response({
   data,
   preview,
+  giftChoice,
+  giftId,
+  onGiftChange,
 }: {
   data: InvitationData;
   preview: boolean;
+  giftChoice: GiftChoice;
+  giftId: string;
+  onGiftChange: (choice: GiftChoice, id: string) => void;
 }) {
   const [attendance, setAttendance] = useState(""),
     [adults, setAdults] = useState(1),
@@ -51,6 +64,8 @@ export default function Response({
       request_key: key.current,
       attendance: attendance === "yes",
       message: f.get("message"),
+      giftChoice,
+      giftId,
       categories:
         attendance === "yes"
           ? [...Array(adults).fill("adult"), ...Array(children).fill("child")]
@@ -62,8 +77,10 @@ export default function Response({
         field === "tel"
           ? "Informe um WhatsApp válido com DDD."
           : field === "message"
-            ? "A mensagem deve ter até 1.000 caracteres."
-            : "Informe o nome de cada convidado, com pelo menos duas letras e sem números.",
+            ? "Reduza a mensagem para incluir também a informação do presente (limite total de 1.000 caracteres)."
+            : field === "giftId" || field === "giftChoice"
+              ? "Escolha um presente da lista ou selecione escolher depois / não vou presentear."
+              : "Informe o nome de cada convidado, com pelo menos duas letras e sem números.",
       );
     }
     if (preview)
@@ -270,6 +287,58 @@ export default function Response({
                 </p>
               </>
             )}
+            <label htmlFor="lp-gift-choice">
+              Sobre o presente <small>(opcional)</small>
+            </label>
+            <select
+              id="lp-gift-choice"
+              name="giftChoice"
+              value={giftChoice}
+              onChange={(event) => {
+                const choice = event.target.value as GiftChoice;
+                onGiftChange(
+                  choice,
+                  choice === "planned" || choice === "given" ? giftId : "",
+                );
+              }}
+            >
+              {Object.entries(giftChoices).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            {(giftChoice === "planned" || giftChoice === "given") && (
+              <>
+                <label htmlFor="lp-gift">Qual presente?</label>
+                <select
+                  id="lp-gift"
+                  name="giftId"
+                  required
+                  value={giftId}
+                  onChange={(event) =>
+                    onGiftChange(giftChoice, event.target.value)
+                  }
+                >
+                  <option value="">Selecione um presente</option>
+                  {giftGroups.map((group) => (
+                    <optgroup key={group.name} label={group.name}>
+                      {gifts
+                        .filter((gift) => gift.category === group.name)
+                        .map((gift) => (
+                          <option key={gift.id} value={gift.id}>
+                            {gift.name} — {giftMoney(gift.value)}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </>
+            )}
+            <p className={s.fieldHint}>
+              Sua presença é o mais importante. Esta informação é opcional e não
+              confirma um pagamento.
+            </p>
             <label htmlFor="lp-message">
               Uma mensagem aos noivos <small>(opcional)</small>
             </label>

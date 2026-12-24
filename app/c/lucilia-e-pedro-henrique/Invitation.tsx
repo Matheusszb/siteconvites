@@ -36,6 +36,8 @@ import {
 import Opening from "./Opening";
 import Gallery from "./Gallery";
 import Response from "./Response";
+import GiftList from "./GiftList";
+import { type GiftChoice } from "@/lib/lucilia-gifts";
 import s from "./wedding.module.css";
 
 function Reveal({
@@ -132,7 +134,13 @@ function PlaceMap({ place, title }: { place: Place; title: string }) {
     />
   );
 }
-function Gifts() {
+function Gifts({
+  selected,
+  onSelect,
+}: {
+  selected: string;
+  onSelect: (id: string) => void;
+}) {
   const [copied, setCopied] = useState(false),
     [manual, setManual] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -228,6 +236,7 @@ function Gifts() {
           )}
         </div>
       </Reveal>
+      <GiftList selected={selected} onSelect={onSelect} />
     </section>
   );
 }
@@ -247,6 +256,12 @@ export default function Invitation({
   const [opened, setOpened] = useState(false),
     [playing, setPlaying] = useState(false),
     [audioError, setAudioError] = useState("");
+  const [giftChoice, setGiftChoice] = useState<GiftChoice>("later");
+  const [giftId, setGiftId] = useState("");
+  function changeGift(choice: GiftChoice, id: string) {
+    setGiftChoice(choice);
+    setGiftId(id);
+  }
   const audio = useRef<HTMLAudioElement>(null),
     heading = useRef<HTMLHeadingElement>(null),
     hero = useRef<HTMLElement>(null);
@@ -511,7 +526,10 @@ export default function Invitation({
               ))}
             </div>
           </section>
-          <Gifts />
+          <Gifts
+            selected={giftId}
+            onSelect={(id) => changeGift("planned", id)}
+          />
           <section
             id="presenca"
             className={`${s.rsvp} ${s.section}`}
@@ -551,7 +569,13 @@ export default function Invitation({
                   sizes="150px"
                 />
               </Reveal>
-              <Response data={data} preview={preview} />
+              <Response
+                data={data}
+                preview={preview}
+                giftChoice={giftChoice}
+                giftId={giftId}
+                onGiftChange={changeGift}
+              />
             </div>
           </section>
           <section
