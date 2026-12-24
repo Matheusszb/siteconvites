@@ -844,8 +844,7 @@
   opacity: 1;
 }
 .opening[data-film="true"][data-phase="leaving"] .openingVideo {
-  opacity: 0;
-  transition: opacity 650ms ease;
+  opacity: 1;
 }
 .opening[data-film="true"] .openingBackdrop,
 .opening[data-film="true"] .openingIdentity,

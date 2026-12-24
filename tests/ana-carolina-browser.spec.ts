@@ -121,7 +121,19 @@ test("envelope completa a animação e agenda exporta o instante correto", async
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(preview);
+  await expect(page.locator("video")).toHaveCount(1);
   await page.getByRole("button", { name: "Toque no laço para abrir" }).click();
+  await expect
+    .poll(
+      () =>
+        page.locator("video").evaluate((video: HTMLVideoElement) => ({
+          paused: video.paused,
+          error: video.error?.code ?? 0,
+          currentTime: video.currentTime,
+        })),
+      { timeout: 3000 },
+    )
+    .toMatchObject({ paused: false, error: 0 });
   await expect(
     page.getByRole("button", { name: "Pular abertura" }),
   ).toBeVisible();

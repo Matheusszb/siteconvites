@@ -50,7 +50,9 @@ export default function Opening({
     done.current = true;
     video.current?.pause();
     setPhase("leaving");
-    timer.current = setTimeout(onOpen, 650);
+    // The film's final frame is already the first screen of the invitation.
+    // Opening the page in this frame avoids a flat-color flash or extra fade.
+    timer.current = setTimeout(onOpen, 80);
   }
   return (
     <section
@@ -83,6 +85,15 @@ export default function Opening({
           aria-label="Toque no laço para abrir"
         >
           <span>Toque no laço para abrir</span>
+        </button>
+      )}
+      {source && phase === "opening" && (
+        <button
+          type="button"
+          className={s.skipOpening}
+          onClick={finish}
+        >
+          Pular abertura
         </button>
       )}
       <div className={s.openingBackdrop} aria-hidden />
@@ -138,7 +149,7 @@ export default function Opening({
         </p>
         <Ornament />
       </div>
-      {phase === "opening" && (
+      {phase === "opening" && !source && (
         <button type="button" className={s.skipOpening} onClick={onOpen}>
           Pular abertura
         </button>
