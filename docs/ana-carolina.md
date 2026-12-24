@@ -8,7 +8,9 @@ Data: 24 de abril de 2027, sábado, 21h, America/Sao_Paulo. Endereço: Av. de Sa
 
 A confirmação reutiliza a Server Action, validação, verificação contra bots, transação, idempotência e recibo existentes. O WhatsApp para `5521997697320` só é aberto após uma gravação confirmada, com mensagem preenchida, sem enviar automaticamente. Consulta, exclusão e exportação PDF/XLSX seguem no painel protegido existente. Não foi registrada presença real nos testes.
 
-O arquivo autorizado de Beauty and the Beast não estava na pasta. O suporte de áudio está pronto e só aparece quando existe `musica.mp3`, `musica.m4a` ou `musica.ogg` em `public/convites/ana-carolina/`. Para preparar novamente as imagens e copiar a faixa da pasta original, executar `node scripts/prepare-ana-carolina.mjs`. Reprodução apenas após interação, com controle de pausa.
+A trilha autorizada Beauty and the Beast, de Ariana Grande e John Legend, foi preparada como um trecho de 50 segundos em `public/convites/ana-carolina/musica.mp3`. O recorte começa em 1 minuto e 35 segundos do original, com entrada, saída e volume normalizados para o fundo musical. Reprodução ocorre apenas após interação no envelope, com controle de pausa.
+
+No início, o convite reproduz o vídeo vertical `public/convites/ana-carolina/abertura.mp4`, fornecido pelo responsável em `convites/ana carolina/abertura-original.mp4`. O MP4 tem 724 × 1284, cerca de 8 segundos e termina no primeiro quadro da tela principal. O arquivo embutido fica mudo; a música autorizada começa na mesma interação do visitante e continua após a abertura. Ao terminar o vídeo, o último quadro faz uma dissolução curta até o convite.
 
 ## Cadastro e acesso
 
@@ -20,7 +22,7 @@ Gerenciamento: `/admin/convites/8eaf9f0d-6448-4ecf-bfae-c112c945ebdc`. Link de c
 
 ## Publicação autorizada
 
-Em 24/12/2026 o usuário solicitou a publicação. O fluxo utiliza a integração GitHub–Vercel existente, com revisão em branch e produção na `main`. Após o deploy concluído, o cadastro é ativado com confirmações abertas até o início da festa, 24/04/2027 às 21h em Brasília, usando o limite já cadastrado. O prazo pode ser ajustado no painel. Nenhum responsável é associado a outra conta por suposição; o administrador mantém acesso à lista de presenças. A demonstração da vitrine continua oculta. A faixa de música autorizada segue pendente.
+Em 24/12/2026 o usuário solicitou a publicação. O fluxo utiliza a integração GitHub–Vercel existente, com revisão em branch e produção na `main`. Após o deploy concluído, o cadastro é ativado com confirmações abertas até o início da festa, 24/04/2027 às 21h em Brasília, usando o limite já cadastrado. O prazo pode ser ajustado no painel. Nenhum responsável é associado a outra conta por suposição; o administrador mantém acesso à lista de presenças. A demonstração da vitrine continua oculta. A faixa autorizada já está incorporada ao convite.
 
 ## Validação e revisão visual
 

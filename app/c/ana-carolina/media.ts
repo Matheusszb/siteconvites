@@ -8,3 +8,9 @@ export function music() {
   }
   return null;
 }
+
+export function opening() {
+  return existsSync("public/convites/ana-carolina/abertura.mp4")
+    ? "/convites/ana-carolina/abertura.mp4"
+    : null;
+}

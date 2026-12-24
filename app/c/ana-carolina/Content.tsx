@@ -14,6 +14,7 @@ import RSVP from "@/app/invitation/RSVP";
 import { art, event, gifts, type DetailsView } from "./details";
 import { Art, Ornament } from "./Art";
 import CalendarButton from "./CalendarButton";
+import GiftPix from "./GiftPix";
 import s from "./invitation.module.css";
 
 const icons = {
@@ -126,9 +127,16 @@ export default function Content({
             </h2>
             <Ornament />
             <p>
-              Há 15 anos, começou a história de uma menina cheia de sonhos.
-              Agora, uma nova e linda página está prestes a ser escrita. Quero
-              compartilhar esse momento mágico com você.
+              Existem noites que são especiais... e existem noites que parecem
+              ter saído de um conto de fadas.
+            </p>
+            <p>
+              Sob o brilho das estrelas e o encanto de uma noite dourada, um
+              sonho está prestes a se tornar realidade.
+            </p>
+            <p>
+              Uma princesa, um baile inesquecível e uma celebração que promete
+              entrar para a história.
             </p>
           </div>
         </section>
@@ -262,6 +270,7 @@ export default function Content({
                 </details>
               );
             })}
+            <GiftPix pix="16872374764" />
           </div>
         </section>
 

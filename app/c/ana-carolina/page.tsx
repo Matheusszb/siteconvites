@@ -2,7 +2,7 @@ import "@fontsource/great-vibes/latin-400.css";
 import { invitation } from "@/app/invitation/public";
 import { accepting, site } from "@/lib/model";
 import { event, presentation } from "./details";
-import { music } from "./media";
+import { music, opening } from "./media";
 import Experience from "./Experience";
 import Content from "./Content";
 
@@ -41,7 +41,7 @@ export default async function Page({
   const preview = (await searchParams).preview === "1";
   const row = await invitation(event.slug, preview);
   return (
-    <Experience music={music()}>
+    <Experience music={music()} opening={opening()}>
       <Content
         info={presentation(row)}
         id={row.id}

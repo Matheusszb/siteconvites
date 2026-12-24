@@ -18,7 +18,9 @@ Nome Ana Carolina; 15 anos; 24 de abril de 2027, sábado, 21h, America/Sao_Paulo
 
 Agenda ICS com instante UTC correto e sem duração inventada. Mapa por busca do endereço fornecido, sem coordenadas inventadas. As cinco categorias de presentes permanecem acessíveis antes da confirmação. Reutilizar formulário, validação, persistência transacional, proteção contra bots, recibo e painel existentes.
 
-Música: não há arquivo autorizado nesta pasta. O controle só aparece se `musica.mp3`, `musica.m4a` ou `musica.ogg` existir; reprodução exclusivamente após interação. Não buscar nem gerar uma reprodução de Beauty and the Beast.
+Música: o arquivo autorizado `musica.mp3` contém um trecho de 50 segundos da parte principal de Beauty and the Beast, interpretada por Ariana Grande e John Legend. O controle aparece e a reprodução começa somente após interação no envelope.
+
+Abertura: o vídeo vertical enviado pelo responsável começa no toque no laço, ocupa o enquadramento completo sem repetição de abas CSS e termina na tela principal do convite. A música externa começa no mesmo gesto e o vídeo permanece sem áudio embutido. Redução de movimento e falhas usam o convite imediatamente, sem bloquear a entrada.
 
 Privacidade: convite e prévia sem indexação; prévia pública só em desenvolvimento e deploy de preview, exigindo administrador em produção. Convite real respeita cadastro ativo, expiração e disponibilidade. Cadastro inicial em rascunho, confirmações fechadas até o responsável definir prazo e abertura.
 

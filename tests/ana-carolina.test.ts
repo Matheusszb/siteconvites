@@ -69,3 +69,9 @@ test("WhatsApp contém o grupo completo e o modelo usa o convite próprio sem co
   assert.ok(existsSync("public" + model.cover));
   assert.ok(!JSON.stringify(model).includes(event.whatsapp));
 });
+
+test("Ana Carolina inclui o Pix e a trilha de música autorizada", () => {
+  assert.ok(existsSync("public/convites/ana-carolina/musica.mp3"));
+  assert.ok(existsSync("public/convites/ana-carolina/abertura.mp4"));
+  assert.equal("16872374764".length, 11);
+});

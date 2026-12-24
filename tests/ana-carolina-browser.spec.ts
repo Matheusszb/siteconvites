@@ -23,7 +23,7 @@ for (const width of [360, 390, 768, 1440]) {
       "inert",
       "",
     );
-    await expect(page.locator("audio")).toHaveCount(0);
+    await expect(page.locator("audio")).toHaveCount(1);
     const opening = page.getByRole("button", {
       name: "Toque no laço para abrir",
     });
@@ -73,6 +73,16 @@ for (const width of [360, 390, 768, 1440]) {
     await expect(
       page.getByText("Preferência pela cor prata.", { exact: true }),
     ).toBeVisible();
+    await expect(
+      page.getByText(
+        "Existem noites que são especiais... e existem noites que parecem ter saído de um conto de fadas.",
+        { exact: false },
+      ),
+    ).toBeVisible();
+    await expect(page.getByText("16872374764", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Copiar chave Pix", exact: true }),
+    ).toBeVisible();
     await page
       .getByRole("button", { name: "Confirmar Presença", exact: true })
       .click();
@@ -117,7 +127,7 @@ test("envelope completa a animação e agenda exporta o instante correto", async
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Ana Carolina", exact: true }),
-  ).toBeFocused({ timeout: 7000 });
+  ).toBeFocused({ timeout: 10000 });
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Salvar na agenda" }).click();

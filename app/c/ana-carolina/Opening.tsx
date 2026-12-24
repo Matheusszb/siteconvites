@@ -5,17 +5,21 @@ import { Ornament } from "./Art";
 import s from "./invitation.module.css";
 
 export default function Opening({
+  source,
   onOpen,
   onInteract,
 }: {
+  source: string | null;
   onOpen: () => void;
   onInteract: () => void;
 }) {
-  const [phase, setPhase] = useState("closed");
+  const [phase, setPhase] = useState<"closed" | "opening" | "leaving">("closed");
   const [ready, setReady] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const started = useRef(false);
   const root = useRef<HTMLElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const done = useRef(false);
   useEffect(() => {
     setReady(true);
     const old = document.body.style.overflow;
@@ -29,18 +33,58 @@ export default function Opening({
     if (started.current) return;
     started.current = true;
     onInteract();
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return onOpen();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return onOpen();
+    }
+    if (!source) {
+      setPhase("opening");
+      timer.current = setTimeout(onOpen, 2650);
+      return;
+    }
     setPhase("opening");
-    // A fallback timer guarantees entry even if an animation is interrupted.
-    timer.current = setTimeout(onOpen, 2650);
+    void video.current?.play().catch(finish);
+    timer.current = setTimeout(finish, 9000);
+  }
+  function finish() {
+    if (done.current) return;
+    done.current = true;
+    video.current?.pause();
+    setPhase("leaving");
+    timer.current = setTimeout(onOpen, 650);
   }
   return (
     <section
       ref={root}
       className={s.opening}
       data-phase={phase}
+      data-film={!!source}
       aria-label="Abertura do convite de Ana Carolina"
     >
+      {source && (
+        <video
+          ref={video}
+          className={s.openingVideo}
+          src={source}
+          poster="/convites/ana-carolina/abertura-primeiro-quadro.webp"
+          muted
+          playsInline
+          preload="auto"
+          aria-label="Animação de abertura dos 15 anos"
+          onEnded={finish}
+          onError={finish}
+        />
+      )}
+      {source && phase === "closed" && (
+        <button
+          type="button"
+          className={s.openingFilmButton}
+          disabled={!ready}
+          onClick={open}
+          aria-label="Toque no laço para abrir"
+        >
+          <span>Toque no laço para abrir</span>
+        </button>
+      )}
       <div className={s.openingBackdrop} aria-hidden />
       <div className={s.openingBorder} aria-hidden />
       <div className={s.openingIdentity}>

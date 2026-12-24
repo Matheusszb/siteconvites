@@ -2,7 +2,7 @@ import "@fontsource/great-vibes/latin-400.css";
 import { identity, ready, service } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { event, presentation } from "@/app/c/ana-carolina/details";
-import { music } from "@/app/c/ana-carolina/media";
+import { music, opening } from "@/app/c/ana-carolina/media";
 import Experience from "@/app/c/ana-carolina/Experience";
 import Content from "@/app/c/ana-carolina/Content";
 export { viewport } from "@/app/c/ana-carolina/page";
@@ -27,7 +27,7 @@ export default async function Preview() {
     : { data: null, error: null };
   if (error) throw error;
   return (
-    <Experience music={music()}>
+    <Experience music={music()} opening={opening()}>
       <Content
         info={presentation(data ?? undefined)}
         limit={data?.per_group ?? event.groupLimit}

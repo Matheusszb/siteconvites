@@ -297,6 +297,9 @@
   margin-inline: auto;
   text-wrap: pretty;
 }
+.storyCopy p + p {
+  margin-top: 14px;
+}
 .countdown {
   background: #f1d8d2;
   border-block: 1px solid var(--fine);
@@ -534,6 +537,67 @@
   font-size: 21px;
   line-height: 1.7;
 }
+.pixGift {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid var(--fine);
+  background: #fffaf5;
+  text-align: left;
+}
+.pixGift > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pixGift > div span {
+  font:
+    600 11px/1.4 "Manrope Variable",
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.pixGift strong {
+  font-size: 24px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  margin-top: 5px;
+}
+.pixGift button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  background: #985b61;
+  color: #fff9f2;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+.pixManual {
+  grid-column: 1 / -1;
+  font:
+    500 12px/1.5 "Manrope Variable",
+    sans-serif;
+}
+.pixManual input {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  border: 1px solid #c9ae9c;
+  border-radius: 3px;
+  background: #fff;
+  color: var(--ink);
+  padding: 10px 12px;
+  font:
+    500 16px "Manrope Variable",
+    sans-serif;
+}
 .response {
   position: relative;
   background: #f1d8d2;
@@ -761,6 +825,60 @@
   align-items: center;
   justify-content: center;
   isolation: isolate;
+}
+.opening[data-film="true"] {
+  background: #a86763;
+}
+.openingVideo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #a86763;
+  opacity: 0;
+  pointer-events: none;
+}
+.opening[data-film="true"] .openingVideo {
+  opacity: 1;
+}
+.opening[data-film="true"][data-phase="leaving"] .openingVideo {
+  opacity: 0;
+  transition: opacity 650ms ease;
+}
+.opening[data-film="true"] .openingBackdrop,
+.opening[data-film="true"] .openingIdentity,
+.opening[data-film="true"] .envelopeStage,
+.opening[data-film="true"] .openingPrompt,
+.opening[data-film="true"] .openingParticles {
+  display: none;
+}
+.opening[data-film="true"] .openingBorder {
+  z-index: 4;
+}
+.openingFilmButton {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: #fff2d4;
+  cursor: pointer;
+}
+.openingFilmButton span {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 92%;
+  font: italic 24px/1.4 var(--serif);
+  text-shadow: 0 2px 6px #5e333370;
+  text-decoration: underline;
+  text-underline-offset: 7px;
 }
 .openingBackdrop {
   position: absolute;
@@ -1334,6 +1452,13 @@
   }
   .giftContents ul {
     font-size: 21px;
+  }
+  .pixGift {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+  .pixGift button {
+    width: 100%;
   }
   .response {
     padding: 53px 25px 45px;

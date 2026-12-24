@@ -13,9 +13,11 @@ import s from "./invitation.module.css";
 export default function Experience({
   children,
   music,
+  opening = null,
 }: {
   children: ReactNode;
   music: string | null;
+  opening?: string | null;
 }) {
   const [opened, setOpened] = useState(false);
   const [effects, setEffects] = useState(true);
@@ -179,6 +181,7 @@ export default function Experience({
       )}
       {!opened && (
         <Opening
+          source={opening}
           onOpen={open}
           onInteract={() => {
             if (music) void play();

@@ -32,7 +32,10 @@ import { media as royalMedia } from "@/app/c/yasmin/media";
 import EnchantedExperience from "@/app/c/ana-carolina/Experience";
 import EnchantedContent from "@/app/c/ana-carolina/Content";
 import { presentation as enchantedPresentation } from "@/app/c/ana-carolina/details";
-import { music as enchantedMusic } from "@/app/c/ana-carolina/media";
+import {
+  music as enchantedMusic,
+  opening as enchantedOpening,
+} from "@/app/c/ana-carolina/media";
 import "@fontsource/great-vibes/latin-400.css";
 import { model } from "../data";
 import DemoResponse from "../DemoResponse";
@@ -159,7 +162,10 @@ export default async function Sample({ params }: Props) {
         )}
       </header>
       {item.design === "enchanted" ? (
-        <EnchantedExperience music={enchantedMusic()}>
+        <EnchantedExperience
+          music={enchantedMusic()}
+          opening={enchantedOpening()}
+        >
           <EnchantedContent info={enchantedPresentation()} preview />
         </EnchantedExperience>
       ) : item.design === "ivory" ? (
