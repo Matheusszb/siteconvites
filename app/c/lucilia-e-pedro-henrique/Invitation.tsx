@@ -17,7 +17,6 @@ import {
   ArrowDown,
   ArrowUpRight,
   Check,
-  Copy,
   Gift,
   Heart,
   MapPin,
@@ -141,20 +140,6 @@ function Gifts({
   selected: string;
   onSelect: (id: string) => void;
 }) {
-  const [copied, setCopied] = useState(false),
-    [manual, setManual] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 4000);
-    return () => clearTimeout(t);
-  }, [copied]);
-  useEffect(() => {
-    if (manual) {
-      input.current?.focus();
-      input.current?.select();
-    }
-  }, [manual]);
   return (
     <section
       id="presentes"
@@ -179,61 +164,10 @@ function Gifts({
             presentear e contribuir com o início dessa nova etapa,
             disponibilizamos uma forma especial de receber o seu carinho.
           </p>
-          <div className={s.pix}>
-            <div>
-              <span>Chave Pix</span>
-              <strong>{wedding.pix}</strong>
-            </div>
-            <button
-              className={s.primary}
-              type="button"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(wedding.pix);
-                  setCopied(true);
-                  setManual(false);
-                } catch {
-                  setManual(true);
-                }
-              }}
-            >
-              {copied ? <Check size={17} /> : <Copy size={17} />}{" "}
-              {copied ? "Chave copiada!" : "Copiar chave Pix"}
-            </button>
-          </div>
-          <p className={s.copyFeedback} role="status">
-            {copied ? "Pronto! Cole a chave no aplicativo do seu banco." : ""}
-          </p>
-          {manual && (
-            <label className={s.manualCopy}>
-              Selecione e copie a chave Pix
-              <input
-                ref={input}
-                value={wedding.pix}
-                readOnly
-                onFocus={(e) => e.currentTarget.select()}
-              />
-            </label>
-          )}
-          {wedding.pixQrImage && (
-            <Image
-              src={wedding.pixQrImage}
-              alt="QR Code Pix dos noivos"
-              width={240}
-              height={240}
-            />
-          )}
-          {wedding.giftList && (
-            <a
-              className={s.outline}
-              href={wedding.giftList}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Ver lista de presentes
-              <ArrowUpRight size={16} />
-            </a>
-          )}
+          <a className={s.primary} href="#presentes" aria-haspopup="dialog">
+            <Gift size={17} />
+            Presentear noivos
+          </a>
         </div>
       </Reveal>
       <GiftList selected={selected} onSelect={onSelect} />
@@ -366,13 +300,6 @@ export default function Invitation({
               <div className={s.heroActions}>
                 <a className={s.primary} href="#presenca">
                   Confirmar presença
-                </a>
-                <a className={s.outline} href="#presentes">
-                  Presentear os noivos
-                </a>
-                <a className={s.outline} href="#locais">
-                  <MapPin size={15} />
-                  Ver localizações
                 </a>
               </div>
             </div>

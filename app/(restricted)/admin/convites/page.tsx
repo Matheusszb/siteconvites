@@ -17,6 +17,7 @@ import s from "./invitations.module.css";
 import { slug as melinda, WHATSAPP_RESPONSAVEL } from "@/app/c/melinda/details";
 import { event as yasmin } from "@/app/c/yasmin/details";
 import { event as anaCarolina } from "@/app/c/ana-carolina/details";
+import { event as nina } from "@/app/c/nina/details";
 export const metadata = { title: "Convites" };
 export default async function Events({
   searchParams,
@@ -39,7 +40,7 @@ export default async function Events({
         </header>
         <Edit
           defaults={
-            novo === anaCarolina.slug
+            novo === nina.slug ? nina : novo === anaCarolina.slug
               ? {
                   slug: anaCarolina.slug,
                   title: `${anaCarolina.name} · 15 anos`,

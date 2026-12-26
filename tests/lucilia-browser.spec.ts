@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { wedding } from "../app/c/lucilia-e-pedro-henrique/details";
 import { gifts, giftMoney } from "../lib/lucilia-gifts";
-const url = "http://127.0.0.1:3000/previa/lucilia-e-pedro-henrique";
+const url = `${process.env.PLAYWRIGHT_TEST_BASE_URL || "http://127.0.0.1:3000"}/previa/lucilia-e-pedro-henrique`;
 test.setTimeout(45000);
 for (const width of [320, 390, 768, 1440]) {
   test(`Lucília: acessibilidade, Pix, galeria e grupo em ${width}px`, async ({
@@ -29,13 +29,16 @@ for (const width of [320, 390, 768, 1440]) {
       });
     });
     await page.goto(url, { waitUntil: "networkidle" });
+    const cover = page.locator("dialog[open]");
+    await expect(cover).toContainText(wedding.couple);
+    await expect(cover).toContainText(wedding.dateLabel);
     await page
       .getByRole("button", { name: "Toque no lacre para abrir o convite" })
       .press("Enter");
     await expect(page.locator("#couple-name")).toBeFocused({ timeout: 12000 });
     await expect(page.locator("[inert]")).toHaveCount(0);
     const giftTrigger = page.getByRole("link", {
-      name: "Presentear os noivos",
+      name: "Presentear noivos",
       exact: true,
     });
     await giftTrigger.click();
@@ -85,24 +88,18 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(
       page.getByLabel("Qual presente?", { exact: true }),
     ).toHaveValue("presente-1-1");
-    await page
-      .getByLabel("Sobre o presente", { exact: false })
-      .selectOption("none");
-    await expect(
-      page.getByLabel("Qual presente?", { exact: true }),
-    ).toHaveCount(0);
+    await expect(page.locator("#lp-gift-choice option")).toHaveText([
+      "Vou escolher depois",
+      "Vou presentear",
+      "Já presenteei",
+    ]);
     await page
       .getByLabel("Sobre o presente", { exact: false })
       .selectOption("later");
-    await page
-      .getByRole("button", { name: "Copiar chave Pix", exact: true })
-      .click();
     await expect(
-      page.getByRole("button", { name: "Chave copiada!" }),
-    ).toBeVisible();
-    expect(await page.locator("html").getAttribute("data-copied")).toBe(
-      "64999954519",
-    );
+      page.getByLabel("Qual presente?", { exact: true }),
+    ).toHaveCount(0);
+    await expect(page.locator("#presentes")).not.toContainText(wedding.pix);
     const galleryTrigger = page.getByRole("button", {
       name: "Ampliar fotografia 1 de 8",
       exact: true,
@@ -126,6 +123,9 @@ for (const width of [320, 390, 768, 1440]) {
     await page.locator("#lp-name").fill("Ana Silva");
     await page.locator("#lp-phone").fill("11988887777");
     await page.getByRole("radio", { name: "Sim, com alegria!" }).check();
+    await expect(
+      page.getByText("Crianças até 10 anos", { exact: true }),
+    ).toBeVisible();
     await page
       .getByRole("button", { name: "Adicionar adulto", exact: true })
       .click();
@@ -230,7 +230,7 @@ test("falha de cópia mostra o Pix original para seleção manual", async ({
     .click();
   await expect(page.locator("#couple-name")).toBeFocused({ timeout: 12000 });
   await page
-    .getByRole("link", { name: "Presentear os noivos", exact: true })
+    .getByRole("link", { name: "Presentear noivos", exact: true })
     .click();
   const card = page.getByRole("article", { name: "Air fryer", exact: true });
   await card.getByRole("button", { name: "Copiar Pix", exact: true }).click();

@@ -112,6 +112,10 @@ function FilmOpening({
           sizes="(max-width:700px) 100vw, 565px"
           preload
         />
+        <p className={s.filmCaption}>
+          {wedding.couple}
+          <span>{wedding.dateLabel}</span>
+        </p>
         {phase === "closed" && (
           <button
             type="button"

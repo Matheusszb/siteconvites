@@ -14,6 +14,7 @@ import { event as yasmin } from "@/app/c/yasmin/details";
 import { wedding as gleidson } from "@/app/c/gleidson-e-irene/details";
 import { wedding as lucilia } from "@/app/c/lucilia-e-pedro-henrique/details";
 import { event as anaCarolina } from "@/app/c/ana-carolina/details";
+import { event as nina } from "@/app/c/nina/details";
 
 export type InvitationDesign = {
   slug: string;
@@ -23,6 +24,7 @@ export type InvitationDesign = {
   dateLabel?: string;
 };
 export const invitationDesigns: InvitationDesign[] = [
+  { slug: nina.slug, title: nina.title, startsAt: nina.starts_at },
   {
     slug: franciele.slug,
     title: franciele.couple,

@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { Music2, Pause, Copy, MapPin } from "lucide-react";
+import { Music2, Pause, Copy, MapPin, Pointer } from "lucide-react";
 import RSVP from "@/app/invitation/RSVP";
 import wedding, { couple, dateLabel, slug } from "./details.json";
 import s from "./wedding.module.css";
 
 const folder = `/convites/${slug}/`;
+const [bride, groom] = couple.split(" & ");
 
 function Monogram() {
   return (
@@ -114,7 +115,10 @@ type Props = {
 };
 
 export default function Invitation({ music, rsvp }: Props) {
-  const [phase, setPhase] = useState<"closed" | "opening" | "open">("closed");
+  const [phase, setPhase] = useState<
+    "closed" | "opening" | "revealing" | "open"
+  >("closed");
+  const film = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const track = useRef<HTMLAudioElement>(null);
@@ -134,16 +138,36 @@ export default function Invitation({ music, rsvp }: Props) {
       heading.current?.focus({ preventScroll: true });
       return;
     }
-    if (phase === "opening") {
+    if (phase === "revealing") {
       const timer = setTimeout(
         () => setPhase("open"),
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? 0
-          : 2000,
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 450,
       );
       return () => clearTimeout(timer);
     }
+    if (phase !== "opening") return;
+    // Uma conexão travada também precisa liberar o convite, mesmo sem evento de erro.
+    const video = film.current!;
+    let lastTime = video.currentTime;
+    const watchdog = setInterval(() => {
+      if (!document.hidden && video.currentTime === lastTime) reveal();
+      lastTime = video.currentTime;
+    }, 8000);
+    return () => clearInterval(watchdog);
   }, [phase]);
+
+  function reveal() {
+    setPhase((current) => (current === "opening" ? "revealing" : current));
+  }
+
+  function openEnvelope() {
+    const video = film.current;
+    play();
+    setPhase("opening");
+    if (!video || video.error) return reveal();
+    video.muted = true;
+    void video.play().catch(reveal);
+  }
 
   function play() {
     const audio = track.current;
@@ -190,7 +214,7 @@ export default function Invitation({ music, rsvp }: Props) {
             onPause={() => setPlaying(false)}
             onError={() => setFailed(true)}
           />
-          {phase !== "closed" && (
+          {phase === "open" && (
             <button
               className={s.music}
               aria-label={playing ? "Pausar música" : "Tocar música"}
@@ -202,28 +226,43 @@ export default function Invitation({ music, rsvp }: Props) {
         </>
       )}
       {phase !== "open" && (
-        <div className={s.envelope} data-opening={phase === "opening"}>
-          <Image
-            src={folder + "envelope.webp"}
-            alt=""
-            fill
-            preload
-            unoptimized
+        <div className={s.envelope} data-phase={phase}>
+          <video
+            ref={film}
+            src={folder + "abertura.mp4"}
+            poster={folder + "envelope.webp"}
+            preload="auto"
+            muted
+            playsInline
+            disablePictureInPicture
+            aria-hidden="true"
+            onEnded={reveal}
+            onError={reveal}
           />
-          <Image src={folder + "aberto.webp"} alt="" fill preload unoptimized />
-          <span>{couple}</span>
+          <div className={s.inscription}>
+            <div className={s.names}>
+              {bride} <span>&amp;</span> {groom}
+            </div>
+            <time dateTime={`${year}-${month}-${day}`}>
+              {dateLabel.replaceAll("/", " · ")}
+            </time>
+          </div>
           <button
-            disabled={phase === "opening"}
-            onClick={() => {
-              play();
-              setPhase("opening");
-            }}
+            type="button"
+            disabled={phase !== "closed"}
+            onClick={openEnvelope}
           >
-            {wedding.sealHint}
+            <span className={s.hint}>
+              <Pointer aria-hidden="true" strokeWidth={1.5} />
+              {wedding.sealHint}
+            </span>
           </button>
         </div>
       )}
-      <div className={s.paper} inert={phase !== "open"}>
+      <div
+        className={s.paper}
+        inert={phase === "closed" || phase === "opening"}
+      >
         <header className={s.cover}>
           <Monogram />
           <h1 ref={heading} tabIndex={-1}>
@@ -241,7 +280,7 @@ export default function Invitation({ music, rsvp }: Props) {
             unoptimized
           />
           <p>{wedding.caption}</p>
-          {phase === "open" && <Countdown />}
+          {(phase === "revealing" || phase === "open") && <Countdown />}
         </header>
         <section className={s.story}>
           <h2>Nossa história</h2>

@@ -79,7 +79,7 @@ export default function Response({
           : field === "message"
             ? "Reduza a mensagem para incluir também a informação do presente (limite total de 1.000 caracteres)."
             : field === "giftId" || field === "giftChoice"
-              ? "Escolha um presente da lista ou selecione escolher depois / não vou presentear."
+              ? "Escolha um presente da lista ou selecione “Vou escolher depois”."
               : "Informe o nome de cada convidado, com pelo menos duas letras e sem números.",
       );
     }
@@ -260,7 +260,7 @@ export default function Response({
                 </p>
                 <div className={s.steppers}>
                   {stepper("Adultos", adults, setAdults, 1)}
-                  {stepper("Crianças", children, setChildren, 0)}
+                  {stepper("Crianças até 10 anos", children, setChildren, 0)}
                 </div>
                 {Array.from({ length: adults - 1 }, (_, i) => (
                   <label key={`a${i}`}>
@@ -302,11 +302,13 @@ export default function Response({
                 );
               }}
             >
-              {Object.entries(giftChoices).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
+              {Object.entries(giftChoices)
+                .filter(([value]) => value !== "none")
+                .map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
             </select>
             {(giftChoice === "planned" || giftChoice === "given") && (
               <>
