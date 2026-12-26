@@ -1,0 +1,469 @@
+.invitation {
+  min-height: 100svh;
+  --green: #46543b;
+  --gold: #c4a16a;
+  --ivory: #f7f3ea;
+  --rsvp-primary: var(--green);
+  --rsvp-accent: var(--gold);
+  background: #e5e7de;
+  color: #46543b;
+  font:
+    500 16px/1.5 "Montserrat Variable",
+    sans-serif;
+  text-align: center;
+  --script: "Great Vibes", cursive;
+}
+.invitation [inert] {
+  display: none;
+}
+.invitation:has(.envelope) {
+  height: 100dvh;
+  background: var(--ivory) url(/convites/franciele-e-maycon/papel.webp) center /
+    cover;
+}
+
+.paper {
+  width: min(100%, 1020px);
+  margin: auto;
+  background: var(--ivory);
+  overflow: clip;
+}
+.envelope,
+.cover,
+.closing,
+.paper section {
+  position: relative;
+  margin: auto;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.cover,
+.closing,
+.paper .rings {
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      #f7f3eaee 18%,
+      #f7f3ea9e 40% 60%,
+      #f7f3eaee 82%,
+      transparent 100%
+    ),
+    #f7f3ea url(/convites/franciele-e-maycon/papel.webp) center / 100% 100%;
+}
+.envelope {
+  width: min(100%, 63dvh);
+  height: 100dvh;
+  box-shadow: 0 0 45px #51350721;
+  overflow: hidden;
+}
+.envelope img {
+  object-fit: cover;
+  object-position: center 53%;
+}
+.envelope img + img,
+.envelope span {
+  opacity: 0;
+  transition: opacity 0.65s;
+}
+.envelope span {
+  position: absolute;
+  top: 49%;
+  transform: translateY(-50%);
+  width: 62%;
+  font: min(14vw, 8svh)/1.2 var(--script);
+}
+.envelope button {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: start center;
+  padding-top: 66dvh;
+  font-size: clamp(13px, 1.8svh, 17px);
+  font-weight: 600;
+  color: #473620;
+  text-shadow: 0 1px 4px #fff;
+}
+.envelope button::before {
+  content: "";
+  position: absolute;
+  top: 53%;
+  width: min(34vw, 17dvh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 22px 5px #f8cf77;
+  transform: translateY(-50%);
+  animation: pulse 1.9s ease-in-out infinite alternate;
+}
+.envelope[data-opening="true"] img + img,
+.envelope[data-opening="true"] span {
+  opacity: 1;
+}
+.envelope[data-opening="true"] span {
+  transition-delay: 0.4s;
+}
+.envelope[data-opening="true"] button {
+  opacity: 0;
+}
+.envelope[data-opening="true"] {
+  animation: reveal 2s ease-in forwards;
+}
+@keyframes pulse {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+@keyframes reveal {
+  65% {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+.invitation:has(.envelope) {
+  overflow: clip;
+}
+.cover,
+.closing {
+  gap: 16px;
+  padding: 108px 18px 125px;
+}
+.mark {
+  width: clamp(86px, 14svh, 126px);
+  height: auto;
+}
+.cover h1,
+.closing strong {
+  font: 400 clamp(36px, 11.3vw, 76px)/1.2 var(--script);
+  text-wrap: balance;
+}
+.cover p,
+.closing p {
+  font: italic 500 clamp(23px, 5vw, 30px)/1.2 var(--serif);
+}
+.portrait,
+.sunset {
+  width: min(82%, 35svh, 340px);
+  height: auto;
+  border-radius: 50% 50% 3px 3px / 38% 38% 3px 3px;
+  padding: 6px;
+  border: 1px solid #c4a16a;
+}
+.sunset {
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  object-position: 50% 34%;
+}
+.closing .mark {
+  width: 84px;
+}
+.closing a {
+  font-size: 12px;
+  letter-spacing: 0.13em;
+  padding: 12px;
+}
+.cover h1:focus {
+  outline: none;
+}
+.cover time {
+  font-size: 15px;
+  letter-spacing: 0.22em;
+  font-weight: 600;
+}
+.countdown {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+  font-size: clamp(9px, 2.6vw, 12px);
+  letter-spacing: 0.04em;
+}
+.countdown div {
+  width: clamp(68px, 18vw, 104px);
+}
+.countdown div + div {
+  border-left: 1px solid var(--gold);
+}
+.countdown b {
+  display: block;
+  font: 600 36px/1 var(--serif);
+  margin-bottom: 6px;
+}
+.paper section {
+  gap: 24px;
+  min-height: auto;
+  padding: clamp(65px, 10vw, 108px) 6%;
+}
+.paper h2 {
+  font: 500 clamp(38px, 8.6vw, 60px)/1 var(--serif);
+  text-wrap: balance;
+}
+.paper h2::after {
+  content: "";
+  display: block;
+  width: 68px;
+  margin: 23px auto 0;
+  border-bottom: 1px solid var(--gold);
+}
+.paper blockquote,
+.story p,
+.venue h3 {
+  font: italic 500 clamp(26px, 5vw, 37px)/1.2 var(--serif);
+  max-width: 28ch;
+  text-wrap: balance;
+}
+.paper .story {
+  color: var(--ivory);
+  background: var(--green);
+  gap: 36px;
+}
+.story div {
+  width: min(94%, 630px);
+  display: flex;
+  align-items: flex-start;
+  padding-bottom: 6%;
+}
+.story img {
+  width: 55%;
+  height: auto;
+  border: 5px solid var(--ivory);
+  transform: rotate(-5deg);
+}
+.story img + img {
+  width: 51%;
+  margin: 17% 0 0 -6%;
+  transform: rotate(5deg);
+}
+.rings img {
+  width: min(74%, 330px);
+  height: auto;
+}
+.paper .rings {
+  padding-block: clamp(115px, 19vw, 205px);
+}
+.rings cite {
+  font-size: 13px;
+  font-style: normal;
+  letter-spacing: 0.11em;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: min(100%, 785px);
+}
+.gallery img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 4/3;
+}
+.gallery img:first-child {
+  grid-column: 1/-1;
+  aspect-ratio: 16/9;
+}
+.paper .gift {
+  background: #e3e8d9;
+  gap: 16px;
+  padding: 128px 9% 54px;
+  isolation: isolate;
+}
+.gift img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(39%, 200px);
+  height: auto;
+  z-index: -1;
+}
+.gift p,
+.venue p {
+  max-width: 44ch;
+  font-size: 15px;
+  line-height: 1.85;
+  text-wrap: balance;
+}
+.gift strong {
+  font: 600 30px/1.1 var(--serif);
+  user-select: all;
+}
+.gift small {
+  min-height: 2em;
+}
+.paper :global(.btn) {
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 32px;
+  padding-inline: 25px;
+}
+.paper :global(.btn):hover {
+  background: #34422a;
+}
+.paper :global(.btn):active {
+  transform: scale(0.98);
+}
+.paper :global(dialog) {
+  text-align: left;
+  font-size: 14px;
+}
+.paper :global(dialog) h2 {
+  font: 600 32px/1.1 var(--serif);
+}
+.paper :global(dialog) h2::after {
+  display: none;
+}
+@media (min-width: 720px) {
+  .paper {
+    box-shadow: 0 0 45px #51350712;
+  }
+  .cover,
+  .closing,
+  .paper .rings {
+    background: var(--ivory);
+    isolation: isolate;
+  }
+  .cover::before,
+  .closing::before,
+  .paper .rings::before,
+  .cover::after,
+  .closing::after,
+  .paper .rings::after {
+    position: absolute;
+    content: "";
+    width: 32%;
+    aspect-ratio: 1;
+    z-index: -1;
+    background: url(/convites/franciele-e-maycon/flores.webp) left top / contain
+      no-repeat;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+  .cover::after,
+  .closing::after,
+  .paper .rings::after {
+    inset: auto 0 0 auto;
+    transform: rotate(180deg);
+  }
+  .cover {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto auto auto;
+    align-content: center;
+    justify-items: center;
+    gap: 18px 3%;
+    padding: 130px 7%;
+  }
+  .cover .portrait {
+    grid-column: 2;
+    grid-row: 1 / 6;
+    width: 94%;
+    max-width: 395px;
+  }
+  .cover h1,
+  .closing strong {
+    max-width: 8em;
+    font-size: clamp(62px, 7vw, 82px);
+  }
+  .cover h1 {
+    max-width: 5em;
+  }
+  .cover p {
+    font-size: clamp(22px, 2.7vw, 30px);
+  }
+  .countdown div {
+    width: clamp(74px, 10vw, 96px);
+  }
+  .closing {
+    padding-block: 150px;
+  }
+  .paper .gift {
+    padding-top: 94px;
+  }
+  .gallery {
+    grid-template-columns: 2fr 1fr;
+  }
+  .gallery img:first-child {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    aspect-ratio: 4/3;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gift img {
+    transform-origin: left top;
+    animation: sway 6s ease-in-out infinite alternate;
+  }
+  @supports (animation-timeline: view()) {
+    .paper section > :is(h2, blockquote, div:not(:has(dialog)), img),
+    .closing > img {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+    .story img {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes sway {
+  to {
+    transform: rotate(2deg);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes drift {
+  from {
+    translate: 0 9px;
+  }
+  to {
+    translate: 0 -9px;
+  }
+}
+.music {
+  position: fixed;
+  z-index: 2;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  right: max(10px, calc(50% - 488px));
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #46543b;
+  color: #fff9e9;
+  border: 1px solid #c4a16a;
+  box-shadow: 0 3px 14px #30281324;
+}
+.music:active {
+  transform: scale(0.94);
+}
+@media (prefers-reduced-motion: reduce) {
+  .envelope button::before,
+  .envelope[data-opening="true"] {
+    animation: none;
+  }
+  .envelope img + img,
+  .envelope span,
+  .music {
+    transition: none;
+  }
+}
