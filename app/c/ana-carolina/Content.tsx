@@ -26,17 +26,17 @@ const icons = {
 };
 export default function Content({
   info,
-  id = "",
-  limit = event.groupLimit,
+  whatsapp,
   preview = false,
-  closed = false,
 }: {
   info: DetailsView;
-  id?: string;
-  limit?: number;
+  whatsapp?: string;
   preview?: boolean;
-  closed?: boolean;
 }) {
+  const confirmation = whatsapp
+    ? `https://wa.me/${whatsapp}?text=` +
+      encodeURIComponent("Olá! Confirmo minha presença nos 15 anos da Ana Carolina.")
+    : undefined;
   return (
     <>
       <a className={s.skip} href="#presenca-ana">
@@ -53,7 +53,7 @@ export default function Content({
         <nav aria-label="Navegação do convite">
           <a href="#celebracao-ana">A celebração</a>
           <a href="#presentes-ana">Presentes</a>
-          <a href="#presenca-ana">
+          <a href={confirmation ?? "#presenca-ana"}>
             Sua presença <ArrowUpRight size={14} aria-hidden />
           </a>
         </nav>
@@ -79,7 +79,7 @@ export default function Content({
             <p className={s.heroDate}>
               {info.dateLabel} <span>·</span> {info.time}
             </p>
-            <a href="#presenca-ana" className={s.button}>
+            <a href={confirmation ?? "#presenca-ana"} className={s.button}>
               Confirmar presença <ArrowUpRight size={17} aria-hidden />
             </a>
           </div>
@@ -285,17 +285,12 @@ export default function Content({
             <h2 id="response-title">Você faz parte deste sonho</h2>
             <p>Espero você para tornar essa noite ainda mais inesquecível.</p>
             <div className={s.responseButton}>
-              {closed ? (
-                <p role="status">
-                  As confirmações de presença ainda não estão disponíveis.
-                </p>
+              {confirmation ? (
+                <a className={s.button} href={confirmation}>
+                  Confirmar pelo WhatsApp <ArrowUpRight size={17} aria-hidden />
+                </a>
               ) : (
-                <RSVP
-                  id={id}
-                  slug={event.slug}
-                  limit={limit}
-                  preview={preview}
-                />
+                <RSVP id="" slug={event.slug} limit={event.groupLimit} preview />
               )}
             </div>
             <Ornament />

@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 export function music() {
   for (const ext of ["mp3", "m4a", "ogg"]) {
     const path = `/convites/ana-carolina/musica.${ext}`;
-    if (existsSync("public" + path)) return path;
+    if (existsSync("public" + path)) return path + "?v=20261226";
   }
   return null;
 }

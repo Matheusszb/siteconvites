@@ -1,6 +1,6 @@
 import "@fontsource/great-vibes/latin-400.css";
 import { invitation } from "@/app/invitation/public";
-import { accepting, site } from "@/lib/model";
+import { site } from "@/lib/model";
 import { event, presentation } from "./details";
 import { music, opening } from "./media";
 import Experience from "./Experience";
@@ -15,7 +15,7 @@ export const viewport = {
 export const metadata = {
   title: { absolute: "Ana Carolina · 15 anos | MTS Arts" },
   description:
-    "Uma noite de encanto, sonhos e magia. Celebre os 15 anos da Ana Carolina em 24 de abril de 2027, às 21h, em Bangu, Rio de Janeiro.",
+    "Uma noite de encanto, sonhos e magia. Celebre os 15 anos da Ana Carolina em 24 de abril de 2027, às 20h30, em Bangu, Rio de Janeiro.",
   alternates: { canonical: `${site}/c/${event.slug}` },
   robots: { index: false, follow: false },
   openGraph: {
@@ -44,9 +44,7 @@ export default async function Page({
     <Experience music={music()} opening={opening()}>
       <Content
         info={presentation(row)}
-        id={row.id}
-        limit={row.per_group}
-        closed={!accepting(row)}
+        whatsapp={event.whatsapp}
         preview={preview}
       />
     </Experience>

@@ -21,7 +21,7 @@ export default async function Preview() {
   const { data, error } = ready
     ? await service()
         .from("events")
-        .select("starts_at,venue,address,per_group")
+        .select("starts_at,venue,address")
         .eq("slug", event.slug)
         .maybeSingle()
     : { data: null, error: null };
@@ -30,7 +30,7 @@ export default async function Preview() {
     <Experience music={music()} opening={opening()}>
       <Content
         info={presentation(data ?? undefined)}
-        limit={data?.per_group ?? event.groupLimit}
+        whatsapp={event.whatsapp}
         preview
       />
     </Experience>

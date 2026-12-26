@@ -38,7 +38,7 @@ for (const width of [360, 390, 768, 1440]) {
     await expect(page.locator("time")).toHaveText("24 de abril de 2027");
     await expect(
       page.getByText("sábado", { exact: false }).first(),
-    ).toContainText("21h");
+    ).toContainText("20:30");
     const directions = page.getByRole("link", { name: "Como chegar" });
     const href = await directions.getAttribute("href");
     expect(new URL(href!).searchParams.get("query")).toContain(
@@ -83,29 +83,12 @@ for (const width of [360, 390, 768, 1440]) {
     await expect(
       page.getByRole("button", { name: "Copiar chave Pix", exact: true }),
     ).toBeVisible();
-    await page
-      .getByRole("button", { name: "Confirmar Presença", exact: true })
-      .click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
-    await dialog
-      .getByRole("button", { name: "Confirmar", exact: true })
-      .click();
-    await expect(dialog.getByRole("alert")).toContainText("seu nome");
-    await dialog.getByLabel("Seu nome completo").fill("Maria Silva");
-    await dialog.getByRole("button", { name: "Aumentar", exact: true }).click();
-    await dialog
-      .getByLabel("Nome completo do acompanhante 1")
-      .fill("João Silva");
-    await dialog.getByLabel(/Seu telefone/).fill("21988887777");
-    await dialog
-      .getByRole("button", { name: "Confirmar", exact: true })
-      .click();
-    await expect(dialog.getByRole("alert")).toHaveText(
-      "Prévia sem gravação. Nenhuma confirmação foi enviada.",
-    );
-    await page.keyboard.press("Escape");
-    await expect(dialog).not.toBeVisible();
+    for (const name of ["Confirmar presença", "Confirmar pelo WhatsApp"]) {
+      const link = page.getByRole("link", { name, exact: true });
+      const target = new URL((await link.getAttribute("href"))!);
+      expect(target.origin + target.pathname).toBe("https://wa.me/5521997697320");
+      expect(target.searchParams.get("text")).toContain("Ana Carolina");
+    }
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -146,7 +129,7 @@ test("envelope completa a animação e agenda exporta o instante correto", async
   const file = await download;
   expect(file.suggestedFilename()).toBe("ana-carolina-15-anos.ics");
   const value = await readFile((await file.path())!, "utf8");
-  expect(value).toContain("DTSTART:20270425T000000Z");
+  expect(value).toContain("DTSTART:20270424T233000Z");
   await page.getByRole("button", { name: "Pausar efeitos" }).click();
   await expect(
     page.getByRole("button", { name: "Retomar efeitos" }),

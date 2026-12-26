@@ -4,7 +4,7 @@ export const event = {
   slug: "ana-carolina",
   name: "Ana Carolina",
   age: 15,
-  starts_at: "2027-04-24T21:00:00-03:00",
+  starts_at: "2027-04-24T20:30:00-03:00",
   venue: "Av. de Santa Cruz, 5656",
   address: "Bangu — Rio de Janeiro/RJ",
   whatsapp: "5521997697320",
