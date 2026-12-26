@@ -24,7 +24,7 @@ export default function GiftPix({ pix }: { pix: string }) {
   return (
     <div className={s.pixGift}>
       <div>
-        <span>Presente em Pix</span>
+        <span>Chave Pix para presentes</span>
         <strong>{pix}</strong>
       </div>
       <button

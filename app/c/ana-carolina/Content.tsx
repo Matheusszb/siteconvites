@@ -246,6 +246,7 @@ export default function Content({
             <Art name="coroa" className={s.giftCrown} />
           </div>
           <div className={s.giftList}>
+            <GiftPix pix="16872374764" />
             {gifts.map((category, index) => {
               const Icon = icons[category.icon];
               return (
@@ -270,7 +271,6 @@ export default function Content({
                 </details>
               );
             })}
-            <GiftPix pix="16872374764" />
           </div>
         </section>
 

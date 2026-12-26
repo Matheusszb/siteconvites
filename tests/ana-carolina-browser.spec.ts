@@ -80,9 +80,10 @@ for (const width of [360, 390, 768, 1440]) {
       ),
     ).toBeVisible();
     await expect(page.getByText("16872374764", { exact: true })).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Copiar chave Pix", exact: true }),
-    ).toBeVisible();
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+    await page.getByRole("button", { name: "Copiar chave Pix" }).click();
+    await expect(page.getByText("Chave copiada!")).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("16872374764");
     for (const name of ["Confirmar presença", "Confirmar pelo WhatsApp"]) {
       const link = page.getByRole("link", { name, exact: true });
       const target = new URL((await link.getAttribute("href"))!);

@@ -490,9 +490,6 @@
   width: 175px;
   margin: 30px auto 0;
 }
-.giftList {
-  border-top: 1px solid var(--gold);
-}
 .giftCategory {
   border-bottom: 1px solid var(--gold);
 }
@@ -542,7 +539,7 @@
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 16px;
-  margin-top: 24px;
+  margin-bottom: 24px;
   padding: 22px;
   border: 1px solid var(--fine);
   background: #fffaf5;
