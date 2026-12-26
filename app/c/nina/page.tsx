@@ -20,10 +20,10 @@ export const metadata = {
     locale: "pt_BR",
     images: [
       {
-        url: `${site}${media}/compartilhamento.jpg`,
+        url: `${site}${media}/compartilhamento.jpg?v=2`,
         width: 1200,
         height: 630,
-        alt: "Convite da Nina em Santorini",
+        alt: "15 anos de Nina Grohmann em 27 de fevereiro de 2027, com flores pink e globos espelhados sobre o mar Egeu",
       },
     ],
   },

@@ -70,7 +70,7 @@ export default function Opening({ children }: { children: ReactNode }) {
           <div className={s.frame}>
             <video
               ref={film}
-              src={media + "/abertura.mp4"}
+              src={media + "/abertura.mp4?v=2"}
               preload="auto"
               playsInline
               muted
