@@ -121,9 +121,15 @@ test("envelope completa a animação e agenda exporta o instante correto", async
   await expect(
     page.getByRole("button", { name: "Pular abertura" }),
   ).toBeVisible();
+  const film = await page.locator("video").evaluateHandle((video: HTMLVideoElement) => video);
+  await expect
+    .poll(() => film.evaluate((video) => video.currentTime), { timeout: 7000 })
+    .toBeGreaterThan(3);
+  await expect(page.locator('[data-film="true"]')).toHaveCSS("opacity", "1");
   await expect(
     page.getByRole("heading", { name: "Ana Carolina", exact: true }),
   ).toBeFocused({ timeout: 10000 });
+  expect(await film.evaluate((video) => video.ended)).toBe(true);
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Salvar na agenda" }).click();

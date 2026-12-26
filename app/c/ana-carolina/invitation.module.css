@@ -1086,7 +1086,7 @@
   opacity: 0;
   transition: opacity 0.6s;
 }
-.opening[data-phase="opening"] {
+.opening[data-film="false"][data-phase="opening"] {
   animation: openingFade 2.65s ease forwards;
 }
 .page[data-open="true"] .content {
