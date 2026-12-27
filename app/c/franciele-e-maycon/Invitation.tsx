@@ -229,7 +229,7 @@ export default function Invitation({ music, rsvp }: Props) {
         <div className={s.envelope} data-phase={phase}>
           <video
             ref={film}
-            src={folder + "abertura.mp4"}
+            src={folder + "abertura.mp4?v=lacre"}
             poster={folder + "envelope.webp"}
             preload="auto"
             muted
@@ -273,7 +273,8 @@ export default function Invitation({ music, rsvp }: Props) {
           </time>
           <Image
             className={s.portrait}
-            src={folder + "jardim.webp"}
+            src={folder + "jardim.webp?v=montanhas"}
+            preload
             width={864}
             height={1152}
             alt="Franciele e Maycon com as montanhas ao fundo"
