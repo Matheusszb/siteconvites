@@ -316,6 +316,15 @@
   line-height: 1.45;
   margin-bottom: 7cqw;
 }
+.map {
+  display: block;
+  width: 84%;
+  height: clamp(200px, 54cqw, 270px);
+  margin: 0 auto 6cqw;
+  border: 1px solid var(--blue);
+  border-radius: 14px;
+  background: var(--paper);
+}
 .details a,
 .party :global(.btn) {
   display: inline-flex;

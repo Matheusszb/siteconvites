@@ -24,14 +24,24 @@ export function presentation(row: Pick<EventRow, "venue" | "address"> = event) {
     /^https:\/\/(maps\.app\.goo\.gl|www\.google\.com\/maps)\//i.test(
       row.address,
     );
+  const street =
+    row.address === event.address
+      ? "Rua Paes de Linhares, 898, Vila Fiori, Sorocaba - SP"
+      : mapsLink
+        ? ""
+        : row.address;
+  const mapQuery = encodeURIComponent(
+    [row.venue, street].filter(Boolean).join(", "),
+  );
   return {
+    mapEmbed:
+      "https://maps.google.com/maps?hl=pt-BR&z=16&output=embed&q=" + mapQuery,
     start: event.starts_at,
     date: format({ dateStyle: "long" }),
     time: format({ timeStyle: "short" }).replace(":00", "h"),
     venue: event.venue,
     map: mapsLink
       ? row.address
-      : "https://www.google.com/maps/search/?api=1&query=" +
-        encodeURIComponent([row.venue, row.address].filter(Boolean).join(", ")),
+      : "https://www.google.com/maps/search/?api=1&query=" + mapQuery,
   };
 }

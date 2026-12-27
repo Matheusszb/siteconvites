@@ -80,6 +80,13 @@ export default function Invitation({ row, preview, closed }: Props) {
           <dt>Horário</dt>
           <dd>{info.time}</dd>
         </dl>
+        <iframe
+          className={s.map}
+          title={`Mapa de ${info.venue}`}
+          src={info.mapEmbed}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+        />
         <a href={info.map} target="_blank" rel="noopener noreferrer">
           <Navigation size={17} aria-hidden />
           Como chegar
