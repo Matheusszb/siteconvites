@@ -28,8 +28,7 @@
   height: 100dvh;
   overflow: hidden;
 }
-.content,
-.intro {
+.content {
   width: min(100%, max(480px, 64svh));
   margin: auto;
   box-shadow: 0 0 50px #30598219;
@@ -44,85 +43,66 @@
   overflow: hidden;
 }
 .intro {
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
   position: fixed;
   inset: 0;
   z-index: 2;
-  pointer-events: none;
-  transition: opacity 0.6s;
+  background: #2459a3;
+  transition: opacity 0.75s ease;
 }
 .intro[inert] {
   opacity: 0;
+  pointer-events: none;
 }
-.seal {
+.intro::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    left top / calc(50% + 1px) 100% no-repeat url(/convites/nina/papel.webp),
+    right top / 50% 100% no-repeat url(/convites/nina/papel.webp);
+}
+.frame {
+  position: relative;
+  height: 100dvh;
+  width: 56.25dvh;
+  box-shadow:
+    0 0 60px #001d553b,
+    0 0 0 4px white,
+    0 0 0 5px #164bb5;
+}
+.frame video,
+.seal,
+.seal img {
   position: absolute;
   inset: 0;
   width: 100%;
-  pointer-events: auto;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 4cqw;
-  padding-top: 76cqw;
-  background: linear-gradient(transparent 36%, #faf6f5aa 72%, #faf6f5cc);
-  perspective: 900px;
+  height: 100%;
+  object-fit: cover;
 }
-.seal:disabled {
-  opacity: 1;
-  pointer-events: none;
+.seal {
+  cursor: pointer;
 }
 .seal:focus-visible {
   outline-offset: -6px;
+  outline-color: white;
 }
-.envelope {
-  position: relative;
-  width: 51cqw;
-  aspect-ratio: 1.65;
-  background: var(--blue);
-  box-shadow: 0 2cqw 5cqw #30598240;
-}
-.envelope::after,
-.flap,
-.letter {
-  content: "";
+.pulse {
   position: absolute;
-  inset: 0;
-}
-.letter {
-  inset: 4% 4% 0;
-  padding: 2cqw;
-  background: var(--paper);
-  outline: 1px solid var(--gold);
-  outline-offset: -5px;
-  font: 12cqw/1.4 var(--script);
-}
-.envelope::after {
-  background:
-    linear-gradient(32deg, #a8bfd6 49.6%, transparent 50%),
-    linear-gradient(-32deg, #b4cbe0 49.6%, transparent 50%),
-    linear-gradient(90deg, #91acca, #a6bfd9);
-  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
-}
-.flap {
-  background: linear-gradient(#b7cce0, #90afce);
-  clip-path: polygon(0 0, 100% 0, 50% 59%);
-  transform-origin: top;
-  z-index: 1;
-}
-.monogram {
-  position: absolute;
-  top: 54%;
+  top: 56.25%;
   left: 50%;
-  translate: -50% -50%;
-  z-index: 2;
+  width: 21.5%;
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--paper);
-  outline: 1px solid var(--gold);
-  outline-offset: -4px;
-  width: 11cqw;
-  box-shadow: 0 2px 7px #30598255;
-  padding-top: 1cqw;
-  height: 11cqw;
-  font: 7cqw/11cqw var(--script);
+  translate: -50% -50%;
+  box-shadow: 0 0 0 1px #164bb566;
+  animation: pulse 2.4s ease-out infinite;
 }
 .touch,
 .skip,
@@ -131,30 +111,41 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  min-height: 44px;
+  border-radius: 99px;
+  background: #fffefb;
+  box-shadow: 0 4px 18px #00275c30;
+  color: #092e77;
+  font: 650 1rem/1.5 "Manrope Variable", sans-serif;
 }
 .touch {
-  font-size: max(14px, 3.2cqw);
-  letter-spacing: 0.05em;
+  position: absolute;
+  left: 50%;
+  top: 82%;
+  translate: -50% -50%;
+  padding: 14px 25px;
+  white-space: nowrap;
+  font-size: 14px;
+  letter-spacing: 0.025em;
+  transition: transform 0.25s;
 }
-.skip,
-.sound {
+.seal:hover .touch {
+  transform: translateY(-3px);
+}
+.sound,
+.skip {
   position: fixed;
   z-index: 3;
-  right: max(14px, env(safe-area-inset-right));
-  background: var(--paper) url(/convites/nina/mar.webp) bottom center / 100%
-    auto no-repeat;
-  border-radius: 99px;
-  box-shadow: 0 2px 12px #30598220;
-  pointer-events: auto;
+  right: max(16px, env(safe-area-inset-right));
+  background: #fffffff0;
+  min-height: 44px;
 }
 .sound {
-  top: max(14px, env(safe-area-inset-top));
+  top: max(16px, env(safe-area-inset-top));
   width: 44px;
 }
 .skip {
   bottom: max(18px, env(safe-area-inset-bottom));
-  font-size: 14px;
+  font-size: 13px;
   padding: 0 16px;
 }
 .scene,
@@ -404,29 +395,12 @@
     object-position: 35% bottom;
   }
 }
-@media (max-height: 640px) and (min-aspect-ratio: 3/4) {
-  .content[inert] {
-    visibility: hidden;
+@keyframes pulse {
+  from {
+    box-shadow: 0 0 0 0 #164bb580;
   }
-  .seal {
-    padding-top: 0;
-    background: var(--paper) url(/convites/nina/mar.webp) bottom center / 100%
-      auto no-repeat;
-  }
-  .envelope {
-    width: min(48cqw, 64svh);
-  }
-}
-@keyframes unfold {
-  50%,
-  100% {
-    transform: rotateX(180deg);
-    z-index: 0;
-  }
-}
-@keyframes lift {
   to {
-    transform: translateY(-85%);
+    box-shadow: 0 0 0 2dvh #164bb500;
   }
 }
 @keyframes reveal {
@@ -436,17 +410,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .seal:disabled .flap {
-    animation: unfold 1.8s ease both;
-  }
-  .seal:disabled .letter {
-    animation: lift 1s 0.85s ease both;
-  }
-  .seal:disabled .monogram,
-  .seal:disabled .touch {
-    opacity: 0;
-    transition: opacity 0.35s;
-  }
   @supports (animation-timeline: view()) {
     .paper p,
     .timer,
@@ -460,6 +423,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
   .intro {
     transition: none;
   }

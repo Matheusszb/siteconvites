@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ChevronRight, Pointer, Volume2, VolumeX } from "lucide-react";
 import { media } from "./details";
 import s from "./nina.module.css";
@@ -11,12 +11,14 @@ export default function Opening({ children }: { children: ReactNode }) {
   const [failed, setFailed] = useState(false);
   const [finished, setFinished] = useState(false);
   const started = useRef(false);
+  const film = useRef<HTMLVideoElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const skip = useRef<HTMLButtonElement>(null);
 
   function enter() {
     if (!started.current) return;
+    film.current?.pause();
     setPhase("open");
     requestAnimationFrame(() =>
       content.current?.focus({ preventScroll: true }),
@@ -31,19 +33,19 @@ export default function Opening({ children }: { children: ReactNode }) {
     if (started.current) return;
     started.current = true;
     playMusic();
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const video = film.current;
+    if (
+      !video ||
+      video.error ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       enter();
       return;
     }
     setPhase("playing");
+    video.play().catch(enter);
     requestAnimationFrame(() => skip.current?.focus({ preventScroll: true }));
   }
-
-  useEffect(() => {
-    if (phase !== "playing") return;
-    const timeout = window.setTimeout(enter, 2300);
-    return () => window.clearTimeout(timeout);
-  }, [phase]);
 
   return (
     <main className={s.invite} data-phase={phase}>
@@ -65,22 +67,33 @@ export default function Opening({ children }: { children: ReactNode }) {
               setFinished(true);
           }}
         >
-          <button
-            type="button"
-            className={s.seal}
-            onClick={open}
-            disabled={phase !== "sealed"}
-          >
-            <span className={s.envelope} aria-hidden>
-              <span className={s.letter}>Nina</span>
-              <span className={s.flap} />
-              <span className={s.monogram}>N</span>
-            </span>
-            <span className={s.touch}>
-              <Pointer size={18} strokeWidth={1.5} aria-hidden />
-              Toque para abrir
-            </span>
-          </button>
+          <div className={s.frame}>
+            <video
+              ref={film}
+              src={media + "/abertura.mp4?v=2"}
+              preload="auto"
+              playsInline
+              muted
+              poster={media + "/envelope.webp"}
+              aria-hidden
+              onEnded={enter}
+              onError={enter}
+            />
+            {phase === "sealed" && (
+              <button type="button" className={s.seal} onClick={open}>
+                <img
+                  src={media + "/envelope.webp"}
+                  fetchPriority="high"
+                  alt="Envelope branco com lacre azul da Nina"
+                />
+                <span className={s.pulse} />
+                <span className={s.touch}>
+                  <Pointer size={18} strokeWidth={1.5} aria-hidden />
+                  Toque para abrir
+                </span>
+              </button>
+            )}
+          </div>
           {phase === "playing" && (
             <button ref={skip} className={s.skip} onClick={enter}>
               Pular abertura <ChevronRight size={16} />
