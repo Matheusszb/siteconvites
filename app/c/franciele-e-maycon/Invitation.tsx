@@ -274,9 +274,9 @@ export default function Invitation({ music, rsvp }: Props) {
           <Image
             className={s.portrait}
             src={folder + "jardim.webp"}
-            width={1000}
-            height={1333}
-            alt="Franciele e Maycon no jardim"
+            width={864}
+            height={1152}
+            alt="Franciele e Maycon com as montanhas ao fundo"
             unoptimized
           />
           <p>{wedding.caption}</p>
@@ -287,17 +287,10 @@ export default function Invitation({ music, rsvp }: Props) {
           <blockquote>“{wedding.story[0]}”</blockquote>
           <div>
             <Image
-              src={folder + "arco.webp"}
-              width={770}
-              height={1027}
-              alt="Os noivos sob o arco de flores"
-              unoptimized
-            />
-            <Image
-              src={folder + "festa.webp"}
-              width={700}
-              height={875}
-              alt="Os noivos na recepção"
+              src={folder + "parque.webp"}
+              width={864}
+              height={1152}
+              alt="Franciele e Maycon abraçados em um parque arborizado"
               unoptimized
             />
           </div>
@@ -306,9 +299,9 @@ export default function Invitation({ music, rsvp }: Props) {
         <section className={s.rings} aria-label="Nossas alianças">
           <Image
             src={folder + "aliancas.webp"}
-            width={800}
-            height={800}
-            alt="Alianças douradas na caixa original"
+            width={814}
+            height={529}
+            alt="Alianças de ouro, uma delas com detalhes florais e pedras"
             unoptimized
           />
           <blockquote>“{wedding.verse}”</blockquote>

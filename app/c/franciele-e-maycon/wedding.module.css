@@ -257,21 +257,14 @@
   gap: 36px;
 }
 .story div {
-  width: min(94%, 630px);
-  display: flex;
-  align-items: flex-start;
-  padding-bottom: 6%;
+  width: min(82%, 360px);
 }
 .story img {
-  width: 55%;
+  display: block;
+  width: 100%;
   height: auto;
   border: 5px solid var(--ivory);
-  transform: rotate(-5deg);
-}
-.story img + img {
-  width: 51%;
-  margin: 17% 0 0 -6%;
-  transform: rotate(5deg);
+  transform: rotate(-3deg);
 }
 .rings img {
   width: min(74%, 330px);
