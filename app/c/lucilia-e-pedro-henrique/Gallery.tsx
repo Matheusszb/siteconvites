@@ -93,7 +93,8 @@ export default function Gallery() {
               alt={photos[index].alt}
               width={photos[index].width}
               height={photos[index].height}
-              sizes="90vw"
+              loading="eager"
+              unoptimized
             />
           </div>
         )}

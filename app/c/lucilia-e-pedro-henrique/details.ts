@@ -38,17 +38,17 @@ export const wedding = {
   ceremony: {
     name: "Matriz Mãe de Deus",
     address: "Avenida João XXIII, nº 351",
-    district: "Bairro Centro",
-    city: "",
-    state: "",
+    district: "Mãe de Deus",
+    city: "Catalão",
+    state: "GO",
     coordinates: null,
   } as Place,
   reception: {
     name: "Casarão Eventos",
     address: "Rua 03, nº 11",
-    district: "Bairro Jardim Laranjeiras",
-    city: "",
-    state: "",
+    district: "Jardim Laranjeiras",
+    city: "Catalão",
+    state: "GO",
     coordinates: null,
   } as Place,
   story: [
@@ -63,12 +63,14 @@ export const mapPoint = (p: Place) =>
   p.coordinates
     ? `${p.coordinates.lat},${p.coordinates.lng}`
     : p.city && p.state
-      ? `${p.address}, ${p.district}, ${p.city}, ${p.state}`
+      ? `${p.name}, ${p.city} ${p.state}`
       : null;
-export const directions = (p: Place) =>
-  mapPoint(p)
-    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapPoint(p)!)}`
-    : null;
+export function directions(place: Place) {
+  const query = mapPoint(place);
+  if (!query) return null;
+  const params = new URLSearchParams({ api: "1", query });
+  return `https://www.google.com/maps/search/?${params}`;
+}
 export const routeBetween = (from: Place, to: Place) =>
   mapPoint(from) && mapPoint(to)
     ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(mapPoint(from)!)}&destination=${encodeURIComponent(mapPoint(to)!)}`

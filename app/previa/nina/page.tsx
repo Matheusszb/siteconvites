@@ -1,4 +1,3 @@
-import "@fontsource/great-vibes/latin-400.css";
 import { identity, ready, service } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { event } from "@/app/c/nina/details";
@@ -20,7 +19,7 @@ export default async function Preview() {
   const { data, error } = ready
     ? await service()
         .from("events")
-        .select("starts_at,venue,address,per_group")
+        .select("venue,address,per_group")
         .eq("slug", event.slug)
         .maybeSingle()
     : { data: null, error: null };

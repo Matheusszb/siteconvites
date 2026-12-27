@@ -20,6 +20,8 @@
     "@fontsource-variable/montserrat": "5.3.1",
     "@fontsource/cormorant-garamond": "5.3.1",
     "@fontsource/great-vibes": "5.3.1",
+    "@fontsource/libre-baskerville": "^6.0.1",
+    "@fontsource/mrs-saint-delafield": "^6.0.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.1",
     "botid": "1.5.15",

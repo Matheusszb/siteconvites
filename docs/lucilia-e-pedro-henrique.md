@@ -30,9 +30,9 @@ A escolha acompanha o formulário e pode ser alterada ali: vou presentear, já p
 
 ## Configuração pendente
 
-Edite `app/c/lucilia-e-pedro-henrique/details.ts` para cidade, estado, coordenadas, WhatsApp dos responsáveis, música, lista externa, imagem QR Pix e prazo de resposta. Os campos ainda não fornecidos ficam vazios. O horário está configurado em `-03:00`, seguindo o fuso padrão do projeto; confirme o fuso do local antes de publicar.
+Edite `app/c/lucilia-e-pedro-henrique/details.ts` para locais, WhatsApp dos responsáveis, música, lista externa, imagem QR Pix e prazo de resposta. Os campos ainda não fornecidos ficam vazios. O horário está configurado em `-03:00`, seguindo o fuso padrão do projeto; confirme o fuso do local antes de publicar.
 
-Mapas interativos OpenStreetMap aparecem apenas com coordenadas; links de rota Google Maps exigem coordenadas ou endereço com cidade e estado. Não existem marcadores aproximados nem links ambíguos para endereços incompletos. A chave Pix é `64999954519` e não é usada como WhatsApp. O botão de música aparece somente quando há arquivo configurado. O QR exige uma imagem válida fornecida pelos responsáveis, sem inventar recebedor. Presentes ficam acessíveis independentemente da resposta de presença.
+Os minimapas, os links do Google Maps e a rota da cerimônia à recepção usam o nome do local e a cidade em Catalão (GO). Coordenadas, quando preenchidas, têm prioridade. A chave Pix é `64999954519` e não é usada como WhatsApp. O botão de música aparece somente quando há arquivo configurado. O QR exige uma imagem válida fornecida pelos responsáveis, sem inventar recebedor. Presentes ficam acessíveis independentemente da resposta de presença.
 
 O prazo em configuração controla o texto do convite. O prazo efetivo e a abertura das confirmações são controlados pelo cadastro do evento no painel; mantenha os dois sincronizados ao definir um prazo.
 

@@ -102,19 +102,26 @@ test("a nova abertura completa mantém a trilha de Ana Laura e João Victor", ()
   ])
     assert.ok(existsSync("public" + file), file);
 });
-test("locais incompletos não geram mapas ou rotas ambíguas; fotos são apenas do casal", () => {
-  assert.equal(directions(wedding.ceremony), null);
-  assert.equal(routeBetween(wedding.ceremony, wedding.reception), null);
+test("os links e a rota identificam os locais em Catalão", () => {
+  const origin = "Matriz Mãe de Deus, Catalão GO";
+  const destination = "Casarão Eventos, Catalão GO";
+  const route = new URL(routeBetween(wedding.ceremony, wedding.reception)!);
+  assert.equal(route.searchParams.get("origin"), origin);
+  assert.equal(route.searchParams.get("destination"), destination);
+  const church = new URL(directions(wedding.ceremony)!);
+  const hall = new URL(directions(wedding.reception)!);
+  assert.equal(church.searchParams.get("query"), origin);
+  assert.equal(hall.searchParams.get("query"), destination);
+  const incomplete = { ...wedding.ceremony, city: "" };
+  assert.equal(directions(incomplete), null);
+  assert.equal(routeBetween(incomplete, wedding.reception), null);
+});
+test("fotos são apenas do casal e a data mantém o horário de Brasília", () => {
   assert.equal(wedding.whatsapp, "");
   assert.equal(photos.length, 8);
   assert.equal(
     new Date(wedding.startsAt).toISOString(),
     "2027-04-17T21:30:00.000Z",
-  );
-  const place = { ...wedding.ceremony, coordinates: { lat: -16, lng: -49 } };
-  assert.equal(
-    new URL(directions(place)!).searchParams.get("destination"),
-    "-16,-49",
   );
 });
 test("classificação deve acompanhar os nomes e recusa não inclui acompanhantes", () => {

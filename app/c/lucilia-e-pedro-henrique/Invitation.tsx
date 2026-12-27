@@ -26,6 +26,7 @@ import {
 import {
   asset,
   directions,
+  mapPoint,
   photos,
   routeBetween,
   wedding,
@@ -109,27 +110,15 @@ function Countdown({ at }: { at: string }) {
   );
 }
 function PlaceMap({ place, title }: { place: Place; title: string }) {
-  const p = place.coordinates;
-  if (!p)
-    return (
-      <p className={s.locationPending}>
-        <MapPin size={15} />
-        Localização completa em breve.
-      </p>
-    );
-  const bbox = [
-    p.lng - 0.008,
-    p.lat - 0.005,
-    p.lng + 0.008,
-    p.lat + 0.005,
-  ].join(",");
+  const point = mapPoint(place);
+  if (!point) return null;
   return (
     <iframe
       className={s.map}
       title={`Mapa da ${title.toLowerCase()}`}
       loading="lazy"
       referrerPolicy="no-referrer"
-      src={`https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${p.lat}%2C${p.lng}`}
+      src={`https://maps.google.com/maps?q=${encodeURIComponent(point)}&z=16&hl=pt-BR&output=embed`}
     />
   );
 }
@@ -429,12 +418,13 @@ export default function Invitation({
                   {directions(item.place) && (
                     <a
                       className={s.outline}
+                      aria-label={`Abrir no Google Maps — ${item.place.name}`}
                       href={directions(item.place)!}
                       target="_blank"
                       rel="noreferrer"
                     >
                       <MapPin size={16} />
-                      Como chegar
+                      Abrir no Google Maps
                       <ArrowUpRight size={15} />
                     </a>
                   )}

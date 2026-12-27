@@ -5,7 +5,7 @@ export const event = {
   title: "Nina Grohmann | 15 anos",
   hosts: "Nina Grohmann",
   kind: "15 anos",
-  starts_at: "2027-02-27T19:00:00-03:00",
+  starts_at: "2027-02-27T20:00:00-03:00",
   venue: "Essência Eventos",
   address: "https://maps.app.goo.gl/2uGWU1XzdTZyaJY79?g_st=awb",
   per_group: 20,
@@ -13,10 +13,8 @@ export const event = {
 
 export const media = `/convites/${event.slug}`;
 
-export function presentation(
-  row: Pick<EventRow, "starts_at" | "venue" | "address"> = event,
-) {
-  const start = new Date(row.starts_at);
+export function presentation(row: Pick<EventRow, "venue" | "address"> = event) {
+  const start = new Date(event.starts_at);
   const format = (options: Intl.DateTimeFormatOptions) =>
     start.toLocaleString("pt-BR", {
       timeZone: "America/Sao_Paulo",
@@ -27,11 +25,10 @@ export function presentation(
       row.address,
     );
   return {
-    start: row.starts_at,
+    start: event.starts_at,
     date: format({ dateStyle: "long" }),
     time: format({ timeStyle: "short" }).replace(":00", "h"),
-    venue: row.venue,
-    address: mapsLink ? "" : row.address,
+    venue: event.venue,
     map: mapsLink
       ? row.address
       : "https://www.google.com/maps/search/?api=1&query=" +

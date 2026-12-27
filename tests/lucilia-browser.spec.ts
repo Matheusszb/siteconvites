@@ -1,8 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { wedding } from "../app/c/lucilia-e-pedro-henrique/details";
-import { gifts, giftMoney } from "../lib/lucilia-gifts";
+import {
+  asset,
+  photos,
+  wedding,
+} from "../app/c/lucilia-e-pedro-henrique/details";
+import { gifts } from "../lib/lucilia-gifts";
 const url = `${process.env.PLAYWRIGHT_TEST_BASE_URL || "http://127.0.0.1:3000"}/previa/lucilia-e-pedro-henrique`;
-test.setTimeout(45000);
+test.setTimeout(90000);
 for (const width of [320, 390, 768, 1440]) {
   test(`Lucília: acessibilidade, Pix, galeria e grupo em ${width}px`, async ({
     page,
@@ -48,28 +52,43 @@ for (const width of [320, 390, 768, 1440]) {
     });
     await expect(giftList).toBeVisible();
     await expect(giftList.getByRole("article")).toHaveCount(48);
-    const radioSize = await giftList.getByRole("radio").first().boundingBox();
-    expect(radioSize!.width).toBeLessThanOrEqual(24);
-    expect(radioSize!.height).toBeLessThanOrEqual(24);
+    const cards = giftList.getByRole("article");
+    const columns = await cards.evaluateAll(
+      (items) =>
+        items.filter(
+          (item) =>
+            item.getBoundingClientRect().top ===
+            items[0].getBoundingClientRect().top,
+        ).length,
+    );
+    expect(columns).toBe(width <= 760 ? 2 : 3);
     for (const gift of gifts) {
       const card = giftList.getByRole("article", {
         name: gift.name,
         exact: true,
       });
-      await card
-        .getByRole("button", { name: "Copiar Pix", exact: true })
-        .click();
-      await expect(card.getByRole("status")).toHaveText(
-        `Pix copiado! No banco, digite ${giftMoney(gift.value)}.`,
-      );
+      await card.getByRole("button", { name: /Presentear/ }).click();
+      await expect(card.locator("img")).toHaveJSProperty("naturalWidth", 512);
+      const payment = page.getByRole("dialog", {
+        name: gift.name,
+        exact: true,
+      });
+      await expect(payment).toContainText(`R$ ${gift.value},00`);
+      await expect(payment.getByLabel("Chave Pix")).toHaveValue(wedding.pix);
+      await payment.getByRole("button", { name: "Copiar Pix" }).click();
+      await expect(payment.getByRole("status")).toHaveText("Pix copiado!");
+      await page.keyboard.press("Escape");
+      await expect(card.getByRole("button")).toBeFocused();
       expect(await page.locator("html").getAttribute("data-copied")).toBe(
         wedding.pix,
       );
     }
     await giftList
       .getByRole("article", { name: "Jogo de panelas", exact: true })
-      .getByRole("radio")
-      .check();
+      .getByRole("button", { name: /Presentear/ })
+      .click();
+    await page.getByRole("radio", { name: /Escolher este presente/ }).check();
+    await page.keyboard.press("Escape");
     expect(
       await giftList.evaluate((el) => el.scrollWidth > el.clientWidth),
     ).toBe(false);
@@ -104,10 +123,21 @@ for (const width of [320, 390, 768, 1440]) {
       name: "Ampliar fotografia 1 de 8",
       exact: true,
     });
+    const gallery = page.getByRole("dialog", { name: "Galeria de fotografias" });
+    for (const [index, photo] of photos.entries()) {
+      const trigger = page.getByRole("button", {
+        name: `Ampliar fotografia ${index + 1} de 8`,
+        exact: true,
+      });
+      await trigger.click();
+      const enlarged = gallery.locator("img");
+      await expect(enlarged).toBeVisible();
+      await expect(enlarged).toHaveAttribute("src", asset(photo.src));
+      await expect(enlarged).toHaveJSProperty("naturalWidth", photo.width);
+      await gallery.getByRole("button", { name: "Fechar galeria" }).click();
+      await expect(trigger).toBeFocused();
+    }
     await galleryTrigger.click();
-    await expect(
-      page.getByRole("dialog", { name: "Galeria de fotografias" }),
-    ).toBeVisible();
     await page
       .getByRole("button", { name: "Próxima fotografia", exact: true })
       .click();
@@ -144,10 +174,32 @@ for (const width of [320, 390, 768, 1440]) {
       "Nenhuma confirmação foi enviada.",
     );
     await page.getByRole("radio", { name: "Não poderei ir" }).check();
+    await giftTrigger.click();
+    await giftList
+      .getByRole("button", { name: /Presentear: Air fryer/ })
+      .click();
+    await expect(page.getByLabel("Chave Pix")).toHaveValue(wedding.pix);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await expect(
+      page.getByRole("radio", { name: "Não poderei ir" }),
+    ).toBeChecked();
     await expect(page.locator("input[name=guest]")).toHaveCount(1);
-    await expect(page.locator('a[href*="google.com/maps"],iframe')).toHaveCount(
-      0,
-    );
+    for (const place of [wedding.ceremony, wedding.reception]) {
+      const venue = page
+        .locator("#locais > div")
+        .filter({ hasText: place.name });
+      const link = venue.getByRole("link", { name: /Abrir no Google Maps/ });
+      await expect(link).toHaveAttribute("target", "_blank");
+      const query = new URL(
+        (await link.getAttribute("href"))!,
+      ).searchParams.get("query");
+      const map = venue.locator("iframe");
+      await expect(map).toBeVisible();
+      const src = new URL((await map.getAttribute("src"))!);
+      expect(src.searchParams.get("output")).toBe("embed");
+      expect(src.searchParams.get("q")).toBe(query);
+    }
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth > innerWidth,
@@ -233,13 +285,13 @@ test("falha de cópia mostra o Pix original para seleção manual", async ({
     .getByRole("link", { name: "Presentear noivos", exact: true })
     .click();
   const card = page.getByRole("article", { name: "Air fryer", exact: true });
-  await card.getByRole("button", { name: "Copiar Pix", exact: true }).click();
-  const manual = card.getByLabel("Pix para copiar manualmente");
+  await card.getByRole("button", { name: /Presentear/ }).click();
+  const payment = page.getByRole("dialog", { name: "Air fryer", exact: true });
+  await payment.getByRole("button", { name: "Copiar Pix" }).click();
+  const manual = payment.getByLabel("Chave Pix");
   await expect(manual).toHaveValue(wedding.pix);
   await expect(manual).toBeFocused();
-  await expect(card.getByRole("status")).toContainText(
-    "No banco, digite R$ 400.",
-  );
+  await expect(payment.getByRole("status")).toContainText("copie manualmente");
   expect(
     await manual.evaluate(
       (el: HTMLInputElement) => el.selectionEnd! - el.selectionStart!,

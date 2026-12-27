@@ -1,9 +1,28 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { Copy, X } from "lucide-react";
-import { gifts, giftGroups, giftMoney } from "@/lib/lucilia-gifts";
-import { wedding } from "./details";
+import { gifts, giftGroups } from "@/lib/lucilia-gifts";
+import { asset, wedding } from "./details";
 import s from "./wedding.module.css";
+
+type Gift = (typeof gifts)[number];
+const currency = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+});
+function GiftPhoto({ gift }: { gift: Gift }) {
+  return (
+    <Image
+      src={asset(`presentes/${gift.id}.webp`)}
+      width={512}
+      height={288}
+      loading="lazy"
+      unoptimized
+      alt=""
+    />
+  );
+}
 
 export default function GiftList({
   selected,
@@ -13,10 +32,9 @@ export default function GiftList({
   onSelect: (id: string) => void;
 }) {
   const [opened, setOpened] = useState(false);
-  const [feedback, setFeedback] = useState<{
-    id: string;
-    manual: boolean;
-  } | null>(null);
+  const [active, setActive] = useState<Gift | null>(null);
+  const [feedback, setFeedback] = useState<"copied" | "manual" | null>(null);
+  const payment = useRef<HTMLDialogElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const manual = useRef<HTMLInputElement>(null);
   const copyAttempt = useRef(0);
@@ -52,18 +70,21 @@ export default function GiftList({
     };
   }, [opened]);
   useEffect(() => {
-    if (feedback?.manual) {
+    if (active) payment.current?.showModal();
+  }, [active]);
+  useEffect(() => {
+    if (feedback === "manual") {
       manual.current?.focus();
       manual.current?.select();
     }
   }, [feedback]);
-  async function copy(id: string) {
+  async function copy() {
     const attempt = ++copyAttempt.current;
     try {
       await navigator.clipboard.writeText(wedding.pix);
-      if (attempt === copyAttempt.current) setFeedback({ id, manual: false });
+      if (attempt === copyAttempt.current) setFeedback("copied");
     } catch {
-      if (attempt === copyAttempt.current) setFeedback({ id, manual: true });
+      if (attempt === copyAttempt.current) setFeedback("manual");
     }
   }
   return (
@@ -88,14 +109,6 @@ export default function GiftList({
         </button>
       </div>
       <div className={s.giftDialogContent}>
-        <p className={s.giftInstruction}>
-          Escolha um presente, copie o Pix, cole no app do seu banco e digite o
-          valor.
-        </p>
-        <p className={s.giftHelp}>
-          Presentear é opcional. Você pode informar sua escolha na confirmação
-          ou decidir depois.
-        </p>
         {giftGroups.map((group, index) => (
           <section
             key={group.name}
@@ -113,62 +126,27 @@ export default function GiftList({
                     aria-labelledby={`${gift.id}-title`}
                     data-selected={selected === gift.id}
                   >
+                    <GiftPhoto gift={gift} />
                     <h4 id={`${gift.id}-title`}>{gift.name}</h4>
-                    <p className={s.giftValue}>{giftMoney(gift.value)}</p>
-                    <label className={s.giftSelection}>
-                      <input
-                        type="radio"
-                        name="gift-list-choice"
-                        checked={selected === gift.id}
-                        onChange={() => onSelect(gift.id)}
-                      />
-                      Escolher este presente
-                    </label>
+                    <p className={s.giftValue}>{currency.format(gift.value)}</p>
                     <button
                       type="button"
                       className={s.primary}
-                      onClick={() => void copy(gift.id)}
+                      aria-haspopup="dialog"
+                      aria-label={`Presentear: ${gift.name}`}
+                      onClick={() => setActive(gift)}
                     >
-                      <Copy size={16} aria-hidden="true" />
-                      Copiar Pix
+                      Presentear
                     </button>
-                    <div
-                      role="status"
-                      aria-atomic="true"
-                      className={s.giftFeedback}
-                    >
-                      {feedback?.id === gift.id &&
-                        (feedback.manual ? (
-                          <>
-                            <p>
-                              Não foi possível copiar. Selecione o Pix abaixo e
-                              copie manualmente. No banco, digite{" "}
-                              {giftMoney(gift.value)}.
-                            </p>
-                            <label>
-                              Pix para copiar manualmente
-                              <input
-                                ref={manual}
-                                readOnly
-                                value={wedding.pix}
-                                onFocus={(event) =>
-                                  event.currentTarget.select()
-                                }
-                              />
-                            </label>
-                          </>
-                        ) : (
-                          <p>
-                            Pix copiado! No banco, digite{" "}
-                            {giftMoney(gift.value)}.
-                          </p>
-                        ))}
-                    </div>
                   </article>
                 ))}
             </div>
           </section>
         ))}
+        <p className={s.giftHelp}>
+          Presentear é opcional. Você pode informar sua escolha na confirmação
+          ou decidir depois.
+        </p>
         <a
           className={s.outline}
           href="#presenca"
@@ -180,6 +158,62 @@ export default function GiftList({
           Ir para confirmação de presença
         </a>
       </div>
+      <dialog
+        ref={payment}
+        className={s.payment}
+        aria-labelledby="payment-title"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) payment.current?.close();
+        }}
+        onClose={(event) => {
+          event.stopPropagation();
+          copyAttempt.current++;
+          setFeedback(null);
+          setActive(null);
+        }}
+      >
+        {active && (
+          <div className={s.paymentBody}>
+            <button
+              className={s.closePayment}
+              type="button"
+              aria-label="Voltar à lista"
+              onClick={() => payment.current?.close()}
+            >
+              <X size={20} />
+            </button>
+            <GiftPhoto gift={active} />
+            <h3 id="payment-title">{active.name}</h3>
+            <p className={s.giftValue}>{currency.format(active.value)}</p>
+            <p>Copie a chave Pix e informe o valor no app do seu banco.</p>
+            <input
+              aria-label="Chave Pix"
+              ref={manual}
+              readOnly
+              value={wedding.pix}
+              onFocus={(event) => event.currentTarget.select()}
+            />
+            <button type="button" className={s.primary} onClick={copy}>
+              <Copy size={16} aria-hidden="true" />
+              Copiar Pix
+            </button>
+            <div role="status" aria-atomic="true" className={s.giftFeedback}>
+              {feedback === "manual" &&
+                "Selecione a chave acima e copie manualmente."}
+              {feedback === "copied" && "Pix copiado!"}
+            </div>
+            <label className={s.giftSelection}>
+              <input
+                type="radio"
+                name="gift-list-choice"
+                checked={selected === active.id}
+                onChange={() => onSelect(active.id)}
+              />
+              Escolher este presente para a confirmação
+            </label>
+          </div>
+        )}
+      </dialog>
     </dialog>
   );
 }

@@ -10,6 +10,7 @@ test("novos compartilhamentos de Lucília usam a revisão da capa sem alterar os
     invitationSharePath("lucilia-e-pedro-henrique"),
     "/c/lucilia-e-pedro-henrique?v=casal-2",
   );
+  assert.equal(invitationSharePath("nina"), "/c/nina?v=15anos");
   assert.equal(invitationSharePath("yasmin"), "/c/yasmin");
   assert.equal(
     revisedSharePath("/modelos/07f9ef1b857baab3", "casal-2"),
