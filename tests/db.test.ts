@@ -66,6 +66,8 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
         "'",
     );
   await sql(`create role anon;create role authenticated;create role service_role bypassrls;
+ create schema storage;
+ create table storage.buckets(id text primary key,name text,public boolean,allowed_mime_types text[],file_size_limit bigint);
  create schema auth;create table auth.users(id uuid primary key);
  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
  grant usage on schema auth to authenticated;
@@ -73,6 +75,39 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
   for (const file of readdirSync("supabase/migrations").sort())
     await sql(readFileSync("supabase/migrations/" + file, "utf8"));
   assert.equal(await scalar("select status from events"), "draft");
+  assert.equal(await scalar("select count(*) from ij_gifts"), 22);
+  await sql("set role anon");
+  await assert.rejects(sql("select * from ij_photos"), /permission denied/);
+  await sql("reset role");
+  const ij = await scalar("select id from events where slug='iara-e-john'");
+  const ijRequest = crypto.randomUUID();
+  await sql(
+    "begin; update events set status='active',starts_at='2099-02-01',deadline='2099-01-01' where id='" +
+      ij +
+      "';set role service_role",
+  );
+  const confirmIJ =
+    "select record_ij_group('" +
+    ij +
+    "',array['Ana','Bia'],'37988887777','" +
+    ijRequest +
+    "',true,'')";
+  const receiptIJ = await scalar(confirmIJ);
+  assert.equal(await scalar(confirmIJ), receiptIJ);
+  await sql(
+    "select record_ij_group('" +
+      ij +
+      "',array['Maria'],'37988887777',gen_random_uuid(),false,'')",
+  );
+  assert.equal(
+    await scalar(
+      "select count(*) from guests where event_id='" +
+        ij +
+        "' and status='confirmed'",
+    ),
+    2,
+  );
+  await sql("rollback");
   assert.equal(await scalar("select count(*) from guests"), 0);
   await sql(
     `insert into profiles(id,name,email) select id,'Teste',id::text from auth.users;insert into platform_roles(user_id) values('${a}')`,

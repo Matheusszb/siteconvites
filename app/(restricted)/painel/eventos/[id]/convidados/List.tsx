@@ -22,7 +22,7 @@ export default function List({
   const groups = new Map(list.map((r) => [r.id, r]));
   const beach = event.slug === beachSlug;
   const lucilia = event.slug === "lucilia-e-pedro-henrique";
-  const wedding = event.slug === "gleidson-e-irene" || lucilia;
+  const wedding = event.slug === "gleidson-e-irene" || lucilia || event.slug === "iara-e-john";
   const [arrival, setArrival] = useState("");
   const filtered = guests
     .filter(

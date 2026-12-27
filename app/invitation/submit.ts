@@ -113,7 +113,8 @@ export async function submit(
       error:
         "Confira a presença, os nomes e a quantidade de adultos e crianças.",
     };
-  const isWedding = !manual && slug === wedding.slug;
+  const iara = slug === "iara-e-john";
+  const isWedding = !manual && (slug === wedding.slug || iara);
   const response = isWedding ? weddingAnswers.safeParse(data).data : undefined;
   if (isWedding && (!response || (!response.attendance && names.length !== 1)))
     return { error: "Revise a presença e os acompanhantes informados." };
@@ -124,7 +125,9 @@ export async function submit(
     luciliaAnswer
       ? "record_lucilia_group"
       : response
-        ? "record_wedding_group"
+        ? iara
+          ? "record_ij_group"
+          : "record_wedding_group"
         : extra
           ? "record_beach_group"
           : "record_group",
@@ -194,7 +197,7 @@ export async function submit(
         )}`
       : undefined;
   }
-  if (response)
+  if (response && !iara)
     url = weddingWhatsApp(
       names,
       response.attendance,

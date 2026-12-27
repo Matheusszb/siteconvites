@@ -17,6 +17,7 @@ export default async function Guests({
     <>
       <Link href={"/painel/eventos/" + e.id}>← {e.title}</Link>
       <h1>Convidados</h1>
+      {e.slug==="iara-e-john" && <Link href="/c/iara-e-john/admin">Gerenciar presentes e fotos</Link>}
       <Live
         latest={
           list

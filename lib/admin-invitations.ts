@@ -24,6 +24,11 @@ export type InvitationDesign = {
   dateLabel?: string;
 };
 export const invitationDesigns: InvitationDesign[] = [
+  {
+    slug: "iara-e-john",
+    title: "Iara & John",
+    startsAt: "2027-05-01T20:30:00-03:00",
+  },
   { slug: nina.slug, title: nina.title, startsAt: nina.starts_at },
   {
     slug: franciele.slug,

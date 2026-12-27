@@ -1,0 +1,158 @@
+import { z } from "zod";
+import sharp from "sharp";
+import { name, group } from "@/lib/model";
+import * as store from "../store";
+
+const reply = (value: unknown, status = 200) =>
+  Response.json(value, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+const fail = (error: string, status = 400) => reply({ error }, status);
+const invalid = () => fail("Confira os dados informados.");
+const denied = () => fail("Acesso restrito.", 403);
+const failed = () => fail("Não foi possível concluir. Tente novamente.", 503);
+
+export async function GET(req: Request) {
+  try {
+    const id = new URL(req.url).searchParams.get("photo");
+    if (id) {
+      if (!z.uuid().safeParse(id).success || !(await store.adminId()))
+        return denied();
+      const file = await store.photo(id);
+      if (!file) return fail("Foto indisponível.", 404);
+      return new Response(new Uint8Array(file), {
+        headers: {
+          "Content-Type": "image/jpeg",
+          "Cache-Control": "private, no-store",
+        },
+      });
+    }
+    if (!(await store.active())) return denied();
+    return reply(
+      (await store.listGifts()).filter((g) => g.state !== "presenteado"),
+    );
+  } catch {
+    return failed();
+  }
+}
+
+const giftId = z.number().int().positive();
+const action = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("reserve"), id: giftId, guest: name }),
+  z.object({ op: z.literal("confirm"), id: giftId, guest: name }),
+  z.object({
+    op: z.literal("release"),
+    id: giftId,
+    guest: name,
+    previous: z.enum(["reservado", "presenteado"]),
+  }),
+  z.object({
+    op: z.literal("add"),
+    title: z.string().trim().min(2).max(100),
+    category: z.number().int().min(0).max(2),
+  }),
+  z.object({ op: z.literal("erase"), id: z.uuid() }),
+  z.object({ op: z.literal("remove"), id: z.uuid() }),
+  z.object({ op: z.literal("login"), password: z.string().max(128) }),
+  group.extend({ op: z.literal("answer"), attendance: z.boolean() }),
+]);
+export async function POST(req: Request) {
+  const origin = req.headers.get("origin");
+  if (
+    !origin ||
+    new URL(origin).host !== req.headers.get("host") ||
+    req.headers.get("sec-fetch-site") === "cross-site"
+  )
+    return denied();
+  try {
+    if (req.headers.get("content-type")?.startsWith("multipart/form-data")) {
+      if (
+        Number(req.headers.get("content-length")) > 4400000 ||
+        !(await store.active())
+      )
+        return invalid();
+      const form = await req.formData(),
+        guest = name.safeParse(form.get("guest")),
+        file = form.get("photo");
+      if (!guest.success || !(file instanceof File) || file.size > 4200000)
+        return invalid();
+      const input = sharp(Buffer.from(await file.arrayBuffer()), {
+        limitInputPixels: 40000000,
+      });
+      const info = await input.metadata().catch(() => null);
+      if (
+        !info ||
+        !["jpeg", "png", "webp", "heif", "avif"].includes(info.format)
+      )
+        return fail("Selecione uma foto válida.");
+      const image = await input.rotate().jpeg({ quality: 94 }).toBuffer();
+      if (image.length > 4200000)
+        return fail("A foto excede o tamanho permitido.");
+      await store.savePhoto(guest.data, image);
+      return reply({ ok: true });
+    }
+    if (
+      Number(req.headers.get("content-length")) > 65536 ||
+      !req.headers.get("content-type")?.startsWith("application/json")
+    )
+      return invalid();
+    const data = action.safeParse(await req.json().catch(() => null));
+    if (!data.success) return invalid();
+    const a = data.data;
+    if (a.op === "login")
+      return (await store.login(a.password)) ? reply({ ok: true }) : denied();
+    if (a.op === "answer") {
+      if (
+        !store.local ||
+        a.names.length > 200 ||
+        (!a.attendance && a.names.length > 1)
+      )
+        return invalid();
+      return store.respond({
+        id: a.request_key,
+        names: a.names,
+        attendance: a.attendance,
+        phone: a.tel,
+      })
+        ? reply({ ok: true })
+        : fail("Resposta já registrada.", 409);
+    }
+    if (a.op === "reserve") {
+      if (!(await store.active())) return denied();
+      return (await store.change(a.id, "reservado", a.guest, "disponível"))
+        ? reply({ ok: true })
+        : fail("Este presente já foi escolhido. Escolha outro item.", 409);
+    }
+    if (!(await store.adminId())) return denied();
+    let ok = false;
+    switch (a.op) {
+      case "confirm":
+        ok = await store.change(
+          a.id,
+          "presenteado",
+          a.guest,
+          "reservado",
+          a.guest,
+        );
+        break;
+      case "release":
+        ok = await store.change(a.id, "disponível", null, a.previous, a.guest);
+        break;
+      case "add":
+        ok = await store.add(a.title, a.category);
+        break;
+      case "erase":
+        ok = await store.erase(a.id);
+        break;
+      case "remove":
+        ok = store.local && store.removeAnswer(a.id);
+        break;
+    }
+    return ok
+      ? reply({ ok: true })
+      : fail("Confira se o registro já existe ou foi alterado.", 409);
+  } catch {
+    return failed();
+  }
+}
