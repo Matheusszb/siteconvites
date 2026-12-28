@@ -1,6 +1,7 @@
 import { z } from "zod";
 import sharp from "sharp";
 import { name, group } from "@/lib/model";
+import { methods } from "../details";
 import * as store from "../store";
 
 const reply = (value: unknown, status = 200) =>
@@ -39,7 +40,12 @@ export async function GET(req: Request) {
 
 const giftId = z.number().int().positive();
 const action = z.discriminatedUnion("op", [
-  z.object({ op: z.literal("reserve"), id: giftId, guest: name }),
+  z.object({
+    op: z.literal("report"),
+    id: giftId,
+    guest: name,
+    method: z.enum(methods),
+  }),
   z.object({ op: z.literal("confirm"), id: giftId, guest: name }),
   z.object({
     op: z.literal("release"),
@@ -118,11 +124,21 @@ export async function POST(req: Request) {
         ? reply({ ok: true })
         : fail("Resposta já registrada.", 409);
     }
-    if (a.op === "reserve") {
+    if (a.op === "report") {
       if (!(await store.active())) return denied();
-      return (await store.change(a.id, "reservado", a.guest, "disponível"))
+      return (await store.change(
+        a.id,
+        "reservado",
+        a.guest,
+        "disponível",
+        undefined,
+        a.method,
+      ))
         ? reply({ ok: true })
-        : fail("Este presente já foi escolhido. Escolha outro item.", 409);
+        : fail(
+            "Este presente já tem um registro. Se você já pagou, entre em contato com os noivos.",
+            409,
+          );
     }
     if (!(await store.adminId())) return denied();
     let ok = false;

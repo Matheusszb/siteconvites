@@ -4,7 +4,14 @@ import { cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { gifts, slug, type Answer, type Gift, type Photo } from "./details";
+import {
+  gifts,
+  slug,
+  type Answer,
+  type Gift,
+  type Method,
+  type Photo,
+} from "./details";
 
 export const local =
   !ready &&
@@ -84,14 +91,23 @@ function localDB() {
   const db = new DatabaseSync(join(directory, "wedding.sqlite"));
   db.exec(`pragma busy_timeout=3000;
  create table if not exists sessions(id text primary key,expires integer);
- create table if not exists gifts(id integer primary key,title text unique,category integer,state text default 'disponível',guest text);
+ create table if not exists gifts(id integer primary key,title text unique,category integer,state text default 'disponível',guest text,method text);
  create table if not exists photos(id text primary key,guest text,image blob);
  create table if not exists answers(id text primary key,names text,phone text,attendance integer);`);
+  if (
+    !db
+      .prepare("select 1 from pragma_table_info('gifts') where name='method'")
+      .get()
+  )
+    db.exec("alter table gifts add column method text");
   const seed = db.prepare(
     "insert or ignore into gifts(id,title,category) values(?,?,?)",
   );
-  if (!db.prepare("select id from gifts limit 1").get())
-    for (const g of gifts) seed.run(g.id, g.title, g.category);
+  const rename = db.prepare("update gifts set title=?,category=? where id=?");
+  for (const g of gifts) {
+    seed.run(g.id, g.title, g.category);
+    rename.run(g.title, g.category, g.id);
+  }
   instance = db;
   return db;
 }
@@ -128,7 +144,7 @@ export function removeAnswer(id: string) {
   );
 }
 export async function listGifts(admin = false): Promise<Gift[]> {
-  const fields = "id,title,category,state" + (admin ? ",guest" : "");
+  const fields = "id,title,category,state" + (admin ? ",guest,method" : "");
   if (local)
     return localDB()
       .prepare("select " + fields + " from gifts order by id")
@@ -159,18 +175,31 @@ export async function change(
   guest: string | null,
   previous: Gift["state"],
   expectedGuest?: string,
+  method?: Method,
 ) {
   if (local)
     return (
       localDB()
         .prepare(
-          "update gifts set state=?,guest=? where id=? and state=? and guest is ?",
+          "update gifts set state=?,guest=?,method=case when ? then method else ? end where id=? and state=? and guest is ?",
         )
-        .run(state, guest, id, previous, expectedGuest ?? null).changes === 1
+        .run(
+          state,
+          guest,
+          Number(state === "presenteado"),
+          method ?? null,
+          id,
+          previous,
+          expectedGuest ?? null,
+        ).changes === 1
     );
   const update = service()
     .from("ij_gifts")
-    .update({ state, guest })
+    .update({
+      state,
+      guest,
+      ...(state === "presenteado" ? {} : { method: method ?? null }),
+    })
     .eq("id", id)
     .eq("state", previous);
   if (expectedGuest) update.eq("guest", expectedGuest);

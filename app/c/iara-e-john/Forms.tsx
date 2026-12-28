@@ -13,6 +13,8 @@ import {
   HandCoins,
   Copy,
   Gift as Box,
+  ExternalLink,
+  Clock3,
   ImagePlus,
   MessageCircle,
   Minus,
@@ -30,7 +32,9 @@ import {
   slug,
   categories,
   gifts,
-  products,
+  formatPrice,
+  methods,
+  type Method,
   type Gift,
   type Settings,
 } from "./details";
@@ -318,6 +322,7 @@ function GiftQuestion({
       )}
       {typeof screen === "object" && (
         <Reservation
+          key={screen.id}
           gift={screen}
           registry={registry}
           initial={guest}
@@ -325,6 +330,23 @@ function GiftQuestion({
         />
       )}
     </>
+  );
+}
+
+function ProductPhoto({ gift }: { gift: Gift }) {
+  return gift.url ? (
+    <img
+      className={s.giftPhoto}
+      src={media + "presentes/" + gift.id + ".webp"}
+      alt={gift.title}
+      aria-hidden="true"
+      width={560}
+      height={448}
+      loading="lazy"
+      decoding="async"
+    />
+  ) : (
+    <Box size={52} aria-hidden />
   );
 }
 
@@ -340,63 +362,134 @@ function Reservation({
   proceed?: () => void;
 }) {
   const { reload, choose, preview } = registry;
-  const [error, warn] = useState(""),
-    [busy, lock] = useState(false),
-    [guest, set] = useState("");
-  if (guest)
-    return (
-      <div role="status">
-        <p>
-          {gift.title} reservado para {guest}.
-        </p>
-        {proceed && (
-          <button className={s.action} onClick={proceed}>
-            Confirmar presença
-          </button>
-        )}
-        <a
-          className={proceed ? s.ghost : s.action}
-          target="_blank"
-          rel="noreferrer"
-          href={wa(
-            "Olá, Iara e John! Sou " +
-              guest +
-              " e reservei o presente " +
-              gift.title +
-              ".",
-          )}
-        >
-          Avisar pelo WhatsApp
-        </a>
-      </div>
-    );
+  const [method, select] = useState<Method | "">("");
+  const [error, warn] = useState("");
+  const [busy, lock] = useState(false);
+  const [done, finish] = useState(false);
+  const pending = useRef(false);
+  const available = registry.items.some(
+    (g) => g.id === gift.id && g.state === "disponível",
+  );
+  async function report(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (pending.current || !method) return;
+    if (preview) return warn("Informe seu presente no convite publicado.");
+    const who = String(new FormData(e.currentTarget).get("guest")).trim();
+    if (!name.safeParse(who).success) return warn("Confira seu nome completo.");
+    lock(true);
+    pending.current = true;
+    warn("");
+    try {
+      await send({ op: "report", id: gift.id, guest: who, method });
+      choose(gift.id);
+      finish(true);
+    } catch (err) {
+      warn(message(err));
+    } finally {
+      lock(false);
+      pending.current = false;
+      void reload();
+    }
+  }
   return (
-    <form
-      onSubmit={async (e) => {
-        e.preventDefault();
-        if (preview) return warn("Reserva disponível no convite publicado.");
-        const who = String(new FormData(e.currentTarget).get("guest")).trim();
-        lock(true);
-        try {
-          await send({ op: "reserve", id: gift.id, guest: who });
-          choose(gift.id);
-          set(who);
-        } catch (err) {
-          warn(message(err));
-        } finally {
-          lock(false);
-          void reload();
-        }
-      }}
-    >
-      <Guest initial={initial} />
+    <div data-presentes className={s.giftDetails}>
+      <ProductPhoto gift={gift} />
+      {gift.price && (
+        <p className={s.reference}>
+          Valor de referência <strong>{formatPrice(gift.price)}</strong>
+        </p>
+      )}
+      {done ? (
+        <p role="status">
+          <Check size={22} /> Obrigado pelo carinho! Os noivos vão conferir seu
+          presente antes de confirmar.
+        </p>
+      ) : !available ? (
+        <p role="status">
+          Este item já tem um registro. Se você já pagou, fale com os noivos
+          para verificarem. Não faça um novo pagamento.
+        </p>
+      ) : (
+        <>
+          <div className={s.giftOptions}>
+            <section>
+              <p>
+                Prefere contribuir com o valor deste presente? Envie um Pix
+                diretamente aos noivos.
+              </p>
+              <a
+                className={s.action}
+                href={payment}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => select("Pix")}
+              >
+                <HandCoins size={18} /> Presentear via Pix
+              </a>
+              <small>
+                Confira o valor antes de enviar. O link não comprova o
+                pagamento.
+              </small>
+            </section>
+            {gift.url && (
+              <section>
+                <p>
+                  Compre este presente diretamente pelo Mercado Livre e
+                  presenteie os noivos.
+                </p>
+                <a
+                  className={s.ghost}
+                  href={gift.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => select("Mercado Livre")}
+                >
+                  Comprar no Mercado Livre <ExternalLink size={16} />
+                </a>
+                <small>
+                  Confira o modelo, o preço e a disponibilidade no anúncio.
+                </small>
+              </section>
+            )}
+          </div>
+          <form className={s.report} onSubmit={report}>
+            <h3>Já presenteou os noivos?</h3>
+            <Guest initial={initial} />
+            <label>
+              Como você presenteou?
+              <select
+                name="method"
+                required
+                value={method}
+                onChange={(e) => select(e.target.value as Method)}
+              >
+                <option value="">Selecione uma opção</option>
+                {methods
+                  .filter((m) => gift.url || m === "Pix")
+                  .map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
+              </select>
+            </label>
+            <button className={s.action} disabled={busy} type="submit">
+              {busy ? "Enviando…" : "Informar que já presenteei"}
+            </button>
+            <small>
+              Os noivos vão conferir o pagamento ou a compra antes de aprovar.
+            </small>
+          </form>
+        </>
+      )}
       {error && <p role="alert">{error}</p>}
-      <button disabled={busy} type="submit" className={s.action}>
-        Reservar presente
-      </button>
-    </form>
+      {proceed && (
+        <button className={s.ghost} onClick={proceed} disabled={busy}>
+          Confirmar presença
+        </button>
+      )}
+    </div>
   );
 }
+
 function Pix({
   onIntent,
   compact = false,
@@ -454,12 +547,25 @@ export function useRegistry(preview?: boolean) {
       /* Browsers with storage disabled still keep the choice while the invitation is open. */
     }
   }, []);
+  const version = useRef(0);
   const reload = useCallback(async () => {
+    if (preview) return;
+    const request = ++version.current;
     try {
       const response = await fetch(endpoint, { cache: "no-store" });
       if (!response.ok) throw Error();
-      const next: Gift[] = await response.json();
-      set(next);
+      const rows: Gift[] = await response.json();
+      if (request !== version.current) return;
+      // Keep the requested order even when an existing item has a lower ID.
+      const remaining = new Map(rows.map((row) => [row.id, row]));
+      const next: Gift[] = [];
+      for (const product of gifts) {
+        const row = remaining.get(product.id);
+        if (!row || row.title !== product.title) continue;
+        next.push({ ...product, state: row.state });
+        remaining.delete(row.id);
+      }
+      set([...next, ...remaining.values()]);
       let saved: string | null = null;
       try {
         saved = sessionStorage.getItem(slug + ":presente");
@@ -470,23 +576,42 @@ export function useRegistry(preview?: boolean) {
         if (
           !Number.isSafeInteger(id) ||
           id <= 0 ||
-          next.some((g) => g.id === id && g.state === "disponível")
+          rows.some((g) => g.id === id && g.state === "disponível")
         )
           choose(null);
         else setChoice(id);
       }
       warn("");
     } catch {
-      warn("Não foi possível atualizar a lista.");
+      if (request === version.current)
+        warn("Não foi possível atualizar a lista.");
     } finally {
-      wait(false);
+      if (request === version.current) wait(false);
     }
-  }, [choose]);
+  }, [choose, preview]);
   useEffect(() => {
     if (preview) return;
     void reload();
-    window.addEventListener("focus", reload);
-    return () => window.removeEventListener("focus", reload);
+    const refresh = () => {
+      if (!document.hidden) void reload();
+    };
+    const timer = window.setInterval(() => {
+      const area = document
+        .getElementById("presentes")
+        ?.getBoundingClientRect();
+      if (
+        (area && area.bottom > 0 && area.top < innerHeight) ||
+        document.querySelector("dialog[open] [data-presentes]")
+      )
+        refresh();
+    }, 15000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [preview, reload]);
 
   return { items, loading, error, reload, choice, choose, preview };
@@ -500,17 +625,48 @@ export function Presents({
   pick?: (gift: Gift) => void;
 }) {
   const { items, loading, error, reload, choose } = registry;
-  const [category, show] = useState(0);
-  const visible = items.filter((g) => g.category === category);
+  const [category, show] = useState(-1);
+  const [order, sort] = useState("list");
+  const visible = items.filter(
+    (g) => category === -1 || g.category === category,
+  );
+  if (order !== "list")
+    visible.sort((a, b) => {
+      if (!a.price || !b.price) return Number(!!b.price) - Number(!!a.price);
+      return order === "low" ? a.price - b.price : b.price - a.price;
+    });
   return (
     <>
-      <div className={s.tabs}>
-        {categories.map((c, i) => (
-          <button key={c} aria-pressed={category === i} onClick={() => show(i)}>
-            {c}
-          </button>
-        ))}
+      <div data-presentes className={s.controlsGifts}>
+        <div
+          className={s.filters}
+          role="group"
+          aria-label="Categoria de presente"
+        >
+          {["Todos", ...categories].map((c, i) => (
+            <button
+              type="button"
+              key={c}
+              aria-pressed={category === i - 1}
+              onClick={() => show(i - 1)}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+        <select
+          aria-label="Ordenar presentes"
+          value={order}
+          onChange={(e) => sort(e.target.value)}
+        >
+          <option value="list">Ordem da lista</option>
+          <option value="low">Menor preço</option>
+          <option value="high">Maior preço</option>
+        </select>
       </div>
+      <p className={s.priceNote}>
+        Os preços são de referência e podem variar no Mercado Livre.
+      </p>
       {loading ? (
         <p>Carregando presentes…</p>
       ) : error ? (
@@ -521,37 +677,50 @@ export function Presents({
         <p>Todos os presentes desta categoria já foram escolhidos.</p>
       ) : null}
       <div className={s.grid + " " + s.products}>
-        {visible.map((g) => (
-          <article key={g.id}>
-            {g.id <= products.length ? (
-              <img src={media + g.id + ".webp"} alt={g.title} loading="lazy" />
-            ) : (
-              <Box />
-            )}
-            <h3>{g.title}</h3>
-            {pick ? (
-              g.state === "disponível" && (
-                <button
-                  className={s.ghost}
-                  aria-label={"Escolher presente: " + g.title}
-                  onClick={() => pick(g)}
+        {visible.map((g) => {
+          const pending = g.state === "reservado";
+          const card = (
+            <>
+              <ProductPhoto gift={g} />
+              <span className={s.productTitle}>{g.title}</span>
+              {g.price && (
+                <span className={s.price}>{formatPrice(g.price)}</span>
+              )}
+              {pending ? (
+                <span className={s.pending}>
+                  <Clock3 size={15} /> Aguardando aprovação
+                </span>
+              ) : (
+                <span className={s.cta}>Presentear os noivos</span>
+              )}
+            </>
+          );
+          return (
+            <article key={g.id}>
+              {pending && <div className={s.card}>{card}</div>}
+              {pick ? (
+                !pending && (
+                  <button
+                    type="button"
+                    className={s.card}
+                    onClick={() => pick(g)}
+                  >
+                    {card}
+                  </button>
+                )
+              ) : (
+                <Modal
+                  title={g.title}
+                  hideTrigger={pending}
+                  button={card}
+                  triggerClass={s.card}
                 >
-                  Escolher presente
-                </button>
-              )
-            ) : (
-              <Modal
-                title={g.title}
-                hideTrigger={g.state !== "disponível"}
-                button="Escolher presente"
-                triggerClass={s.ghost}
-              >
-                <Reservation gift={g} registry={registry} />
-              </Modal>
-            )}
-            {g.state === "reservado" && <em>Reservado</em>}
-          </article>
-        ))}
+                  <Reservation gift={g} registry={registry} />
+                </Modal>
+              )}
+            </article>
+          );
+        })}
       </div>
       {!pick && <Pix onIntent={() => choose("pix")} />}
     </>

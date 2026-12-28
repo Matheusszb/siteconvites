@@ -72,10 +72,36 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
  grant usage on schema auth to authenticated;
  insert into auth.users values ('${a}'),('${b}'),('${c}'),('${d}');`);
-  for (const file of readdirSync("supabase/migrations").sort())
+  for (const file of readdirSync("supabase/migrations").sort()) {
+    if (file.endsWith("_ij_catalog.sql")) {
+      await sql(`
+        update ij_gifts set state='reservado', guest='Teste Pix' where id=3;
+        update ij_gifts set state='presenteado', guest='Teste Compra' where id=12;
+      `);
+    }
     await sql(readFileSync("supabase/migrations/" + file, "utf8"));
+  }
   assert.equal(await scalar("select status from events"), "draft");
-  assert.equal(await scalar("select count(*) from ij_gifts"), 22);
+  assert.equal(await scalar("select count(*) from ij_gifts"), 23);
+  assert.equal(await scalar("select count(distinct title) from ij_gifts"), 23);
+  assert.equal(
+    await scalar("select count(*) from ij_gifts where category=0"),
+    12,
+  );
+  assert.equal(
+    await scalar("select guest from ij_gifts where id=3 and state='reservado'"),
+    "Teste Pix",
+  );
+  assert.equal(
+    await scalar(
+      "select guest from ij_gifts where id=12 and state='presenteado'",
+    ),
+    "Teste Compra",
+  );
+  await assert.rejects(
+    sql("update ij_gifts set method='Cartão' where id=2"),
+    /check constraint/,
+  );
   await sql("set role anon");
   await assert.rejects(sql("select * from ij_photos"), /permission denied/);
   await sql("reset role");

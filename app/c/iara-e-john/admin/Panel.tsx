@@ -1,8 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { send, endpoint } from "../request";
 import {
+  formatPrice,
+  gifts as catalog,
   categories,
   slug,
   type Answer,
@@ -126,7 +128,24 @@ function Guests({ answers }: { answers: Answer[] }) {
     </section>
   );
 }
+function GiftPrice({ id }: { id: number }) {
+  const product = catalog.find((g) => g.id === id);
+  return product?.price ? <p>{formatPrice(product.price)}</p> : null;
+}
 function Gifts({ gifts }: { gifts: Gift[] }) {
+  const router = useRouter();
+  useEffect(() => {
+    const refresh = () => {
+      if (!document.hidden && !document.activeElement?.closest("form"))
+        router.refresh();
+    };
+    window.addEventListener("focus", refresh);
+    const timer = setInterval(refresh, 15000);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      clearInterval(timer);
+    };
+  }, [router]);
   const { run, status, busy } = useAction();
   return (
     <section>
@@ -174,8 +193,13 @@ function Gifts({ gifts }: { gifts: Gift[] }) {
           <article key={g.id}>
             <div>
               <strong>{g.title}</strong>
+              <GiftPrice id={g.id} />
               <p>
-                {g.state} {g.guest && "· " + g.guest}
+                {g.state === "reservado" && g.method
+                  ? "Aguardando aprovação"
+                  : g.state}
+                {g.method && " · " + g.method}
+                {g.guest && " · " + g.guest}
               </p>
             </div>
             {g.state === "reservado" && (
@@ -183,7 +207,11 @@ function Gifts({ gifts }: { gifts: Gift[] }) {
                 disabled={busy}
                 onClick={() => run({ op: "confirm", id: g.id, guest: g.guest })}
               >
-                Confirmar compra
+                {g.method === "Pix"
+                  ? "Confirmar Pix"
+                  : g.method
+                    ? "Confirmar compra"
+                    : "Confirmar presente"}
               </button>
             )}
             {g.state !== "disponível" && (
@@ -200,8 +228,8 @@ function Gifts({ gifts }: { gifts: Gift[] }) {
                 }
               >
                 {g.state === "reservado"
-                  ? "Cancelar reserva"
-                  : "Restaurar disponibilidade"}
+                  ? "Liberar presente"
+                  : "Reativar presente"}
               </button>
             )}
           </article>
