@@ -458,8 +458,21 @@
   display: block;
   margin: 16px auto 23px;
 }
-.locations a {
+.map {
+  display: block;
+  width: 100%;
+  height: clamp(210px, 18vw, 255px);
   margin-top: auto;
+  border: 1px solid #cdb586;
+  border-radius: 6px;
+  background: #eee7da;
+}
+.map:focus-visible {
+  outline: 3px solid #866220;
+  outline-offset: 3px;
+}
+.locations a {
+  margin-top: 24px;
 }
 .action,
 .root dialog button[type="submit"] {
@@ -756,7 +769,7 @@
     gap: 20px;
   }
   .locations article {
-    padding: 36px 8%;
+    padding: 36px 6%;
   }
   .locations strong {
     font-size: 29px;
@@ -909,5 +922,177 @@
   }
   .root .hero h1 {
     font-size: 8.2vw;
+  }
+}
+
+.music,
+.skip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  background: #302820ef;
+  border: 1px solid #e8ce93;
+  color: #fff3d4;
+  border-radius: 50px;
+  box-shadow: 0 3px 18px #150a062b;
+}
+.music {
+  position: fixed;
+  z-index: 5;
+  width: 46px;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+.skip {
+  position: absolute;
+  z-index: 3;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: 76px;
+  padding: 8px 18px;
+  gap: 9px;
+  font-weight: 650;
+  font-size: 13px;
+}
+.film {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s;
+}
+.showFilm .film {
+  visibility: visible;
+}
+.running {
+  opacity: 1;
+}
+.showFilm .scene {
+  filter: blur(15px) brightness(0.68);
+  transition: filter 0.5s;
+}
+.showFilm .left,
+.showFilm .right {
+  transform: none;
+}
+.showFilm .beyond {
+  opacity: 0;
+}
+.play .type {
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    visibility 0.6s,
+    opacity 0.58s;
+}
+.root .question {
+  width: min(94vw, 490px);
+  max-height: 90dvh;
+  padding: 46px 26px 26px;
+  overscroll-behavior: contain;
+  border-radius: 16px;
+}
+.root .question h2 {
+  margin: 6px auto 16px;
+  font-size: clamp(34px, 6vw, 43px);
+  outline: none;
+}
+.question:has(.products) {
+  width: min(94vw, 880px);
+}
+.question .options {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+.question .options button:not(.skipGift) {
+  width: 100%;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.question .skipGift {
+  min-height: 48px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.question .back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  position: absolute;
+  top: 10px;
+  left: 20px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.question .tabs {
+  margin: 14px auto 24px;
+  gap: 4px;
+}
+.question .tabs button {
+  font-size: clamp(12px, 2vw, 14px);
+  min-height: 44px;
+  padding: 8px 10px;
+}
+.question .products {
+  gap: 24px 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.question .products h3 {
+  font-size: 23px;
+}
+.question .products .ghost {
+  letter-spacing: 0.04em;
+  font-size: 11px;
+  padding-inline: 10px;
+}
+.question .pix {
+  margin: 20px auto;
+  padding: 12px 0 26px;
+}
+.question [role="status"] a {
+  margin-top: 14px;
+}
+.question [role="status"] button {
+  margin-top: 12px;
+}
+.question button svg {
+  flex-shrink: 0;
+}
+.question button:focus-visible {
+  outline: 2px solid var(--coffee);
+  outline-offset: 2px;
+}
+@media (max-width: 720px) {
+  .root .question {
+    padding: 50px 18px 18px;
+  }
+  .question .products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .question .products h3 {
+    font-size: 21px;
+  }
+  .question .products .ghost {
+    padding: 8px 6px;
+    font-size: 10px;
+  }
+  .question .tabs button {
+    padding: 6px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music,
+  .skip {
+    transition: none;
   }
 }

@@ -1,7 +1,16 @@
 "use client";
-import { useState, useEffect, useRef, type FormEvent } from "react";
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  type FormEvent,
+} from "react";
 import {
   Check,
+  X,
+  ArrowLeft,
+  HandCoins,
   Copy,
   Gift as Box,
   ImagePlus,
@@ -28,12 +37,13 @@ import {
 import { send, endpoint } from "./request";
 import s from "./style.module.css";
 
-function Guest() {
+function Guest({ initial }: { initial?: string }) {
   return (
     <label>
       Nome completo
       <input
         autoComplete="name"
+        defaultValue={initial}
         name="guest"
         required
         minLength={2}
@@ -46,7 +56,16 @@ const message = (e: unknown) =>
   e instanceof Error ? e.message : "Tente novamente.";
 const wa = (body: string) =>
   "https://wa.me/" + whatsapp + "?text=" + encodeURIComponent(body);
-export function Response({ settings }: { settings: Settings }) {
+export function Response({
+  settings,
+  registry,
+}: {
+  settings: Settings;
+  registry: Registry;
+}) {
+  const form = useRef<HTMLFormElement>(null);
+  const prompt = useRef<HTMLDialogElement>(null);
+  const [invitedGuest, invite] = useState("");
   const [attendance, set] = useState(true),
     [extra, count] = useState(0),
     [error, warn] = useState(""),
@@ -54,11 +73,10 @@ export function Response({ settings }: { settings: Settings }) {
     [busy, lock] = useState(false),
     [attempt, retry] = useState(0);
   const request = useRef("");
-  async function answer(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function answer(formElement: HTMLFormElement, reviewed = false) {
     if (settings.preview)
       return warn("A confirmação estará disponível no convite publicado.");
-    const data = new FormData(e.currentTarget);
+    const data = new FormData(formElement);
     request.current ||= crypto.randomUUID();
     const parsed = group.safeParse({
       names: data.getAll("guest"),
@@ -70,6 +88,11 @@ export function Response({ settings }: { settings: Settings }) {
         "Confira o telefone com DDD e os nomes completos, sem números.",
       );
     warn("");
+    if (attendance && !reviewed && !registry.choice) {
+      invite(parsed.data.names[0]);
+      prompt.current?.showModal();
+      return;
+    }
     lock(true);
     try {
       const { names, tel } = parsed.data;
@@ -122,80 +145,201 @@ export function Response({ settings }: { settings: Settings }) {
       </div>
     );
   return (
-    <form onSubmit={answer} onChange={() => (request.current = "")}>
-      <Guest />
-      <Phone />
-      <input
-        type="text"
-        name="website"
-        hidden
-        autoComplete="off"
-        tabIndex={-1}
-      />
-      <label>
-        Você poderá comparecer?
-        <select
-          value={String(attendance)}
-          onChange={(e) => set(e.target.value === "true")}
+    <>
+      <form
+        ref={form}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void answer(e.currentTarget);
+        }}
+        onChange={() => (request.current = "")}
+      >
+        <Guest />
+        <Phone />
+        <input
+          type="text"
+          name="website"
+          hidden
+          autoComplete="off"
+          tabIndex={-1}
+        />
+        <label>
+          Você poderá comparecer?
+          <select
+            value={String(attendance)}
+            onChange={(e) => set(e.target.value === "true")}
+          >
+            <option value="true">Sim, estarei presente</option>
+            <option value="false">Não poderei comparecer</option>
+          </select>
+        </label>
+        {attendance && settings.limit > 1 && (
+          <>
+            <div className={s.step}>
+              Acompanhantes
+              <button
+                aria-label="Remover acompanhante"
+                type="button"
+                disabled={!extra}
+                onClick={() => count(extra - 1)}
+              >
+                <Minus />
+              </button>
+              <output>{extra}</output>
+              <button
+                aria-label="Adicionar acompanhante"
+                type="button"
+                disabled={extra >= settings.limit - 1}
+                onClick={() => count(extra + 1)}
+              >
+                <Plus />
+              </button>
+            </div>
+            {Array.from({ length: extra }, (_, i) => (
+              <label key={i}>
+                Nome do acompanhante {i + 1}
+                <input name="guest" required minLength={2} maxLength={120} />
+              </label>
+            ))}
+          </>
+        )}
+        {settings.id && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+          <Challenge attempt={attempt} />
+        )}
+        {error && <p role="alert">{error}</p>}
+        <button className={s.action} disabled={busy}>
+          {busy
+            ? "Salvando…"
+            : attendance
+              ? "Confirmar presença"
+              : "Enviar resposta"}
+        </button>
+      </form>
+      <dialog
+        ref={prompt}
+        className={s.question}
+        aria-label="Presente de casamento"
+        onClose={() => invite("")}
+      >
+        <button
+          type="button"
+          className="close"
+          aria-label="Fechar e voltar ao formulário"
+          onClick={() => prompt.current?.close()}
         >
-          <option value="true">Sim, estarei presente</option>
-          <option value="false">Não poderei comparecer</option>
-        </select>
-      </label>
-      {attendance && settings.limit > 1 && (
+          <X />
+        </button>
+        {invitedGuest && (
+          <GiftQuestion
+            registry={registry}
+            guest={invitedGuest}
+            proceed={() => {
+              prompt.current?.close();
+              if (form.current) void answer(form.current, true);
+            }}
+          />
+        )}
+      </dialog>
+    </>
+  );
+}
+
+function GiftQuestion({
+  registry,
+  guest,
+  proceed,
+}: {
+  registry: Registry;
+  guest: string;
+  proceed: () => void;
+}) {
+  const [screen, show] = useState<"ask" | "list" | "pix" | Gift>("ask");
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.closest("dialog")?.scrollTo(0, 0);
+  }, [screen]);
+  return (
+    <>
+      {screen !== "ask" &&
+        !(typeof screen === "object" && registry.choice === screen.id) && (
+          <button
+            className={s.back}
+            onClick={() => show(typeof screen === "object" ? "list" : "ask")}
+          >
+            <ArrowLeft size={17} />
+            Voltar
+          </button>
+        )}
+      <h2 ref={heading} tabIndex={-1} id="gift-question">
+        {screen === "ask"
+          ? "Gostaria de nos presentear?"
+          : screen === "list"
+            ? "Lista de presentes"
+            : screen === "pix"
+              ? "Presente via Pix"
+              : screen.title}
+      </h2>
+      {screen === "ask" && (
         <>
-          <div className={s.step}>
-            Acompanhantes
-            <button
-              aria-label="Remover acompanhante"
-              type="button"
-              disabled={!extra}
-              onClick={() => count(extra - 1)}
-            >
-              <Minus />
+          <p>
+            Sua presença é o nosso maior presente. Se quiser, escolha um item da
+            lista ou contribua via Pix.
+          </p>
+          <div className={s.options}>
+            <button className={s.action} onClick={() => show("list")}>
+              <Box size={19} />
+              Escolher presente
             </button>
-            <output>{extra}</output>
-            <button
-              aria-label="Adicionar acompanhante"
-              type="button"
-              disabled={extra >= settings.limit - 1}
-              onClick={() => count(extra + 1)}
-            >
-              <Plus />
+            <button className={s.ghost} onClick={() => show("pix")}>
+              <HandCoins size={19} />
+              Presentear via Pix
+            </button>
+            <button className={s.skipGift} onClick={proceed}>
+              Confirmar sem presente
             </button>
           </div>
-          {Array.from({ length: extra }, (_, i) => (
-            <label key={i}>
-              Nome do acompanhante {i + 1}
-              <input name="guest" required minLength={2} maxLength={120} />
-            </label>
-          ))}
         </>
       )}
-      {settings.id && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
-        <Challenge attempt={attempt} />
+      {screen === "list" && <Presents registry={registry} pick={show} />}
+      {screen === "pix" && (
+        <>
+          <Pix onIntent={() => registry.choose("pix")} compact />
+          <button
+            className={s.action}
+            onClick={() => {
+              registry.choose("pix");
+              proceed();
+            }}
+          >
+            Confirmar presença
+          </button>
+        </>
       )}
-      {error && <p role="alert">{error}</p>}
-      <button className={s.action} disabled={busy}>
-        {busy
-          ? "Salvando…"
-          : attendance
-            ? "Confirmar presença"
-            : "Enviar resposta"}
-      </button>
-    </form>
+      {typeof screen === "object" && (
+        <Reservation
+          gift={screen}
+          registry={registry}
+          initial={guest}
+          proceed={proceed}
+        />
+      )}
+    </>
   );
 }
 
 function Reservation({
   gift,
-  reload,
-  preview,
+  registry,
+  initial,
+  proceed,
 }: {
   gift: Gift;
-  reload: () => Promise<void>;
-  preview?: boolean;
+  registry: Registry;
+  initial?: string;
+  proceed?: () => void;
 }) {
+  const { reload, choose, preview } = registry;
   const [error, warn] = useState(""),
     [busy, lock] = useState(false),
     [guest, set] = useState("");
@@ -205,8 +349,15 @@ function Reservation({
         <p>
           {gift.title} reservado para {guest}.
         </p>
+        {proceed && (
+          <button className={s.action} onClick={proceed}>
+            Confirmar presença
+          </button>
+        )}
         <a
-          className={s.action}
+          className={proceed ? s.ghost : s.action}
+          target="_blank"
+          rel="noreferrer"
           href={wa(
             "Olá, Iara e John! Sou " +
               guest +
@@ -228,6 +379,7 @@ function Reservation({
         lock(true);
         try {
           await send({ op: "reserve", id: gift.id, guest: who });
+          choose(gift.id);
           set(who);
         } catch (err) {
           warn(message(err));
@@ -237,7 +389,7 @@ function Reservation({
         }
       }}
     >
-      <Guest />
+      <Guest initial={initial} />
       {error && <p role="alert">{error}</p>}
       <button disabled={busy} type="submit" className={s.action}>
         Reservar presente
@@ -245,11 +397,17 @@ function Reservation({
     </form>
   );
 }
-function Pix() {
+function Pix({
+  onIntent,
+  compact = false,
+}: {
+  onIntent: () => void;
+  compact?: boolean;
+}) {
   const [copied, set] = useState("");
   return (
     <div className={s.pix}>
-      <h3>Presente via Pix</h3>
+      {!compact && <h3>Presente via Pix</h3>}
       <p>
         Contribua com qualquer valor usando a chave <strong>{pix}</strong>
       </p>
@@ -258,6 +416,7 @@ function Pix() {
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(pix);
+            onIntent();
             set("Chave copiada");
           } catch {
             set("Selecione a chave acima para copiar.");
@@ -267,35 +426,81 @@ function Pix() {
         {copied === "Chave copiada" ? <Check /> : <Copy />}
         {copied || "Copiar chave Pix"}
       </button>
-      <a className={s.action} href={payment} target="_blank" rel="noreferrer">
+      <a
+        className={s.action}
+        onClick={onIntent}
+        href={payment}
+        target="_blank"
+        rel="noreferrer"
+      >
         Presentear via Pix
       </a>
     </div>
   );
 }
-export function Presents({ preview }: { preview?: boolean }) {
+export function useRegistry(preview?: boolean) {
   const [items, set] = useState<Gift[]>(preview ? gifts : []),
-    [category, show] = useState(0),
+    [choice, setChoice] = useState<number | "pix" | null>(null),
     [error, warn] = useState(""),
     [loading, wait] = useState(!preview);
-  async function reload() {
+
+  // The tab only remembers the choice. Names and reservations stay on the server.
+  const choose = useCallback((value: number | "pix" | null) => {
+    setChoice(value);
+    try {
+      if (value === null) sessionStorage.removeItem(slug + ":presente");
+      else sessionStorage.setItem(slug + ":presente", String(value));
+    } catch {
+      /* Browsers with storage disabled still keep the choice while the invitation is open. */
+    }
+  }, []);
+  const reload = useCallback(async () => {
     try {
       const response = await fetch(endpoint, { cache: "no-store" });
       if (!response.ok) throw Error();
-      set(await response.json());
+      const next: Gift[] = await response.json();
+      set(next);
+      let saved: string | null = null;
+      try {
+        saved = sessionStorage.getItem(slug + ":presente");
+      } catch {}
+      if (saved === "pix") setChoice("pix");
+      else if (saved) {
+        const id = Number(saved);
+        if (
+          !Number.isSafeInteger(id) ||
+          id <= 0 ||
+          next.some((g) => g.id === id && g.state === "disponível")
+        )
+          choose(null);
+        else setChoice(id);
+      }
       warn("");
     } catch {
       warn("Não foi possível atualizar a lista.");
     } finally {
       wait(false);
     }
-  }
+  }, [choose]);
   useEffect(() => {
     if (preview) return;
     void reload();
     window.addEventListener("focus", reload);
     return () => window.removeEventListener("focus", reload);
-  }, [preview]);
+  }, [preview, reload]);
+
+  return { items, loading, error, reload, choice, choose, preview };
+}
+type Registry = ReturnType<typeof useRegistry>;
+export function Presents({
+  registry,
+  pick,
+}: {
+  registry: Registry;
+  pick?: (gift: Gift) => void;
+}) {
+  const { items, loading, error, reload, choose } = registry;
+  const [category, show] = useState(0);
   const visible = items.filter((g) => g.category === category);
   return (
     <>
@@ -324,19 +529,31 @@ export function Presents({ preview }: { preview?: boolean }) {
               <Box />
             )}
             <h3>{g.title}</h3>
-            <Modal
-              title={g.title}
-              hideTrigger={g.state !== "disponível"}
-              button="Escolher presente"
-              triggerClass={s.ghost}
-            >
-              <Reservation gift={g} reload={reload} preview={preview} />
-            </Modal>
+            {pick ? (
+              g.state === "disponível" && (
+                <button
+                  className={s.ghost}
+                  aria-label={"Escolher presente: " + g.title}
+                  onClick={() => pick(g)}
+                >
+                  Escolher presente
+                </button>
+              )
+            ) : (
+              <Modal
+                title={g.title}
+                hideTrigger={g.state !== "disponível"}
+                button="Escolher presente"
+                triggerClass={s.ghost}
+              >
+                <Reservation gift={g} registry={registry} />
+              </Modal>
+            )}
             {g.state === "reservado" && <em>Reservado</em>}
           </article>
         ))}
       </div>
-      <Pix />
+      {!pick && <Pix onIntent={() => choose("pix")} />}
     </>
   );
 }

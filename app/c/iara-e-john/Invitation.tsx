@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   MapPin,
   Church,
@@ -9,11 +9,13 @@ import {
   Camera,
   Shirt,
   ArrowUpRight,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import Countdown from "@/app/Countdown";
 import Opening, { Crest, Ornament } from "./Opening";
 import { date, media, type Settings } from "./details";
-import { Response, Presents, Album } from "./Forms";
+import { Response, Presents, Album, useRegistry } from "./Forms";
 import s from "./style.module.css";
 
 const dress = [
@@ -29,21 +31,25 @@ const dress = [
 const links = [
   ["local", "Localização", MapPin],
   ["traje", "Dress code", Shirt],
-  ["presenca", "Presença", UserRoundCheck],
   ["presentes", "Presentes", Gift],
+  ["presenca", "Presença", UserRoundCheck],
   ["fotos", "Fotos", Camera],
 ] as const;
+const churchName = "Igreja Matriz Nossa Senhora do Carmo";
+const churchAddress =
+  "Praça do Carmo, Centro, Carmópolis de Minas – MG, CEP 35534-000.";
+const ceremonyQuery = encodeURIComponent(churchName + ", " + churchAddress);
+const receptionPoint = "-20.52895736694336,-44.6296501159668";
+
 const places = [
   [
     Church,
     "Cerimônia religiosa",
-    "Igreja Matriz Nossa Senhora do Carmo",
-    "Praça do Carmo, Centro, Carmópolis de Minas – MG, CEP 35534-000.",
+    churchName,
+    churchAddress,
     "20h30",
-    "https://www.google.com/maps/search/?api=1&query=" +
-      encodeURIComponent(
-        "Igreja Matriz Nossa Senhora do Carmo, Praça do Carmo, Centro, Carmópolis de Minas – MG, CEP 35534-000.",
-      ),
+    "https://www.google.com/maps/search/?api=1&query=" + ceremonyQuery,
+    ceremonyQuery,
   ],
   [
     Martini,
@@ -51,10 +57,20 @@ const places = [
     "Pesque e Pague Quiosque",
     "Rua Maria do Carmo Alvim Rodrigues, 432, bairro Santo Antônio, Carmópolis de Minas – MG, CEP 35534-000.",
     "Recepção após a cerimônia.",
-    "https://www.google.com/maps?q=-20.52895736694336,-44.6296501159668&z=17&hl=pt-BR",
+    `https://www.google.com/maps?q=${receptionPoint}&z=17&hl=pt-BR`,
+    receptionPoint,
   ],
 ] as const;
 export default function Invitation({ settings }: { settings: Settings }) {
+  const registry = useRegistry(settings.preview);
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  function toggleMusic() {
+    const track = audio.current;
+    if (!track) return;
+    if (!track.paused) track.pause();
+    else void track.play().catch(() => setPlaying(false));
+  }
   const [open, set] = useState(false);
   const done = useCallback(() => {
     set(true);
@@ -74,8 +90,30 @@ export default function Invitation({ settings }: { settings: Settings }) {
   }, [open]);
   return (
     <main className={s.root}>
+      <audio
+        ref={audio}
+        src={media + "musica.mp3"}
+        preload="metadata"
+        loop
+        onPlaying={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
+      <button
+        className={s.music}
+        type="button"
+        onClick={toggleMusic}
+        aria-label={playing ? "Pausar música" : "Tocar música"}
+        title={playing ? "Pausar música" : "Tocar música"}
+      >
+        {playing ? <Volume2 size={21} /> : <VolumeX size={21} />}
+      </button>
       {!open ? (
-        <Opening done={done} />
+        <Opening
+          done={done}
+          startMusic={() => {
+            if (audio.current?.paused) toggleMusic();
+          }}
+        />
       ) : (
         <>
           <header className={s.hero} id="inicio" tabIndex={-1}>
@@ -112,13 +150,21 @@ export default function Invitation({ settings }: { settings: Settings }) {
             <Ornament />
             <h2>Como chegar</h2>
             <div className={s.locations}>
-              {places.map(([Icon, title, name, address, time, url]) => (
+              {places.map(([Icon, title, name, address, time, url, query]) => (
                 <article key={title}>
                   <Icon />
                   <h3>{title}</h3>
                   <strong>{name}</strong>
                   <p>{address}</p>
                   <em>{time}</em>
+                  <iframe
+                    className={s.map}
+                    title={"Google Maps: " + name}
+                    src={`https://maps.google.com/maps?q=${query}&z=17&hl=pt-BR&output=embed`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    allowFullScreen
+                  />
                   <a
                     className={s.action}
                     href={url}
@@ -148,6 +194,11 @@ export default function Invitation({ settings }: { settings: Settings }) {
               ))}
             </div>
           </section>
+          <section id="presentes" className={s.block}>
+            <Ornament />
+            <h2>Lista de presentes</h2>
+            <Presents registry={registry} />
+          </section>
           <section id="presenca" className={s.split}>
             <img
               loading="lazy"
@@ -157,13 +208,8 @@ export default function Invitation({ settings }: { settings: Settings }) {
             <div>
               <Ornament />
               <h2>Confirmação de presença</h2>
-              <Response settings={settings} />
+              <Response settings={settings} registry={registry} />
             </div>
-          </section>
-          <section id="presentes" className={s.block}>
-            <Ornament />
-            <h2>Lista de presentes</h2>
-            <Presents preview={settings.preview} />
           </section>
           <div className={s.strip}>
             {[1, 2, 3, 5, 6].map((i) => (

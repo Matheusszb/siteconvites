@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useEffect, useState } from "react";
-import { Mail } from "lucide-react";
+import { media } from "./details";
+import { Mail, SkipForward } from "lucide-react";
 
 import s from "./style.module.css";
 
@@ -89,53 +90,70 @@ export function Ornament() {
     </svg>
   );
 }
-export default function Opening({ done }: { done: () => void }) {
+export default function Opening({
+  done,
+  startMusic,
+}: {
+  done: () => void;
+  startMusic: () => void;
+}) {
   const video = useRef<HTMLVideoElement>(null);
   const [opening, set] = useState(false);
+  const [fallback, fail] = useState(false);
+  const [playing, setPlaying] = useState(false);
   useEffect(() => {
     if (!opening) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const film = video.current;
+    const timeout = window.setTimeout(done, fallback ? 2450 : 30000);
+    return () => {
+      window.clearTimeout(timeout);
+      film?.pause();
+    };
+  }, [opening, fallback, done]);
+  function begin() {
+    startMusic();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       done();
       return;
     }
-    const film = video.current;
-    let timer = setTimeout(done, 2450);
-    if (film) {
-      film
-        .play()
-        .then(() => {
-          clearTimeout(timer);
-          timer = setTimeout(
-            done,
-            Math.ceil(
-              (Number.isFinite(film.duration) ? film.duration : 8) * 1000,
-            ) + 500,
-          );
-        })
-        .catch(() => film.removeAttribute("src"));
-    }
-    return () => clearTimeout(timer);
-  }, [opening, done]);
+    set(true);
+    void video.current?.play().catch(() => fail(true));
+  }
   return (
     <section
-      className={s.stage + " " + (opening ? s.play : "")}
+      className={
+        s.stage +
+        " " +
+        (opening ? s.play : "") +
+        " " +
+        (opening && !fallback ? s.showFilm : "")
+      }
       aria-label="Convite de casamento"
     >
       <div className={s.scene}>
         <div className={s.beyond} />
         <div className={s.left} />
         <div className={s.right} />
-        {process.env.NEXT_PUBLIC_IARA_VIDEO && (
-          <video
-            ref={video}
-            src={process.env.NEXT_PUBLIC_IARA_VIDEO}
-            muted
-            playsInline
-            preload="auto"
-            onEnded={done}
-          />
-        )}
       </div>
+      {!fallback && (
+        <video
+          className={playing ? s.film + " " + s.running : s.film}
+          ref={video}
+          src={media + "abertura.mp4"}
+          muted
+          playsInline
+          preload="metadata"
+          aria-label="Abertura do convite de casamento"
+          onPlaying={() => setPlaying(true)}
+          onError={() => fail(true)}
+          onEnded={done}
+        />
+      )}
+      {opening && (
+        <button className={s.skip} type="button" onClick={done}>
+          Pular abertura <SkipForward size={15} />
+        </button>
+      )}
       <div className={s.dust} aria-hidden>
         {Array.from({ length: 54 }, (_, i) => (
           <i
@@ -170,7 +188,7 @@ export default function Opening({ done }: { done: () => void }) {
         <p>
           01 <b>·</b> 05 <b>·</b> 2027
         </p>
-        <button onClick={() => set(true)} disabled={opening}>
+        <button onClick={begin} disabled={opening}>
           <Mail size={22} strokeWidth={1.4} />
           Abrir convite
         </button>
