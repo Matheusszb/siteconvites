@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   gifts,
+  payment,
   slug,
   type Answer,
   type Gift,
@@ -91,7 +92,7 @@ function localDB() {
   const db = new DatabaseSync(join(directory, "wedding.sqlite"));
   db.exec(`pragma busy_timeout=3000;
  create table if not exists sessions(id text primary key,expires integer);
- create table if not exists gifts(id integer primary key,title text unique,category integer,state text default 'disponível',guest text,method text);
+ create table if not exists gifts(id integer primary key,title text,category integer,state text default 'disponível',guest text,method text);
  create table if not exists photos(id text primary key,guest text,image blob);
  create table if not exists answers(id text primary key,names text,phone text,attendance integer);`);
   if (
@@ -100,13 +101,40 @@ function localDB() {
       .get()
   )
     db.exec("alter table gifts add column method text");
-  const seed = db.prepare(
-    "insert or ignore into gifts(id,title,category) values(?,?,?)",
-  );
-  const rename = db.prepare("update gifts set title=?,category=? where id=?");
-  for (const g of gifts) {
-    seed.run(g.id, g.title, g.category);
-    rename.run(g.title, g.category, g.id);
+  // Upgrade only once so reopening the local panel preserves edits and removals.
+  if (
+    !db
+      .prepare("select 1 from pragma_table_info('gifts') where name='archived'")
+      .get()
+  ) {
+    db.exec(`begin immediate;
+      alter table gifts add column price integer;
+      alter table gifts add column url text;
+      alter table gifts add column picture text;
+      alter table gifts add column artwork text;
+      alter table gifts add column archived integer not null default 0;
+      create unique index if not exists ij_current_title on gifts(lower(trim(title))) where archived=0;
+      create table registry(id integer primary key,pix_url text,gift_order text not null);
+    `);
+    try {
+      db.prepare("insert into registry(id,gift_order) values(1,?)").run(
+        JSON.stringify(gifts.map((g) => g.id)),
+      );
+      const seed = db.prepare(
+        "insert or ignore into gifts(id,title,category) values(?,?,?)",
+      );
+      const fill = db.prepare(
+        "update gifts set title=?,category=?,price=?,url=? where id=?",
+      );
+      for (const g of gifts) {
+        seed.run(g.id, g.title, g.category);
+        fill.run(g.title, g.category, g.price ?? null, g.url ?? null, g.id);
+      }
+      db.exec("commit");
+    } catch (error) {
+      db.exec("rollback");
+      throw error;
+    }
   }
   instance = db;
   return db;
@@ -143,31 +171,194 @@ export function removeAnswer(id: string) {
     localDB().prepare("delete from answers where id=?").run(id).changes === 1
   );
 }
-export async function listGifts(admin = false): Promise<Gift[]> {
-  const fields = "id,title,category,state" + (admin ? ",guest,method" : "");
+async function registrySettings(): Promise<{
+  pix_url: string | null;
+  gift_order: number[];
+}> {
+  if (local) {
+    const row = localDB()
+      .prepare("select pix_url, gift_order from registry where id=1")
+      .get()!;
+    return {
+      pix_url: row.pix_url as string | null,
+      gift_order: JSON.parse(String(row.gift_order)),
+    };
+  }
+  const { data, error } = await service()
+    .from("ij_registry")
+    .select("pix_url,gift_order")
+    .eq("id", 1)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+async function listGifts(admin = false): Promise<Gift[]> {
+  const fields =
+    "id,title,category,state,price,url,picture" +
+    (admin ? ",guest,method" : "");
   if (local)
     return localDB()
-      .prepare("select " + fields + " from gifts order by id")
+      .prepare("select " + fields + " from gifts where archived=0 order by id")
       .all()
-      .map((row) => ({ ...row })) as Gift[];
+      .map((r) => ({ ...r })) as Gift[];
   const { data, error } = await service()
     .from("ij_gifts")
     .select(fields)
+    .eq("archived", false)
     .order("id");
   if (error) throw error;
   return data as unknown as Gift[];
 }
-export async function add(title: string, category: number) {
+
+export async function registry(admin = false) {
+  const [items, settings] = await Promise.all([
+    listGifts(admin),
+    registrySettings(),
+  ]);
+  return {
+    items: orderGifts(items, settings.gift_order),
+    payment: settings.pix_url || payment,
+  };
+}
+function orderGifts(items: Gift[], order: number[]) {
+  const positions = new Map(order.map((id, index) => [id, index]));
+  items.sort(
+    (a, b) =>
+      (positions.get(a.id) ?? order.length) -
+      (positions.get(b.id) ?? order.length),
+  );
+  return items;
+}
+
+export async function updatePayment(url: string) {
+  if (local)
+    return (
+      localDB().prepare("update registry set pix_url=? where id=1").run(url)
+        .changes === 1
+    );
+  const { data, error } = await service()
+    .from("ij_registry")
+    .update({ pix_url: url })
+    .eq("id", 1)
+    .select("id");
+  if (error) throw error;
+  return data.length === 1;
+}
+
+export async function moveGift(id: number, position: number) {
+  const { gift_order } = await registrySettings();
+  const items = orderGifts(await listGifts(), gift_order);
+  const ids = items.map((g) => g.id);
+  if (!ids.includes(id) || position > ids.length) return false;
+  ids.splice(ids.indexOf(id), 1);
+  ids.splice(position - 1, 0, id);
   if (local)
     return (
       localDB()
-        .prepare("insert or ignore into gifts(title,category) values(?,?)")
-        .run(title, category).changes === 1
+        .prepare("update registry set gift_order=? where id=1 and gift_order=?")
+        .run(JSON.stringify(ids), JSON.stringify(gift_order)).changes === 1
     );
-  const { error } = await service()
+  const { data, error } = await service()
+    .from("ij_registry")
+    .update({ gift_order: ids })
+    .eq("id", 1)
+    .eq("gift_order", "{" + gift_order.join(",") + "}")
+    .select("id");
+  if (error) throw error;
+  return data.length === 1;
+}
+
+type Product = Pick<Gift, "title" | "category" | "price" | "url">;
+export async function saveGift(
+  id: number | null,
+  item: Product,
+  image?: Buffer,
+) {
+  const photo = image
+    ? { picture: randomUUID(), artwork: image.toString("base64") }
+    : undefined;
+  const values = { ...item, ...photo };
+  if (local) {
+    const db = localDB();
+    if (
+      db
+        .prepare(
+          "select 1 from gifts where lower(title)=lower(?) and archived=0 and id<>?",
+        )
+        .get(item.title, id ?? -1)
+    )
+      return false;
+    const fields = Object.keys(values);
+    if (id === null)
+      return (
+        db
+          .prepare(
+            "insert into gifts(" +
+              fields.join(",") +
+              ") values(" +
+              fields.map(() => "?").join(",") +
+              ")",
+          )
+          .run(...Object.values(values)).changes === 1
+      );
+    return (
+      db
+        .prepare(
+          "update gifts set " +
+            fields.map((k) => k + "=?").join(",") +
+            " where id=? and archived=0",
+        )
+        .run(...Object.values(values), id).changes === 1
+    );
+  }
+  const table = service().from("ij_gifts");
+  const mutation =
+    id === null
+      ? table.insert(values)
+      : table.update(values).eq("id", id).eq("archived", false);
+  const { data, error } = await mutation.select("id");
+  if (error?.code === "23505") return false;
+  if (error) throw error;
+  return data.length === 1;
+}
+export async function giftArtwork(id: number, version: string) {
+  if (local) {
+    const row = localDB()
+      .prepare(
+        "select artwork from gifts where id=? and picture=? and archived=0",
+      )
+      .get(id, version);
+    return row?.artwork as string | undefined;
+  }
+  const { data, error } = await service()
     .from("ij_gifts")
-    .insert({ title, category });
-  return !error;
+    .select("artwork")
+    .eq("id", id)
+    .eq("picture", version)
+    .eq("archived", false)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.artwork as string | undefined;
+}
+export async function archiveGift(id: number) {
+  if (local)
+    return (
+      localDB()
+        .prepare(
+          "update gifts set archived=1,artwork=null,picture=null where id=? and state='disponível' and archived=0",
+        )
+        .run(id).changes === 1
+    );
+  const { data, error } = await service()
+    .from("ij_gifts")
+    .update({ archived: true, picture: null, artwork: null })
+    .eq("id", id)
+    .eq("state", "disponível")
+    .eq("archived", false)
+    .select("id");
+  if (error) throw error;
+  return data.length === 1;
 }
 export async function change(
   id: number,
@@ -181,7 +372,7 @@ export async function change(
     return (
       localDB()
         .prepare(
-          "update gifts set state=?,guest=?,method=case when ? then method else ? end where id=? and state=? and guest is ?",
+          "update gifts set state=?,guest=?,method=case when ? then method else ? end where id=? and archived=0 and state=? and guest is ?",
         )
         .run(
           state,
@@ -201,7 +392,8 @@ export async function change(
       ...(state === "presenteado" ? {} : { method: method ?? null }),
     })
     .eq("id", id)
-    .eq("state", previous);
+    .eq("state", previous)
+    .eq("archived", false);
   if (expectedGuest) update.eq("guest", expectedGuest);
   const { data, error } = await update.select("id");
   if (error) throw error;

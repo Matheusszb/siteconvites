@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, type FormEvent } from "react";
+import { ImagePlus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { send, endpoint } from "../request";
 import {
   formatPrice,
-  gifts as catalog,
+  giftImage,
   categories,
   slug,
   type Answer,
@@ -128,15 +129,199 @@ function Guests({ answers }: { answers: Answer[] }) {
     </section>
   );
 }
-function GiftPrice({ id }: { id: number }) {
-  const product = catalog.find((g) => g.id === id);
-  return product?.price ? <p>{formatPrice(product.price)}</p> : null;
+function ProductEditor({ gift, close }: { gift?: Gift; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [photo, show] = useState<File>();
+  const [source, display] = useState<string>();
+  const { run, busy, status } = useAction();
+  const [error, warn] = useState("");
+  const original = gift && giftImage(gift);
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+  useEffect(() => {
+    if (!photo) return;
+    const href = URL.createObjectURL(photo);
+    display(href);
+    return () => URL.revokeObjectURL(href);
+  }, [photo]);
+  async function save(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    const form = new FormData(e.currentTarget);
+    const value = String(form.get("price")).trim();
+    const parsed = /^(?:\d{1,6}|\d{1,3}\.\d{3})(?:[.,]\d{1,2})?$/.test(value);
+    const cents = Math.round(
+      Number(value.replace(/[.](?=\d{3}(?:,|$))/, "").replace(",", ".")) * 100,
+    );
+    if (!parsed || !cents) return warn("Informe um preço válido, como 149,90.");
+    if (photo && photo.size > 4200000)
+      return warn("Selecione uma foto de até 4 MB.");
+    warn("");
+    form.set("op", "product");
+    form.set("price", String(cents));
+    if (gift) form.set("id", String(gift.id));
+    if (await run(form)) close();
+  }
+  return (
+    <dialog
+      ref={dialog}
+      className={s.productEditor}
+      aria-labelledby="product-edit-title"
+      onCancel={(e) => {
+        if (busy) e.preventDefault();
+      }}
+      onClose={close}
+    >
+      <button
+        type="button"
+        className="close"
+        aria-label="Fechar"
+        disabled={busy}
+        onClick={close}
+      >
+        <X size={21} />
+      </button>
+      <h2 id="product-edit-title">
+        {gift ? "Editar presente" : "Adicionar presente"}
+      </h2>
+      <form onSubmit={save}>
+        <label className={s.photoField}>
+          {source || original ? (
+            <img
+              src={source || original}
+              width={110}
+              height={88}
+              alt="Imagem do presente"
+            />
+          ) : (
+            <ImagePlus size={36} />
+          )}
+          <span>
+            {original || photo ? "Trocar imagem" : "Imagem do presente"}
+            <input
+              type="file"
+              name="artwork"
+              required={!original}
+              accept="image/jpeg,image/png,image/webp,image/avif,image/heic"
+              onChange={(e) => {
+                display(undefined);
+                show(e.currentTarget.files?.[0]);
+              }}
+            />
+            <small>Até 4 MB. A imagem será otimizada em WebP.</small>
+          </span>
+        </label>
+        <label>
+          Nome do presente
+          <input
+            required
+            name="title"
+            minLength={2}
+            maxLength={100}
+            defaultValue={gift?.title}
+          />
+        </label>
+        <div className={s.giftFields}>
+          <label>
+            Preço (R$)
+            <input
+              required
+              name="price"
+              inputMode="decimal"
+              defaultValue={
+                gift?.price
+                  ? (gift.price / 100).toFixed(2).replace(".", ",")
+                  : ""
+              }
+              placeholder="149,90"
+              maxLength={12}
+            />
+          </label>
+          <label>
+            Categoria
+            <select name="category" required defaultValue={gift?.category ?? 0}>
+              {categories.map((c, i) => (
+                <option key={c} value={i}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <label>
+          Link do produto na loja
+          <input
+            name="url"
+            type="url"
+            required
+            maxLength={2048}
+            defaultValue={gift?.url}
+            placeholder="https://loja.com.br/produto"
+          />
+        </label>
+        {error && <p role="alert">{error}</p>}
+        {status}
+        <button disabled={busy} className={s.action} type="submit">
+          {busy
+            ? "Salvando…"
+            : gift
+              ? "Salvar alterações"
+              : "Adicionar presente"}
+        </button>
+      </form>
+    </dialog>
+  );
 }
-function Gifts({ gifts }: { gifts: Gift[] }) {
+
+function PaymentLink({ payment }: { payment: string }) {
+  const { run, status, busy } = useAction();
+  const [saved, notify] = useState(false);
+  return (
+    <form
+      className={s.paymentEditor}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const next = String(new FormData(e.currentTarget).get("url")).trim();
+        notify(false);
+        if (
+          next !== payment &&
+          !window.confirm(
+            "Usar este link para todos os presentes via Pix?\n" + next,
+          )
+        )
+          return;
+        if (await run({ op: "payment", url: next })) notify(true);
+      }}
+    >
+      <label>
+        Link Pix dos noivos
+        <input
+          name="url"
+          required
+          type="url"
+          pattern="https://.+"
+          maxLength={2048}
+          placeholder="https://"
+          defaultValue={payment}
+          onInput={() => notify(false)}
+        />
+      </label>
+      <button className={s.action} disabled={busy}>
+        Salvar link Pix
+      </button>
+      {status}
+      {saved && <p role="status">Link Pix atualizado.</p>}
+    </form>
+  );
+}
+function Gifts({ gifts, payment }: { gifts: Gift[]; payment: string }) {
+  const [editor, edit] = useState<Gift | "add" | null>(null);
   const router = useRouter();
   useEffect(() => {
+    if (editor) return;
     const refresh = () => {
-      if (!document.hidden && !document.activeElement?.closest("form"))
+      if (!document.hidden && !document.activeElement?.closest("form,select"))
         router.refresh();
     };
     window.addEventListener("focus", refresh);
@@ -145,55 +330,43 @@ function Gifts({ gifts }: { gifts: Gift[] }) {
       window.removeEventListener("focus", refresh);
       clearInterval(timer);
     };
-  }, [router]);
+  }, [router, editor]);
   const { run, status, busy } = useAction();
   return (
-    <section>
+    <section className={s.giftCenter}>
       <h2>Presentes</h2>
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const form = e.currentTarget,
-            d = new FormData(form);
-          if (
-            await run({
-              op: "add",
-              title: d.get("title"),
-              category: Number(d.get("category")),
-            })
-          )
-            form.reset();
-        }}
-      >
-        <label>
-          Nome do presente
-          <input required name="title" maxLength={100} />
-        </label>
-        <label>
-          Categoria
-          <select name="category">
-            {categories.map((c, i) => (
-              <option key={i} value={i}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button className={s.action} disabled={busy}>
+      <PaymentLink payment={payment} />
+      <div className={s.giftBar}>
+        <p>
+          {gifts.length} presentes ·{" "}
+          {gifts.filter((g) => g.state === "reservado").length} aguardando
+          aprovação
+        </p>
+        <button className={s.action} onClick={() => edit("add")}>
           Adicionar presente
         </button>
-      </form>
+      </div>
       {status}
-      {[...gifts]
-        .sort(
-          (a, b) =>
-            Number(b.state === "reservado") - Number(a.state === "reservado"),
-        )
-        .map((g) => (
+      {gifts.map((g, i) => {
+        const image = giftImage(g);
+        return (
           <article key={g.id}>
-            <div>
+            {image && (
+              <img
+                className={s.panelPhoto}
+                alt=""
+                src={image}
+                width={80}
+                height={64}
+                loading="lazy"
+              />
+            )}
+            <div className={s.productInfo}>
               <strong>{g.title}</strong>
-              <GiftPrice id={g.id} />
+              <p>
+                {categories[g.category]}
+                {g.price && " · " + formatPrice(g.price)}
+              </p>
               <p>
                 {g.state === "reservado" && g.method
                   ? "Aguardando aprovação"
@@ -202,38 +375,85 @@ function Gifts({ gifts }: { gifts: Gift[] }) {
                 {g.guest && " · " + g.guest}
               </p>
             </div>
-            {g.state === "reservado" && (
-              <button
-                disabled={busy}
-                onClick={() => run({ op: "confirm", id: g.id, guest: g.guest })}
-              >
-                {g.method === "Pix"
-                  ? "Confirmar Pix"
-                  : g.method
-                    ? "Confirmar compra"
-                    : "Confirmar presente"}
+            <div className={s.giftButtons}>
+              <label>
+                Posição
+                <select
+                  aria-label={"Posição de " + g.title}
+                  disabled={busy}
+                  value={i + 1}
+                  onChange={(e) =>
+                    void run({
+                      op: "move",
+                      id: g.id,
+                      position: Number(e.target.value),
+                    })
+                  }
+                >
+                  {gifts.map((_, index) => (
+                    <option value={index + 1} key={index}>
+                      {index + 1}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button disabled={busy} onClick={() => edit(g)}>
+                Editar
               </button>
-            )}
-            {g.state !== "disponível" && (
-              <button
-                disabled={busy}
-                onClick={() =>
-                  confirm("Disponibilizar " + g.title + "?") &&
-                  run({
-                    op: "release",
-                    id: g.id,
-                    previous: g.state,
-                    guest: g.guest,
-                  })
-                }
-              >
-                {g.state === "reservado"
-                  ? "Liberar presente"
-                  : "Reativar presente"}
-              </button>
-            )}
+              {g.state === "disponível" ? (
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    confirm("Excluir " + g.title + " da lista de presentes?") &&
+                    run({ op: "archive", id: g.id })
+                  }
+                >
+                  Excluir
+                </button>
+              ) : (
+                <>
+                  {g.state === "reservado" && (
+                    <button
+                      disabled={busy}
+                      onClick={() =>
+                        run({ op: "confirm", id: g.id, guest: g.guest })
+                      }
+                    >
+                      {g.method === "Pix"
+                        ? "Confirmar Pix"
+                        : g.method
+                          ? "Confirmar compra"
+                          : "Confirmar presente"}
+                    </button>
+                  )}
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      confirm("Disponibilizar " + g.title + "?") &&
+                      run({
+                        op: "release",
+                        id: g.id,
+                        previous: g.state,
+                        guest: g.guest,
+                      })
+                    }
+                  >
+                    {g.state === "reservado"
+                      ? "Liberar presente"
+                      : "Reativar presente"}
+                  </button>
+                </>
+              )}
+            </div>
           </article>
-        ))}
+        );
+      })}
+      {editor && (
+        <ProductEditor
+          gift={editor === "add" ? undefined : editor}
+          close={() => edit(null)}
+        />
+      )}
     </section>
   );
 }
@@ -336,6 +556,7 @@ function Photos({
 }
 export default function Panel({
   gifts,
+  payment,
   photos,
   answers,
   event,
@@ -343,6 +564,7 @@ export default function Panel({
   url,
 }: {
   gifts: Gift[];
+  payment: string;
   photos: Photo[];
   answers: Answer[] | null;
   event: string;
@@ -372,7 +594,7 @@ export default function Panel({
       {tab === 0 && answers ? (
         <Guests answers={answers} />
       ) : tab === 1 ? (
-        <Gifts gifts={gifts} />
+        <Gifts gifts={gifts} payment={payment} />
       ) : (
         <Photos photos={photos} qr={qr} url={url} />
       )}

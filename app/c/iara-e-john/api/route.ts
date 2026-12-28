@@ -30,15 +30,96 @@ export async function GET(req: Request) {
       });
     }
     if (!(await store.active())) return denied();
-    return reply(
-      (await store.listGifts()).filter((g) => g.state !== "presenteado"),
-    );
+    const params = new URL(req.url).searchParams;
+    if (params.has("giftImage")) {
+      const item = giftId.safeParse(Number(params.get("giftImage"))),
+        version = z.uuid().safeParse(params.get("v"));
+      if (!item.success || !version.success) return invalid();
+      const data = await store.giftArtwork(item.data, version.data);
+      if (!data) return fail("Imagem indisponível.", 404);
+      return new Response(new Uint8Array(Buffer.from(data, "base64")), {
+        headers: {
+          "Content-Type": "image/webp",
+          "Cache-Control": "private, max-age=3600",
+        },
+      });
+    }
+    const { items, payment } = await store.registry();
+    const visible = items.filter((g) => g.state !== "presenteado");
+    return reply(params.has("catalog") ? { items: visible, payment } : visible);
   } catch {
     return failed();
   }
 }
 
 const giftId = z.number().int().positive();
+const storeLink = z
+  .string()
+  .trim()
+  .min(1)
+  .max(2048)
+  .refine((candidate) => {
+    try {
+      const url = new URL(candidate);
+      return (
+        /^https?:[/][/]/i.test(candidate) &&
+        !url.username &&
+        !url.password &&
+        !!url.hostname
+      );
+    } catch {
+      return false;
+    }
+  });
+const entry = z.object({
+  id: giftId.nullable(),
+  title: z.string().trim().min(2).max(100),
+  category: z.number().int().min(0).max(2),
+  price: z.number().int().min(1).max(99999999),
+  url: storeLink,
+});
+async function saveProduct(form: FormData) {
+  if (!(await store.adminId())) return denied();
+  const value = entry.safeParse({
+    id: form.get("id") ? Number(form.get("id")) : null,
+    title: form.get("title"),
+    category: form.has("category") ? Number(form.get("category")) : null,
+    price: Number(form.get("price")),
+    url: form.get("url"),
+  });
+  if (!value.success)
+    return fail("Confira o nome, o preço, a categoria e o link da loja.");
+  const { id, ...item } = value.data;
+  const file = form.get("artwork");
+  let webp: Buffer | undefined;
+  if (file instanceof File && file.size) {
+    if (file.size > 4200000) return fail("Escolha uma imagem de até 4 MB.");
+    const photo = sharp(Buffer.from(await file.arrayBuffer()), {
+      limitInputPixels: 40000000,
+    });
+    const info = await photo.metadata().catch(() => null);
+    if (!info || !["jpeg", "png", "webp", "heif", "avif"].includes(info.format))
+      return fail("Escolha uma foto em JPG, PNG ou WebP.");
+    const thumb = await photo
+      .rotate()
+      .flatten({ background: "#ffffff" })
+      .resize(720, 576, { fit: "contain", background: "#ffffff" })
+      .webp({ quality: 82 })
+      .toBuffer()
+      .catch(() => null);
+    if (!thumb || thumb.length > 260000)
+      return fail("Não foi possível preparar essa imagem. Escolha outra foto.");
+    webp = thumb;
+  }
+  if (!webp && !id) return fail("Selecione a imagem do presente.");
+  const saved = await store.saveGift(id, item, webp);
+  return saved
+    ? reply({ ok: true })
+    : fail(
+        "Já existe um presente com esse nome ou o cadastro foi alterado.",
+        409,
+      );
+}
 const action = z.discriminatedUnion("op", [
   z.object({
     op: z.literal("report"),
@@ -53,10 +134,15 @@ const action = z.discriminatedUnion("op", [
     guest: name,
     previous: z.enum(["reservado", "presenteado"]),
   }),
+  z.object({ op: z.literal("archive"), id: giftId }),
   z.object({
-    op: z.literal("add"),
-    title: z.string().trim().min(2).max(100),
-    category: z.number().int().min(0).max(2),
+    op: z.literal("move"),
+    id: giftId,
+    position: z.number().int().positive(),
+  }),
+  z.object({
+    op: z.literal("payment"),
+    url: storeLink.refine((link) => link.startsWith("https://")),
   }),
   z.object({ op: z.literal("erase"), id: z.uuid() }),
   z.object({ op: z.literal("remove"), id: z.uuid() }),
@@ -78,8 +164,9 @@ export async function POST(req: Request) {
         !(await store.active())
       )
         return invalid();
-      const form = await req.formData(),
-        guest = name.safeParse(form.get("guest")),
+      const form = await req.formData();
+      if (form.get("op") === "product") return saveProduct(form);
+      const guest = name.safeParse(form.get("guest")),
         file = form.get("photo");
       if (!guest.success || !(file instanceof File) || file.size > 4200000)
         return invalid();
@@ -155,8 +242,18 @@ export async function POST(req: Request) {
       case "release":
         ok = await store.change(a.id, "disponível", null, a.previous, a.guest);
         break;
-      case "add":
-        ok = await store.add(a.title, a.category);
+      case "archive":
+        return (await store.archiveGift(a.id))
+          ? reply({ ok: true })
+          : fail(
+              "Libere o presente antes de excluir. Atualize o painel para conferir o status.",
+              409,
+            );
+      case "move":
+        ok = await store.moveGift(a.id, a.position);
+        break;
+      case "payment":
+        ok = await store.updatePayment(a.url);
         break;
       case "erase":
         ok = await store.erase(a.id);

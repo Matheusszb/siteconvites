@@ -28,7 +28,8 @@ import {
   whatsapp,
   pix,
   payment,
-  media,
+  giftImage,
+  storeMethod,
   slug,
   categories,
   gifts,
@@ -308,7 +309,11 @@ function GiftQuestion({
       {screen === "list" && <Presents registry={registry} pick={show} />}
       {screen === "pix" && (
         <>
-          <Pix onIntent={() => registry.choose("pix")} compact />
+          <Pix
+            pixLink={registry.pixLink}
+            onIntent={() => registry.choose("pix")}
+            compact
+          />
           <button
             className={s.action}
             onClick={() => {
@@ -334,10 +339,11 @@ function GiftQuestion({
 }
 
 function ProductPhoto({ gift }: { gift: Gift }) {
-  return gift.url ? (
+  const image = giftImage(gift);
+  return image ? (
     <img
       className={s.giftPhoto}
-      src={media + "presentes/" + gift.id + ".webp"}
+      src={image}
       alt={gift.title}
       aria-hidden="true"
       width={560}
@@ -367,9 +373,15 @@ function Reservation({
   const [busy, lock] = useState(false);
   const [done, finish] = useState(false);
   const pending = useRef(false);
-  const available = registry.items.some(
-    (g) => g.id === gift.id && g.state === "disponível",
-  );
+  const current = registry.items.find((item) => item.id === gift.id);
+  const changed =
+    current &&
+    (current.price !== gift.price ||
+      current.url !== gift.url ||
+      current.title !== gift.title);
+  const productMethod = storeMethod(gift.url);
+  const marketplace = productMethod === "Mercado Livre";
+  const available = current?.state === "disponível";
   async function report(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (pending.current || !method) return;
@@ -404,6 +416,11 @@ function Reservation({
           <Check size={22} /> Obrigado pelo carinho! Os noivos vão conferir seu
           presente antes de confirmar.
         </p>
+      ) : changed ? (
+        <p role="status">
+          Os noivos atualizaram este item. Volte à lista para conferir os novos
+          dados.
+        </p>
       ) : !available ? (
         <p role="status">
           Este item já tem um registro. Se você já pagou, fale com os noivos
@@ -419,7 +436,7 @@ function Reservation({
               </p>
               <a
                 className={s.action}
-                href={payment}
+                href={registry.pixLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => select("Pix")}
@@ -434,17 +451,19 @@ function Reservation({
             {gift.url && (
               <section>
                 <p>
-                  Compre este presente diretamente pelo Mercado Livre e
-                  presenteie os noivos.
+                  {marketplace
+                    ? "Compre este presente diretamente pelo Mercado Livre e presenteie os noivos."
+                    : "Compre este presente diretamente na loja e presenteie os noivos."}
                 </p>
                 <a
                   className={s.ghost}
                   href={gift.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => select("Mercado Livre")}
+                  onClick={() => select(productMethod)}
                 >
-                  Comprar no Mercado Livre <ExternalLink size={16} />
+                  {marketplace ? "Comprar no Mercado Livre" : "Comprar na loja"}{" "}
+                  <ExternalLink size={16} />
                 </a>
                 <small>
                   Confira o modelo, o preço e a disponibilidade no anúncio.
@@ -465,7 +484,9 @@ function Reservation({
               >
                 <option value="">Selecione uma opção</option>
                 {methods
-                  .filter((m) => gift.url || m === "Pix")
+                  .filter(
+                    (m) => m === "Pix" || (gift.url && m === productMethod),
+                  )
                   .map((m) => (
                     <option key={m}>{m}</option>
                   ))}
@@ -491,9 +512,11 @@ function Reservation({
 }
 
 function Pix({
+  pixLink,
   onIntent,
   compact = false,
 }: {
+  pixLink: string;
   onIntent: () => void;
   compact?: boolean;
 }) {
@@ -522,7 +545,7 @@ function Pix({
       <a
         className={s.action}
         onClick={onIntent}
-        href={payment}
+        href={pixLink}
         target="_blank"
         rel="noreferrer"
       >
@@ -533,6 +556,7 @@ function Pix({
 }
 export function useRegistry(preview?: boolean) {
   const [items, set] = useState<Gift[]>(preview ? gifts : []),
+    [pixLink, setPixLink] = useState(payment),
     [choice, setChoice] = useState<number | "pix" | null>(null),
     [error, warn] = useState(""),
     [loading, wait] = useState(!preview);
@@ -552,20 +576,17 @@ export function useRegistry(preview?: boolean) {
     if (preview) return;
     const request = ++version.current;
     try {
-      const response = await fetch(endpoint, { cache: "no-store" });
+      const response = await fetch(endpoint + "?catalog=1", {
+        cache: "no-store",
+      });
       if (!response.ok) throw Error();
-      const rows: Gift[] = await response.json();
+      const {
+        items: rows,
+        payment: currentLink,
+      }: { items: Gift[]; payment: string } = await response.json();
       if (request !== version.current) return;
-      // Keep the requested order even when an existing item has a lower ID.
-      const remaining = new Map(rows.map((row) => [row.id, row]));
-      const next: Gift[] = [];
-      for (const product of gifts) {
-        const row = remaining.get(product.id);
-        if (!row || row.title !== product.title) continue;
-        next.push({ ...product, state: row.state });
-        remaining.delete(row.id);
-      }
-      set([...next, ...remaining.values()]);
+      set(rows);
+      setPixLink(currentLink);
       let saved: string | null = null;
       try {
         saved = sessionStorage.getItem(slug + ":presente");
@@ -614,7 +635,7 @@ export function useRegistry(preview?: boolean) {
     };
   }, [preview, reload]);
 
-  return { items, loading, error, reload, choice, choose, preview };
+  return { items, loading, error, reload, choice, choose, preview, pixLink };
 }
 type Registry = ReturnType<typeof useRegistry>;
 export function Presents({
@@ -665,7 +686,8 @@ export function Presents({
         </select>
       </div>
       <p className={s.priceNote}>
-        Os preços são de referência e podem variar no Mercado Livre.
+        Os preços são de referência e podem variar no Mercado Livre e nas outras
+        lojas.
       </p>
       {loading ? (
         <p>Carregando presentes…</p>
@@ -722,7 +744,9 @@ export function Presents({
           );
         })}
       </div>
-      {!pick && <Pix onIntent={() => choose("pix")} />}
+      {!pick && (
+        <Pix pixLink={registry.pixLink} onIntent={() => choose("pix")} />
+      )}
     </>
   );
 }

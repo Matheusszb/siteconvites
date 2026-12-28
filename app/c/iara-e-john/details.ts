@@ -7,7 +7,7 @@ export const categories = [
   "Utensílios de cozinha",
   "Cama e banho",
 ];
-export const methods = ["Pix", "Mercado Livre"] as const;
+export const methods = ["Pix", "Mercado Livre", "Outra loja"] as const;
 export type Method = (typeof methods)[number];
 
 export type Gift = {
@@ -19,6 +19,7 @@ export type Gift = {
   method?: Method | null;
   price?: number;
   url?: string;
+  picture?: string | null;
 };
 // Os IDs acompanham o cadastro original, inclusive nas reservas antigas.
 // Valores em centavos, na ordem do catálogo dos noivos.
@@ -204,3 +205,15 @@ export const whatsapp = "5537998021250";
 export const pix = "11183757697";
 export const payment =
   "https://nubank.com.br/cobrar/cffvq/6b2d8ed4-739f-4415-b877-593286a7b159";
+
+export const storeMethod = (url?: string): Method => {
+  const host = url && new URL(url).hostname;
+  return host && /(^|\.)mercadolivre\.com(\.br)?$|(^|\.)meli\.la$/i.test(host)
+    ? "Mercado Livre"
+    : "Outra loja";
+};
+export function giftImage(g: Gift) {
+  if (g.picture) return path + "/api?giftImage=" + g.id + "&v=" + g.picture;
+  if (gifts.some((item) => item.id === g.id))
+    return media + "presentes/" + g.id + ".webp";
+}

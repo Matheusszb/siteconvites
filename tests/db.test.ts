@@ -102,7 +102,42 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
     sql("update ij_gifts set method='Cartão' where id=2"),
     /check constraint/,
   );
+  assert.equal(
+    await scalar("select cardinality(gift_order) from ij_registry where id=1"),
+    23,
+  );
+  assert.equal(
+    await scalar(
+      "select count(*) from ij_gifts where price>0 and url like 'https://%'",
+    ),
+    23,
+  );
+  await assert.rejects(
+    sql("update ij_gifts set archived=true where id=12"),
+    /check constraint/,
+  );
+  await sql("update ij_gifts set price=100, category=1 where id=3");
+  assert.equal(
+    await scalar("select guest from ij_gifts where state='reservado' and id=3"),
+    "Teste Pix",
+  );
+  await sql("set role service_role");
+  await sql(
+    "update ij_registry set pix_url='https://example.org/cobranca', gift_order=array[2,1] where id=1",
+  );
+  await sql("reset role");
+  assert.equal(
+    await scalar("select gift_order[1] from ij_registry where id=1"),
+    2,
+  );
+  await sql("set role authenticated");
+  await assert.rejects(
+    sql("update ij_registry set pix_url=null"),
+    /permission denied/,
+  );
+  await sql("reset role");
   await sql("set role anon");
+  await assert.rejects(sql("select * from ij_registry"), /permission denied/);
   await assert.rejects(sql("select * from ij_photos"), /permission denied/);
   await sql("reset role");
   const ij = await scalar("select id from events where slug='iara-e-john'");

@@ -1648,3 +1648,172 @@
     margin: 7px auto 12px;
   }
 }
+
+/* Administração da lista de presentes */
+.admin .paymentEditor,
+.admin .giftBar,
+.admin .giftButtons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.admin .paymentEditor {
+  width: 100%;
+  padding: 18px;
+  border: 1px solid #d7c8aa;
+  background: #fffcf6;
+  align-items: flex-end;
+  border-radius: 8px;
+}
+.admin .paymentEditor label {
+  flex: 1 1 245px;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+.admin .paymentEditor p {
+  width: 100%;
+  text-align: left;
+}
+.admin .giftBar {
+  justify-content: space-between;
+  margin: 30px auto 12px;
+}
+.admin .giftBar p {
+  text-align: left;
+  font-size: 15px;
+}
+.admin .panelPhoto,
+.admin .photoField img {
+  border: 1px solid #ded1bd;
+  background: white;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.admin .productInfo {
+  flex: 1 1 195px;
+  min-width: 0;
+}
+.admin .productInfo p {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 3px auto;
+}
+.admin article .giftButtons {
+  margin: 0;
+  gap: 6px;
+}
+.admin .giftButtons label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+}
+.admin .giftButtons select {
+  width: auto;
+  min-height: 44px;
+}
+.admin .giftCenter .giftButtons button {
+  text-decoration: none;
+  border: 1px solid #c7ae80;
+  border-radius: 4px;
+  background: #fffcf7;
+  padding: 8px 11px;
+  font-size: 14px;
+}
+.admin .giftCenter .giftButtons button:hover {
+  background: #f2e6d2;
+}
+.admin .giftCenter .giftButtons button:last-child:not(:first-child) {
+  color: #794630;
+}
+.admin dialog.productEditor {
+  width: min(95vw, 570px);
+  max-height: 92dvh;
+  background: #faf7ef;
+  padding: 34px clamp(18px, 4vw, 36px) 24px;
+  margin: auto;
+  overscroll-behavior: contain;
+}
+.admin dialog.productEditor h2 {
+  font-size: 34px;
+  line-height: 1.1;
+  margin: 4px auto 22px;
+}
+.admin .productEditor form {
+  max-width: 100%;
+  width: 100%;
+  gap: 16px;
+}
+.admin .productEditor label {
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.admin .giftFields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.admin .productEditor .photoField {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  border: 1px dashed #bea578;
+  padding: 14px;
+  border-radius: 7px;
+}
+.admin .photoField input[type="file"] {
+  font-size: 13px;
+  min-height: 42px;
+  padding: 8px 0;
+  background: transparent;
+  border: none;
+}
+.admin .photoField small {
+  display: block;
+  font-weight: 450;
+  line-height: 1.4;
+}
+.admin .giftCenter [role="alert"] {
+  color: #8f2526;
+}
+.admin .giftCenter [role="status"] {
+  color: #385d32;
+}
+.admin .giftCenter .action {
+  min-height: 49px;
+  color: #fffaf0;
+  background: #49341e;
+  border: 1px solid #49341e;
+}
+@media (max-width: 660px) {
+  .admin .paymentEditor button,
+  .admin .giftBar button {
+    width: 100%;
+  }
+  .admin .giftFields {
+    grid-template-columns: 1fr;
+  }
+  .admin .productEditor .photoField {
+    grid-template-columns: 1fr;
+  }
+  .admin .photoField img {
+    margin: auto;
+  }
+  .admin article .giftButtons {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .admin .giftButtons label {
+    margin-right: auto;
+  }
+  .admin .giftCenter article .panelPhoto {
+    width: 68px;
+    height: auto;
+  }
+  .admin .giftCenter .giftButtons button {
+    padding: 9px;
+  }
+}

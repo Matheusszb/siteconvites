@@ -6,7 +6,7 @@ import {
   adminId,
   local,
   localPassword,
-  listGifts,
+  registry,
   photos,
   answers,
 } from "../store";
@@ -32,8 +32,8 @@ export default async function Page() {
       </main>
     );
   }
-  const [gifts, album, qr] = await Promise.all([
-    listGifts(true),
+  const [{ items: gifts, payment }, album, qr] = await Promise.all([
+    registry(true),
     photos(),
     QRCode.toDataURL(site + path + "/fotos", {
       width: 1000,
@@ -46,6 +46,7 @@ export default async function Page() {
       <h1>Iara &amp; John</h1>
       <Panel
         gifts={gifts}
+        payment={payment}
         photos={album}
         answers={local ? answers() : null}
         event={event}
