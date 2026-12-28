@@ -13,7 +13,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import Countdown from "@/app/Countdown";
-import Opening, { Crest, Ornament } from "./Opening";
+import Opening, { Ornament, type Phase } from "./Opening";
 import { date, media, type Settings } from "./details";
 import { Response, Presents, Album, useRegistry } from "./Forms";
 import s from "./style.module.css";
@@ -64,6 +64,7 @@ const places = [
 export default function Invitation({ settings }: { settings: Settings }) {
   const registry = useRegistry(settings.preview);
   const audio = useRef<HTMLAudioElement>(null);
+  const [phase, setPhase] = useState<Phase>("sealed");
   const [playing, setPlaying] = useState(false);
   function toggleMusic() {
     const track = audio.current;
@@ -71,16 +72,18 @@ export default function Invitation({ settings }: { settings: Settings }) {
     if (!track.paused) track.pause();
     else void track.play().catch(() => setPlaying(false));
   }
-  const [open, set] = useState(false);
-  const done = useCallback(() => {
-    set(true);
-    window.scrollTo(0, 0);
-  }, []);
-  useEffect(() => {
-    if (links.some(([id]) => location.hash === "#" + id)) set(true);
-  }, []);
+  const open = phase === "open";
+  const done = useCallback(() => setPhase("open"), []);
+  function start() {
+    setPhase("playing");
+    toggleMusic();
+    // Antecipar a foto do casal durante o filme evita uma nova espera na transição.
+    const photo = new Image();
+    photo.src = media + "casal-sem-letreiro.webp";
+  }
   useEffect(() => {
     if (open) {
+      window.scrollTo(0, 0);
       document
         .getElementById(location.hash.slice(1) || "inicio")
         ?.focus({ preventScroll: true });
@@ -93,37 +96,32 @@ export default function Invitation({ settings }: { settings: Settings }) {
       <audio
         ref={audio}
         src={media + "musica.mp3"}
-        preload="metadata"
+        preload="none"
         loop
         onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
-      <button
-        className={s.music}
-        type="button"
-        onClick={toggleMusic}
-        aria-label={playing ? "Pausar música" : "Tocar música"}
-        title={playing ? "Pausar música" : "Tocar música"}
-      >
-        {playing ? <Volume2 size={21} /> : <VolumeX size={21} />}
-      </button>
-      {!open ? (
-        <Opening
-          done={done}
-          startMusic={() => {
-            if (audio.current?.paused) toggleMusic();
-          }}
-        />
-      ) : (
+      <Opening phase={phase} start={start} done={done} />
+      {open && (
         <>
+          <button
+            className={s.music}
+            type="button"
+            onClick={toggleMusic}
+            aria-label={playing ? "Pausar música" : "Tocar música"}
+            title={playing ? "Pausar música" : "Tocar música"}
+          >
+            {playing ? <Volume2 size={21} /> : <VolumeX size={21} />}
+          </button>
           <header className={s.hero} id="inicio" tabIndex={-1}>
-            <img
-              src={media + "casal-sem-letreiro.webp"}
-              alt="Iara e John de mãos dadas em Campos do Jordão"
-              fetchPriority="high"
-            />
-            <div>
-              <Crest />
+            <div className={s.portrait}>
+              <img
+                src={media + "casal-sem-letreiro.webp"}
+                alt="Iara e John de mãos dadas em Campos do Jordão"
+                fetchPriority="high"
+              />
+            </div>
+            <div className={s.intro}>
               <h1>
                 Iara <span>&amp;</span> John
               </h1>
@@ -211,16 +209,20 @@ export default function Invitation({ settings }: { settings: Settings }) {
               <Response settings={settings} registry={registry} />
             </div>
           </section>
-          <div className={s.strip}>
-            {[1, 2, 3, 5, 6].map((i) => (
-              <img
-                key={i}
-                loading="lazy"
-                src={media + "foto" + i + ".webp"}
-                alt="Iara e John em viagem"
-              />
-            ))}
-          </div>
+          <section className={s.memories}>
+            <Ornament />
+            <h2>Galeria de fotos</h2>
+            <div className={s.strip}>
+              {[1, 2, 3, 5, 6].map((i) => (
+                <img
+                  key={i}
+                  loading="lazy"
+                  src={media + "foto" + i + ".webp"}
+                  alt="Iara e John em viagem"
+                />
+              ))}
+            </div>
+          </section>
           <section id="fotos" className={s.block}>
             <Camera />
             <h2>Compartilhe suas memórias</h2>

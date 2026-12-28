@@ -1,70 +1,9 @@
 "use client";
 import { useRef, useEffect, useState } from "react";
+import { SkipForward } from "lucide-react";
 import { media } from "./details";
-import { Mail, SkipForward } from "lucide-react";
-
 import s from "./style.module.css";
 
-function Laurel() {
-  return (
-    <g fill="currentColor">
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        d="M108 146C21 139 4 49 83 12"
-      />
-      {[
-        [82, 140, -74],
-        [65, 132, -61],
-        [50, 120, -48],
-        [39, 105, -35],
-        [32, 89, -16],
-        [30, 73, 0],
-        [32, 58, 14],
-        [39, 44, 30],
-        [50, 32, 41],
-        [64, 22, 53],
-      ].map(([x, y, a]) => (
-        <g key={y} transform={`translate(${x} ${y}) rotate(${a})`}>
-          <path d="M0 0Q-13 -6 -10 -23Q0 -14 0 0M0 0Q2 -13 11 -18Q11 -7 0 0" />
-          <circle r="1.6" cx="-12" cy="-11" />
-        </g>
-      ))}
-      <path d="M77 16Q84 4 98 5Q91 14 77 16" />
-    </g>
-  );
-}
-export function Crest() {
-  return (
-    <svg className={s.crest} viewBox="0 0 200 162" aria-hidden="true">
-      <Laurel />
-      <g transform="translate(200) scale(-1 1)">
-        <Laurel />
-      </g>
-      <path
-        fill="currentColor"
-        d="M100 0Q102 9 108 10Q102 11 100 20Q98 11 92 10Q98 9 100 0M100 139l6 6-6 7-6-7z"
-      />
-      <g
-        fontFamily="var(--serif)"
-        fontWeight="500"
-        fontSize="91"
-        fill="currentColor"
-      >
-        <text x="59" y="97">
-          I
-        </text>
-        <text x="108" y="111">
-          J
-        </text>
-        <text x="78" y="88" fontStyle="italic" fontSize="41">
-          &amp;
-        </text>
-      </g>
-    </svg>
-  );
-}
 export function Ornament() {
   return (
     <svg
@@ -90,109 +29,96 @@ export function Ornament() {
     </svg>
   );
 }
-export default function Opening({
-  done,
-  startMusic,
-}: {
-  done: () => void;
-  startMusic: () => void;
-}) {
+
+export type Phase = "sealed" | "playing" | "open";
+type Props = { phase: Phase; start: () => void; done: () => void };
+
+export default function Opening({ phase, start, done }: Props) {
   const video = useRef<HTMLVideoElement>(null);
-  const [opening, set] = useState(false);
-  const [fallback, fail] = useState(false);
-  const [playing, setPlaying] = useState(false);
+  const started = useRef(false);
+  const [visible, reveal] = useState(false);
+  const [dismissed, dismiss] = useState(false);
+  const [waiting, buffer] = useState(false);
   useEffect(() => {
-    if (!opening) return;
-    const film = video.current;
-    const timeout = window.setTimeout(done, fallback ? 2450 : 30000);
-    return () => {
-      window.clearTimeout(timeout);
-      film?.pause();
-    };
-  }, [opening, fallback, done]);
+    if (phase === "sealed") return;
+    if (phase === "open") {
+      video.current?.pause();
+      const timer = window.setTimeout(() => dismiss(true), 550);
+      return () => clearTimeout(timer);
+    }
+    // Em caso de rede lenta ou de travamento, liberar o convite sem reiniciar o filme.
+    const timer = window.setTimeout(done, waiting || !visible ? 9000 : 15000);
+    return () => clearTimeout(timer);
+  }, [phase, visible, waiting, done]);
   function begin() {
-    startMusic();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (started.current) return;
+    started.current = true;
+    start();
+    const film = video.current;
+    if (!film || film.error) {
       done();
       return;
     }
-    set(true);
-    void video.current?.play().catch(() => fail(true));
+    film.muted = true;
+    void film.play().catch(done);
   }
+  if (dismissed) return null;
   return (
     <section
-      className={
-        s.stage +
-        " " +
-        (opening ? s.play : "") +
-        " " +
-        (opening && !fallback ? s.showFilm : "")
-      }
+      className={s.envelope}
+      data-phase={phase}
       aria-label="Convite de casamento"
+      aria-hidden={phase === "open"}
+      inert={phase === "open"}
     >
-      <div className={s.scene}>
-        <div className={s.beyond} />
-        <div className={s.left} />
-        <div className={s.right} />
-      </div>
-      {!fallback && (
-        <video
-          className={playing ? s.film + " " + s.running : s.film}
-          ref={video}
-          src={media + "abertura.mp4"}
-          muted
-          playsInline
-          preload="metadata"
-          aria-label="Abertura do convite de casamento"
-          onPlaying={() => setPlaying(true)}
-          onError={() => fail(true)}
-          onEnded={done}
-        />
-      )}
-      {opening && (
-        <button className={s.skip} type="button" onClick={done}>
-          Pular abertura <SkipForward size={15} />
-        </button>
-      )}
-      <div className={s.dust} aria-hidden>
-        {Array.from({ length: 54 }, (_, i) => (
-          <i
-            key={i}
-            style={{
-              left: ((i * 37) % 100) + "%",
-              top: ((i * i * 7) % 101) + "%",
-              animationDelay: -i * 0.61 + "s",
-              width: 1 + (i % 4),
-              height: 1 + (i % 4),
-            }}
+      <div className={s.sheet}>
+        <div className={s.artwork}>
+          <img
+            className={s.paper}
+            src={media + "envelope.webp"}
+            width={941}
+            height={1672}
+            fetchPriority="high"
+            alt="Envelope marfim com renda e lacre dourado de Iara e John"
           />
-        ))}
+          <video
+            ref={video}
+            src={media + "abertura.mp4"}
+            className={s.film}
+            data-visible={visible}
+            muted
+            playsInline
+            disablePictureInPicture
+            preload="none"
+            aria-label="Abertura do convite de casamento"
+            onPlaying={() => {
+              reveal(true);
+              buffer(false);
+            }}
+            onWaiting={() => buffer(true)}
+            onError={() => {
+              if (started.current) done();
+            }}
+            onEnded={done}
+          />
+          {phase === "sealed" && (
+            <button
+              type="button"
+              aria-label="Toque no lacre para abrir o convite"
+              className={s.seal}
+              onClick={begin}
+            >
+              <span>Toque no lacre para abrir o convite</span>
+            </button>
+          )}
+        </div>
       </div>
-      <div className={s.frame}>
-        {[1, 2, 3, 4].map((i) => (
-          <svg viewBox="0 0 100 100" key={i} fill="none" stroke="currentColor">
-            <path d="M0 96V29Q28 29 29 0H96M7 64V35Q32 33 35 7H64M10 10Q5 34 27 8Q6 5 10 10ZM6 43Q19 55 6 67M43 6Q55 19 67 6" />
-            <path
-              fill="currentColor"
-              d="M2 2Q20 4 22 16Q12 15 2 2M2 2Q4 20 16 22Q15 12 2 2M7 71l3 6-3 6-3-6zM71 7l6 3 6-3-6-3z"
-            />
-          </svg>
-        ))}
-      </div>
-      <div className={s.type}>
-        <Crest />
-        <h1>
-          Iara <span>&amp;</span> John
-        </h1>
-        <Ornament />
-        <p>
-          01 <b>·</b> 05 <b>·</b> 2027
-        </p>
-        <button onClick={begin} disabled={opening}>
-          <Mail size={22} strokeWidth={1.4} />
-          Abrir convite
+      {phase === "playing" && (
+        <button className={s.skip} type="button" onClick={done}>
+          Pular abertura
+          <SkipForward size={15} strokeWidth={1.4} />
         </button>
-      </div>
+      )}
     </section>
   );
 }

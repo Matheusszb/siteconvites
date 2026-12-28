@@ -148,11 +148,10 @@
     "7.webp",
     "8.webp",
     "9.webp",
-    "aberta.webp",
     "abertura.mp4",
     "casal-sem-letreiro.webp",
     "convidados.webp",
-    "fechada.webp",
+    "envelope.webp",
     "foto1.webp",
     "foto2.webp",
     "foto3.webp",
@@ -162,7 +161,9 @@
     "madrinhas.webp",
     "musica.mp3",
     "padrinhos.webp",
-    "pajens.webp"
+    "pajens.webp",
+    "papel.webp",
+    "relevo.webp"
   ],
   "lucilia-e-pedro-henrique": [
     "abertura-envelope-v1.mp4",
