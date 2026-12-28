@@ -1,4 +1,5 @@
 "use client";
+import { playMedia, useOpeningGuard } from "@/app/invitation/playback";
 
 import { useRef, useState, type ReactNode } from "react";
 import { ChevronRight, Pointer, Volume2, VolumeX } from "lucide-react";
@@ -16,6 +17,7 @@ export default function Opening({ children }: { children: ReactNode }) {
   const content = useRef<HTMLDivElement>(null);
   const skip = useRef<HTMLButtonElement>(null);
 
+  useOpeningGuard(film, phase === "playing", enter);
   function enter() {
     if (!started.current) return;
     film.current?.pause();
@@ -26,7 +28,8 @@ export default function Opening({ children }: { children: ReactNode }) {
   }
 
   function playMusic() {
-    audio.current?.play().catch(() => setPlaying(false));
+    if (audio.current)
+      void playMedia(audio.current).catch(() => setPlaying(false));
   }
 
   function open() {
@@ -43,7 +46,7 @@ export default function Opening({ children }: { children: ReactNode }) {
       return;
     }
     setPhase("playing");
-    video.play().catch(enter);
+    void playMedia(video).catch(enter);
     requestAnimationFrame(() => skip.current?.focus({ preventScroll: true }));
   }
 

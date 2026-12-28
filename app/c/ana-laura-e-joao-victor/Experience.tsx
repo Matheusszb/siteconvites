@@ -1,4 +1,5 @@
 "use client";
+import { playMedia } from "@/app/invitation/playback";
 
 import {
   useEffect,
@@ -30,7 +31,7 @@ function Soundtrack({
       if (chosen.current || !song?.paused) return;
       // A blocked autoplay attempt is expected on some browsers.
       // Keep the same track ready for the first permitted interaction.
-      void song.play().catch(() => {});
+      void playMedia(song).catch(() => {});
     }
     function key(event: KeyboardEvent) {
       if (event.key === "Enter" || event.key === " ") start();
@@ -70,7 +71,7 @@ function Soundtrack({
           if (!song) return;
           if (song.paused) {
             if (song.error) song.load();
-            void song.play().catch(() => {
+            void playMedia(song).catch(() => {
               setPlaying(false);
               setFailed(true);
             });
@@ -174,7 +175,7 @@ export default function Experience({
     if (phase !== "sealed") return;
     // Start within the guest's tap so mobile browsers can authorize audio.
     if (!soundChosen.current && song.current?.paused)
-      void song.current.play().catch(() => {
+      void playMedia(song.current).catch(() => {
         /* The music button remains available. */
       });
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -187,7 +188,7 @@ export default function Experience({
       return;
     }
     setPhase("playing");
-    v.play().catch(() =>
+    playMedia(v).catch(() =>
       setPhase((current) => (current === "playing" ? "unfold" : current)),
     );
   }

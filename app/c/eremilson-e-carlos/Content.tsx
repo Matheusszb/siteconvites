@@ -242,18 +242,20 @@ export default function Details({
     scroll();
     window.addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("resize", scroll);
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries)
-        if (entry.isIntersecting) {
-          entry.target.classList.add(s.appear);
-          observer.unobserve(entry.target);
-        }
-    });
+    const observer =
+      window.IntersectionObserver &&
+      new IntersectionObserver((entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) {
+            entry.target.classList.add(s.appear);
+            observer.unobserve(entry.target);
+          }
+      });
     root
       .querySelectorAll("section:not(:first-child)")
-      .forEach((node) => observer.observe(node));
+      .forEach((node) => observer?.observe(node));
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("resize", scroll);
     };

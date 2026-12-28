@@ -1,4 +1,5 @@
 "use client";
+import { playMedia, useOpeningGuard } from "@/app/invitation/playback";
 import { useEffect, useRef, useState } from "react";
 import { art } from "./details";
 import { Ornament } from "./Art";
@@ -13,13 +14,16 @@ export default function Opening({
   onOpen: () => void;
   onInteract: () => void;
 }) {
-  const [phase, setPhase] = useState<"closed" | "opening" | "leaving">("closed");
+  const [phase, setPhase] = useState<"closed" | "opening" | "leaving">(
+    "closed",
+  );
   const [ready, setReady] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const started = useRef(false);
   const root = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const done = useRef(false);
+  useOpeningGuard(video, phase === "opening" && !!source, finish);
   useEffect(() => {
     setReady(true);
     const old = document.body.style.overflow;
@@ -42,13 +46,14 @@ export default function Opening({
       return;
     }
     setPhase("opening");
-    void video.current?.play().catch(finish);
+    if (!video.current || video.current.error) return finish();
+    void playMedia(video.current).catch(finish);
   }
   function finish() {
-    if (done.current) return;
+    if (!started.current || done.current) return;
     done.current = true;
     video.current?.pause();
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo(0, 0);
     document.body.style.overflow = "";
     onOpen();
   }
@@ -86,11 +91,7 @@ export default function Opening({
         </button>
       )}
       {source && phase === "opening" && (
-        <button
-          type="button"
-          className={s.skipOpening}
-          onClick={finish}
-        >
+        <button type="button" className={s.skipOpening} onClick={finish}>
           Pular abertura
         </button>
       )}

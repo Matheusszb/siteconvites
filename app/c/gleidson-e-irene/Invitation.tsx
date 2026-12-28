@@ -1,4 +1,5 @@
 "use client";
+import { playMedia } from "@/app/invitation/playback";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -555,6 +556,7 @@ export default function Invitation({
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
     const hero = document.getElementById("convite");
+    if (!window.IntersectionObserver) return;
     const navObserver = new IntersectionObserver(
       ([entry]) => setScrolled(!entry.isIntersecting),
       { rootMargin: "-90px 0px 0px 0px" },
@@ -586,7 +588,8 @@ export default function Invitation({
     };
   }, [opened]);
   const startMusic = useCallback(() => {
-    void audio.current?.play().catch(() => setPlaying(false));
+    if (audio.current)
+      void playMedia(audio.current).catch(() => setPlaying(false));
   }, []);
   const finishOpening = useCallback(() => setOpened(true), []);
   return (
@@ -834,7 +837,8 @@ export default function Invitation({
           aria-pressed={playing}
           onClick={() => {
             if (playing) audio.current?.pause();
-            else void audio.current?.play().catch(() => setPlaying(false));
+            else if (audio.current)
+              void playMedia(audio.current).catch(() => setPlaying(false));
           }}
         >
           {playing ? (

@@ -1,4 +1,5 @@
 ﻿"use client";
+import { playMedia } from "@/app/invitation/playback";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { art, media, event } from "@/convites/aniversariomoises/config";
@@ -54,10 +55,10 @@ export default function Opening({
     // Keep the visible video frame until its matching landing image is decoded.
     await Promise.race([
       Promise.allSettled([
-        document.fonts.ready,
+        document.fonts?.ready,
         ...Array.from(
           document.querySelectorAll<HTMLImageElement>("[data-landing-frame]"),
-          (img) => img.decode(),
+          (img) => img.decode?.(),
         ),
       ]),
       delay(2000),
@@ -84,7 +85,7 @@ export default function Opening({
       return;
     }
     setPhase("loading");
-    void video.current.play().catch(() => void finish(true));
+    void playMedia(video.current).catch(() => void finish(true));
   }
   useEffect(() => {
     if (phase !== "loading" && phase !== "playing") return;

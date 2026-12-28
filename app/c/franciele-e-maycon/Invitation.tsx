@@ -1,4 +1,5 @@
 "use client";
+import { playMedia } from "@/app/invitation/playback";
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -166,7 +167,7 @@ export default function Invitation({ music, rsvp }: Props) {
     setPhase("opening");
     if (!video || video.error) return reveal();
     video.muted = true;
-    void video.play().catch(reveal);
+    void playMedia(video).catch(reveal);
   }
 
   function play() {
@@ -186,8 +187,11 @@ export default function Invitation({ music, rsvp }: Props) {
       }
     }
     const context = gain.current?.context as AudioContext | undefined;
-    void context?.resume().catch(() => setPlaying(false));
-    void audio.play().catch(() => setPlaying(false));
+    if (context)
+      void Promise.resolve()
+        .then(() => context.resume())
+        .catch(() => setPlaying(false));
+    void playMedia(audio).catch(() => setPlaying(false));
   }
 
   function fadeIn() {

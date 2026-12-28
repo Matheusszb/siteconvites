@@ -1,4 +1,5 @@
 "use client";
+import { playMedia } from "@/app/invitation/playback";
 import Image from "next/image";
 import {
   useCallback,
@@ -200,8 +201,7 @@ export default function Invitation({
   const startMusic = useCallback(() => {
     if (wedding.music && audio.current) {
       audio.current.volume = 0.4;
-      void audio.current
-        .play()
+      void playMedia(audio.current)
         .then(() => setPlaying(true))
         .catch(() => setPlaying(false));
     }

@@ -1,4 +1,5 @@
 "use client";
+import { playMedia, useOpeningGuard } from "@/app/invitation/playback";
 
 import {
   useCallback,
@@ -68,8 +69,6 @@ export default function Opening({
     motionReduced = useRef(false);
   const ready = useRef<Promise<boolean[]> | null>(null);
   const images = useRef<boolean[]>([]);
-  const watchdog = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastProgress = useRef(0);
   const frameCallback = useRef<number | null>(null);
   const change = useCallback((next: Phase) => {
     if (!mounted.current) return;
@@ -94,14 +93,8 @@ export default function Opening({
     return ready.current;
   }, []);
 
-  const clearWatchdog = useCallback(() => {
-    if (watchdog.current) clearTimeout(watchdog.current);
-    watchdog.current = null;
-  }, []);
-
   const fallback = useCallback(() => {
     if (!["video", "preparing"].includes(current.current)) return;
-    clearWatchdog();
     video.current?.pause();
     failed.current = true;
     setPresented(false);
@@ -113,20 +106,8 @@ export default function Opening({
         ? "fallback"
         : "reveal",
     );
-  }, [change, clearWatchdog]);
-
-  const watchForStall = useCallback(() => {
-    clearWatchdog();
-    if (current.current !== "video") return;
-    watchdog.current = setTimeout(() => {
-      if (
-        !document.hidden &&
-        current.current === "video" &&
-        Date.now() - lastProgress.current >= 7900
-      )
-        fallback();
-    }, 8000);
-  }, [clearWatchdog, fallback]);
+  }, [change]);
+  useOpeningGuard(video, phase === "video", fallback);
 
   useEffect(() => {
     mounted.current = true;
@@ -147,24 +128,15 @@ export default function Opening({
         );
     };
     resize();
-    const observer = new ResizeObserver(resize);
-    if (scene.current) observer.observe(scene.current);
-    const visibility = () => {
-      if (!document.hidden) {
-        lastProgress.current = Date.now();
-        watchForStall();
-      }
-    };
-    document.addEventListener("visibilitychange", visibility);
+    const observer = window.ResizeObserver ? new ResizeObserver(resize) : null;
+    if (scene.current) observer?.observe(scene.current);
     return () => {
       mounted.current = false;
-      observer.disconnect();
-      clearWatchdog();
-      document.removeEventListener("visibilitychange", visibility);
+      observer?.disconnect();
       if (frameCallback.current !== null)
         video.current?.cancelVideoFrameCallback?.(frameCallback.current);
     };
-  }, [clearWatchdog, warmImages, watchForStall]);
+  }, [warmImages]);
 
   const advance = useCallback(() => {
     switch (current.current) {
@@ -213,11 +185,9 @@ export default function Opening({
       return;
     }
     change("video");
-    lastProgress.current = Date.now();
-    watchForStall();
     try {
       video.current.muted = true;
-      await video.current.play();
+      await playMedia(video.current);
     } catch {
       fallback();
     }
@@ -225,8 +195,6 @@ export default function Opening({
 
   function firstFrame() {
     if (current.current !== "video") return;
-    clearWatchdog();
-    lastProgress.current = Date.now();
     const show = () => {
       if (mounted.current && current.current === "video") setPresented(true);
     };
@@ -237,7 +205,6 @@ export default function Opening({
 
   function ended() {
     if (current.current !== "video") return;
-    clearWatchdog();
     const el = video.current;
     el?.pause(); // Retain the last decoded frame. Never seek back to zero.
     if (!images.current[2] && el?.videoWidth) {
@@ -303,17 +270,6 @@ export default function Opening({
             aria-hidden="true"
             onPlaying={firstFrame}
             onEnded={ended}
-            onWaiting={watchForStall}
-            onStalled={watchForStall}
-            onPause={() => {
-              if (current.current === "video" && !video.current?.ended)
-                watchForStall();
-            }}
-            onTimeUpdate={() => {
-              lastProgress.current = Date.now();
-              clearWatchdog();
-              if ((video.current?.readyState ?? 0) < 3) watchForStall();
-            }}
             onError={() => {
               failed.current = true;
               if (current.current === "video") fallback();
@@ -387,7 +343,6 @@ export default function Opening({
           type="button"
           className={s.skip}
           onClick={() => {
-            clearWatchdog();
             video.current?.pause();
             change("reveal");
           }}

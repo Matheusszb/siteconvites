@@ -1,4 +1,5 @@
 "use client";
+import { playMedia, useOpeningGuard } from "@/app/invitation/playback";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { art } from "./details";
 import s from "./yasmin.module.css";
@@ -27,12 +28,14 @@ export default function Opening({
     window.scrollTo(0, 0);
     setStage("leaving");
   }, []);
+  useOpeningGuard(video, stage === "video" && !blocked, finish);
+
   const playVideo = useCallback(async () => {
     const element = video.current;
     if (!element || done.current || playPending.current) return;
     playPending.current = true;
     try {
-      await element.play();
+      await playMedia(element);
       if (done.current) element.pause();
       else setBlocked(false);
     } catch (error) {

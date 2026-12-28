@@ -84,7 +84,7 @@ export default function Experience({
   }, [opened, effects]);
   useEffect(() => {
     const node = root.current;
-    if (!opened || !node || !effects) return;
+    if (!opened || !node || !effects || !window.IntersectionObserver) return;
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     let observer: IntersectionObserver | undefined;
     const update = () => {
@@ -110,10 +110,10 @@ export default function Experience({
       }
     };
     update();
-    preference.addEventListener("change", update);
+    preference.addEventListener?.("change", update);
     return () => {
       observer?.disconnect();
-      preference.removeEventListener("change", update);
+      preference.removeEventListener?.("change", update);
       node.dataset.enhanced = "false";
     };
   }, [opened, effects]);

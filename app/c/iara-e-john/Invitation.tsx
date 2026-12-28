@@ -1,4 +1,5 @@
 "use client";
+import { playMedia } from "@/app/invitation/playback";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   MapPin,
@@ -70,7 +71,7 @@ export default function Invitation({ settings }: { settings: Settings }) {
     const track = audio.current;
     if (!track) return;
     if (!track.paused) track.pause();
-    else void track.play().catch(() => setPlaying(false));
+    else void playMedia(track).catch(() => setPlaying(false));
   }
   const open = phase === "open";
   const done = useCallback(() => setPhase("open"), []);

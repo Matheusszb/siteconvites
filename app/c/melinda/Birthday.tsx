@@ -1,4 +1,5 @@
 "use client";
+import { useOpeningGuard } from "@/app/invitation/playback";
 
 import {
   useCallback,
@@ -32,6 +33,8 @@ export default function Birthday({
   const main = useRef<HTMLElement>(null);
   const opened = useRef(!source);
   const playPending = useRef(false);
+  const [starting, setStarting] = useState(false);
+
   const frameCallback = useRef<number | null>(null);
   const freezePoint = useRef({ x: "50%", y: "75%" });
 
@@ -64,6 +67,7 @@ export default function Birthday({
       const v = video.current;
       if (!v || opened.current || playPending.current) return;
       playPending.current = true;
+      setStarting(true);
       if (withSound) v.muted = false;
       try {
         await v.play();
@@ -77,13 +81,14 @@ export default function Birthday({
         else if (!(
           error instanceof DOMException && error.name === "AbortError"
         )) {
-          console.warn(
-            "[Melinda] Falha ao reproduzir o vídeo completo; abrindo o convite.",
-            error,
-          );
+          console.warn("[invitation]", {
+            stage: "video",
+            reason: "play_failed",
+          });
           open(true);
         }
       } finally {
+        setStarting(false);
         playPending.current = false;
       }
     },
@@ -93,6 +98,11 @@ export default function Birthday({
   useEffect(() => {
     if (source) void play(true);
   }, [source, play]);
+  useOpeningGuard(
+    video,
+    phase === "video" && !blocked && (starting || !paused),
+    () => open(true),
+  );
 
   useEffect(() => {
     if (phase !== "revealing") return;
@@ -133,8 +143,8 @@ export default function Birthday({
         height: h * VIDEO_HOTSPOT.height,
       });
     };
-    const observer = new ResizeObserver(measure);
-    observer.observe(v);
+    const observer = window.ResizeObserver ? new ResizeObserver(measure) : null;
+    observer?.observe(v);
     v.addEventListener("loadedmetadata", measure);
     measure();
     // Sincroniza a área com o quadro apresentado, inclusive após seek/resize.
@@ -155,7 +165,7 @@ export default function Birthday({
     v.addEventListener("timeupdate", update);
     v.addEventListener("seeked", update);
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
       v.removeEventListener("loadedmetadata", measure);
       v.removeEventListener("timeupdate", update);
       v.removeEventListener("seeked", update);
@@ -201,7 +211,10 @@ export default function Birthday({
             onVolumeChange={() => setMuted(video.current?.muted ?? false)}
             onEnded={() => open()}
             onError={() => {
-              console.warn("[Melinda] Vídeo indisponível; confira VIDEO_SRC.");
+              console.warn("[invitation]", {
+                stage: "video",
+                reason: "load_failed",
+              });
               open(true);
             }}
           />

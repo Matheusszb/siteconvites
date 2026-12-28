@@ -1,4 +1,5 @@
 "use client";
+import { playMedia } from "@/app/invitation/playback";
 import { useRef, useEffect, useState } from "react";
 import { SkipForward } from "lucide-react";
 import { media } from "./details";
@@ -60,7 +61,7 @@ export default function Opening({ phase, start, done }: Props) {
       return;
     }
     film.muted = true;
-    void film.play().catch(done);
+    void playMedia(film).catch(done);
   }
   if (dismissed) return null;
   return (

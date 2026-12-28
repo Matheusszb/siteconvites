@@ -1,4 +1,5 @@
 "use client";
+import { playMedia } from "@/app/invitation/playback";
 import { useEffect, useRef, useState } from "react";
 import { Music, VolumeOff } from "lucide-react";
 import Image from "next/image";
@@ -15,16 +16,19 @@ async function readyForReveal() {
     document.querySelectorAll<HTMLImageElement>("[data-cover] img"),
   );
   const ready = Promise.allSettled([
-    document.fonts.ready,
-    ...images.map((i) => i.decode()),
+    document.fonts?.ready,
+    ...images.map((i) => i.decode?.()),
   ]);
   await Promise.race([
     ready,
     new Promise((resolve) => setTimeout(resolve, 4500)),
   ]);
-  await new Promise((resolve) =>
-    requestAnimationFrame(() => requestAnimationFrame(resolve)),
-  );
+  await Promise.race([
+    new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    ),
+    new Promise((resolve) => setTimeout(resolve, 300)),
+  ]);
 }
 export default function Intro({ poster, video, music, demo }: Props) {
   const [open, setOpen] = useState(Boolean(poster));
@@ -39,7 +43,7 @@ export default function Intro({ poster, video, music, demo }: Props) {
     dialog = useRef<HTMLDialogElement>(null);
   const reduced = useReducedMotion();
   function playMusic() {
-    song.current?.play().catch(() => setSound(false));
+    if (song.current) void playMedia(song.current).catch(() => setSound(false));
   }
   async function finish() {
     if (finishing.current) return;
@@ -52,12 +56,12 @@ export default function Intro({ poster, video, music, demo }: Props) {
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
-    if (!d.matches(":modal")) {
+    if (d.showModal) {
       d.close();
       d.showModal();
     }
     window.scrollTo(0, 0);
-    return () => d.close();
+    return () => d.close?.();
   }, []);
   useEffect(() => {
     if (!started || !open || !video) return;
@@ -82,7 +86,7 @@ export default function Intro({ poster, video, music, demo }: Props) {
       return;
     }
     start(true);
-    v.play().catch(() => void finish());
+    playMedia(v).catch(() => void finish());
   }
   function skip() {
     startedRef.current = true;

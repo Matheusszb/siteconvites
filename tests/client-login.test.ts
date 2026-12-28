@@ -32,3 +32,21 @@ test("mantém acesso por e-mail e valida novas senhas", () => {
   assert(!newPassword.safeParse(" ".repeat(15)).success);
   assert(newPassword.safeParse(crypto.randomUUID()).success);
 });
+
+test("login distingue falhas sem expor detalhes do provedor", async (t) => {
+  const { loginFailure } = await import("../lib/login-failure");
+  const logs: unknown[][] = [];
+  t.mock.method(console, "warn", (...args: unknown[]) => logs.push(args));
+  const invalid = {
+    status: 400,
+    code: "invalid_credentials",
+    message: "private",
+  };
+  assert.match(loginFailure("auth", invalid).error, /senha incorret/);
+  assert.match(loginFailure("auth", invalid, true).error, /espaços/);
+  assert.match(loginFailure("auth", { status: 0 }).error, /conexão/);
+  assert.match(loginFailure("auth", { status: 429 }).error, /tentativas/);
+  assert.match(loginFailure("auth", { status: 503 }).error, /indisponível/);
+  assert.match(loginFailure("profile").error, /indisponível/);
+  assert.doesNotMatch(JSON.stringify(logs), /private|invalid_credentials/);
+});

@@ -1,16 +1,20 @@
 "use server";
-import { access, identity, ready, session } from "@/lib/db";
+import { access, readIdentity, ready, session } from "@/lib/db";
 import { contactEmail, loginAddress, newPassword } from "@/lib/client-login";
 import { site, Result } from "@/lib/model";
 import { redirect } from "next/navigation";
+import { loginFailure } from "@/lib/login-failure";
 export async function authenticate(_: Result, f: FormData): Promise<Result> {
   if (!ready)
     return {
       error:
         "O acesso ainda não foi configurado. Configure o Supabase para continuar.",
     };
-  const db = await session(),
-    mode = f.get("mode"),
+  const mode = f.get("mode");
+  if (mode !== "new" && mode !== "recover" && mode !== "login")
+    return { error: "Atualize a página e tente novamente." };
+  const pending: Array<() => void> = [];
+  const db = await session(mode === "login" ? pending : undefined),
     password = String(f.get("password") || "");
   if (mode === "new") {
     if (
@@ -65,20 +69,37 @@ export async function authenticate(_: Result, f: FormData): Promise<Result> {
           "Se houver uma conta com esse e-mail, você receberá as instruções para redefinir a senha.",
       };
     }
-    const { error } = await db.auth.signInWithPassword({
-      email: email.data,
-      password,
-    });
-    if (error)
-      return {
-        error:
-          "Não foi possível entrar. Confira o usuário ou e-mail e a senha.",
-      };
+    if (!password) return { error: "Informe a senha." };
+    try {
+      const { error } = await db.auth.signInWithPassword({
+        email: email.data,
+        password,
+      });
+      if (error)
+        return loginFailure("auth", error, password.trim() !== password);
+    } catch {
+      return loginFailure("request");
+    }
   }
-  const ctx = await identity();
-  if (!ctx) {
-    await db.auth.signOut({ scope: "local" });
-    return { error: "Acesso indisponível. Entre em contato com a MTS Arts." };
+  let ctx;
+  try {
+    // Check the newly issued session, independently of any cached identity.
+    ctx = await readIdentity(db);
+    if (!ctx) {
+      await db.auth.signOut({ scope: "local" });
+      return loginFailure("access");
+    }
+  } catch {
+    return loginFailure("profile");
+  }
+  if (mode === "login") {
+    try {
+      if (!pending.length) return loginFailure("cookie");
+      for (const save of pending) save();
+      return { url: "/login?sessao=verificar" };
+    } catch {
+      return loginFailure("cookie");
+    }
   }
   redirect(ctx.admin ? "/admin" : "/painel");
 }

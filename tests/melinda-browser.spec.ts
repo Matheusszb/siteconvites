@@ -315,3 +315,17 @@ test("falha de mídia dá acesso imediato aos dados da festa", async ({
   ).toBeVisible();
   await expect(page.locator("video")).toHaveCount(0);
 });
+
+test("vídeo sem resposta libera o conteúdo mesmo sem evento de erro", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    HTMLVideoElement.prototype.play = () => new Promise<void>(() => {});
+  });
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await expect(page.locator('[data-phase="open"]')).toHaveCount(1, {
+    timeout: 14000,
+  });
+  await expect(page.locator("video")).toHaveCount(0);
+  await expect(page.locator("h1").first()).toBeVisible();
+});

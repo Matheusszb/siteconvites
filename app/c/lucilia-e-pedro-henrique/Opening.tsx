@@ -1,4 +1,5 @@
 "use client";
+import { playMedia } from "@/app/invitation/playback";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
@@ -20,7 +21,11 @@ function FilmOpening({
   const [presented, setPresented] = useState(false);
   const reduced = useReducedMotion();
   useEffect(() => {
-    dialog.current?.showModal();
+    const el = dialog.current;
+    if (el && !el.open) {
+      if (el.showModal) el.showModal();
+      else el.open = true;
+    }
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const movie = video.current;
@@ -45,7 +50,7 @@ function FilmOpening({
     if (phase !== "reveal") return;
     const timer = setTimeout(
       () => {
-        dialog.current?.close();
+        dialog.current?.close?.();
         onOpen();
       },
       reduced ? 160 : 700,
@@ -61,7 +66,7 @@ function FilmOpening({
     const movie = video.current;
     if (!movie) return onFallback(true);
     movie.muted = true;
-    void movie.play().catch(() => onFallback(true));
+    void playMedia(movie).catch(() => onFallback(true));
   }
   function showFrame() {
     const movie = video.current;
@@ -161,7 +166,11 @@ function EnvelopeOpening({
   const [opening, setOpening] = useState(autoStart);
   const reduced = useReducedMotion();
   useEffect(() => {
-    dialog.current?.showModal();
+    const el = dialog.current;
+    if (el && !el.open) {
+      if (el.showModal) el.showModal();
+      else el.open = true;
+    }
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -172,7 +181,7 @@ function EnvelopeOpening({
     if (!opening) return;
     const timer = setTimeout(
       () => {
-        dialog.current?.close();
+        dialog.current?.close?.();
         onOpen();
       },
       reduced ? 160 : 3300,

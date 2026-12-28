@@ -7,15 +7,31 @@ export function Form({
   label,
   children,
   warning,
+  login = false,
   finishOnSuccess = false,
 }: {
   action: (old: Result, f: FormData) => Promise<Result>;
   label: string;
   children?: React.ReactNode;
   warning?: string;
+  login?: boolean;
   finishOnSuccess?: boolean;
 }) {
-  const [state, submit, busy] = useActionState(action, {});
+  async function signIn(old: Result, data: FormData): Promise<Result> {
+    try {
+      const result = await action(old, data);
+      // A full navigation checks the cookie sent back by this device.
+      if (result.url) window.location.replace(result.url);
+      return result;
+    } catch {
+      console.warn("[login]", { stage: "transport" });
+      return {
+        error:
+          "Falha de conexão. Confira sua internet e tente entrar novamente.",
+      };
+    }
+  }
+  const [state, submit, busy] = useActionState(login ? signIn : action, {});
   if (finishOnSuccess && state.message)
     return <p role="status">{state.message}</p>;
   return (
@@ -130,6 +146,9 @@ export function Password({
         <span className="pass">
           <input
             name="password"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
             type={show ? "text" : "password"}
             required={!optional}
             maxLength={fresh ? 128 : undefined}

@@ -3,10 +3,12 @@ import { Form, Password } from "./forms";
 import { authenticate } from "./auth";
 import Link from "next/link";
 export default function Access({
+  sessionMissing = false,
   mode = "login",
   token,
   type,
 }: {
+  sessionMissing?: boolean;
   mode?: string;
   token?: string;
   type?: string;
@@ -31,7 +33,14 @@ export default function Access({
               : "Se você entra com usuário, peça à MTS Arts para redefinir a senha. Se entra com e-mail, informe o endereço abaixo."}
           </p>
         )}
+        {sessionMissing && (
+          <p role="alert">
+            A sessão não foi mantida. Permita cookies neste navegador ou abra o
+            link no Safari ou Chrome e entre novamente.
+          </p>
+        )}
         <Form
+          login={login}
           action={authenticate}
           label={login ? "Entrar" : fresh ? "Salvar senha" : "Enviar link"}
         >
@@ -48,6 +57,7 @@ export default function Access({
                 name="email"
                 type={login ? "text" : "email"}
                 autoCapitalize="none"
+                autoCorrect="off"
                 spellCheck={false}
                 autoComplete={login ? "username" : "email"}
                 required

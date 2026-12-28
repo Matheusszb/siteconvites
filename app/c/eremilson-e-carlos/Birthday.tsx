@@ -1,4 +1,5 @@
 "use client";
+import { playMedia } from "@/app/invitation/playback";
 import "@fontsource-variable/montserrat";
 import { useState, useEffect, useRef, useReducer } from "react";
 import { ArrowRight, Volume2, VolumeX, ChevronRight, Play } from "lucide-react";
@@ -76,8 +77,7 @@ function Soundtrack(music: string) {
       start: () => {
         for (const effect of effects) {
           effect.muted = true;
-          void effect
-            .play()
+          void playMedia(effect)
             .then(() => {
               effect.pause();
               effect.currentTime = 0;
@@ -87,7 +87,7 @@ function Soundtrack(music: string) {
               effect.muted = false;
             });
         }
-        return track.play();
+        return playMedia(track);
       },
       pause,
       close: pause,
@@ -98,7 +98,7 @@ function Soundtrack(music: string) {
         if (!track.paused) {
           const effect = effects[kind === "ring" ? 0 : 1];
           effect.currentTime = 0;
-          void effect.play().catch(() => {});
+          void playMedia(effect).catch(() => {});
         }
       },
     };
@@ -147,7 +147,7 @@ function playClip(video: HTMLVideoElement) {
   video.muted = true;
   video.playsInline = true;
   if (video.error) video.load();
-  return video.play();
+  return playMedia(video);
 }
 
 function Words({ text }: { text: string }) {
@@ -254,12 +254,12 @@ export default function Birthday({
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => reduce(mq.matches);
     sync();
-    mq.addEventListener("change", sync);
+    mq.addEventListener?.("change", sync);
     if (screen.current?.querySelector("img")?.complete) setLoaded(true);
     const timer = setTimeout(() => setLoaded(true), 1800);
     return () => {
       clearTimeout(timer);
-      mq.removeEventListener("change", sync);
+      mq.removeEventListener?.("change", sync);
       sound.current?.close();
       sound.current = null;
     };

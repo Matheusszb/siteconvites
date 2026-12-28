@@ -160,6 +160,7 @@ export default function Invitation({
     )
       return;
     const nodes = root.current.querySelectorAll<HTMLElement>("[data-reveal]");
+    if (!window.IntersectionObserver) return;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries)

@@ -1,4 +1,5 @@
 ﻿"use client";
+import { playMedia } from "@/app/invitation/playback";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDown,
@@ -51,7 +52,7 @@ export default function Birthday({
     : `https://wa.me/${event.whatsapp}?text=${encodeURIComponent(`Olá, ${firstName}! Tenho uma dúvida sobre seu aniversário de ${event.age} anos.`)}`;
   function startMusic() {
     if (audio.current?.paused)
-      void audio.current.play().catch(() => setPlaying(false));
+      void playMedia(audio.current).catch(() => setPlaying(false));
   }
   useEffect(() => {
     if (stage === "open") title.current?.focus({ preventScroll: true });
@@ -66,6 +67,7 @@ export default function Birthday({
       return;
     const elements =
       root.current.querySelectorAll<HTMLElement>("[data-reveal]");
+    if (!window.IntersectionObserver) return;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries)
