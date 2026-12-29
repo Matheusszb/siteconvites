@@ -24,6 +24,11 @@ export default async function Details({
         )}
       </header>
       <Links e={event} preview />
+      {event.slug === "jamyle" && (
+        <Link className="btn" href="/c/jamyle/admin">
+          Galeria, presentes, Pix e música
+        </Link>
+      )}
       {event.slug === "valeria-e-thiago" && (
         <div className="actions">
           <a

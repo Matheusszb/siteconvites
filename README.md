@@ -2,6 +2,15 @@
 
 Propriedade da MTS Arts. Desenvolvimento de Matheus de Souza Carvalho. Projeto proprietário para convites digitais independentes e organização de presença.
 
+## Jamyle • 15 anos
+
+Abra [o convite](http://127.0.0.1:3000/c/jamyle) com `npm run dev`. Sem credenciais, a prévia local permite consultar o convite e testar o formulário. Para gravar, configure as variáveis de [.env.example](.env.example) e a proteção de confirmações descrita abaixo.
+
+1. Aplique as migrações da plataforma até [jamyle.sql](supabase/migrations/20270101000000_jamyle.sql). Execute o [cadastro inicial](supabase/seeds/jamyle.sql) uma vez. Ele ativa o convite e usa o início da festa como prazo inicial de confirmação.
+2. Entre em `/login` com uma conta administradora e acesse `/c/jamyle/admin`. Confira endereço, data, prazo e limite por grupo. O mapa aparece quando o local for preenchido.
+3. Cadastre presentes, dados Pix e MP3 autorizado. Confira o recebedor no aplicativo do banco antes de divulgar. A galeria e o áudio usam arquivos públicos do bucket `jamyle`. A remoção no painel retira a referência do convite. A exclusão definitiva do arquivo é feita no Storage.
+4. Na Vercel, defina a URL pública e as variáveis do Supabase, mantendo a chave secreta apenas no servidor. Faça o deploy e confira uma confirmação e sua exportação em PDF no painel.
+
 ## Rodar localmente
 
 Use Node.js 24 e npm. No terminal do VS Code, na raiz do repositório, execute `npm ci` e `npm run dev`. Acesse [a página comercial](http://127.0.0.1:3000/) ou a [prévia de Valéria e Thiago](http://127.0.0.1:3000/previa/valeria-e-thiago).

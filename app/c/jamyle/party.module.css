@@ -1,0 +1,624 @@
+.root {
+  --gold: #f8ce82;
+  --green: #691021;
+  --rsvp-primary: #741027;
+  --rsvp-accent: #e7b760;
+  --fine: #b48540;
+  --metal: linear-gradient(
+    165deg,
+    #ad6924,
+    #ffe598 29%,
+    #ffeabc 45%,
+    #cd8b30 61%,
+    #ffe49b 78%,
+    #c88839
+  );
+  background: #080503;
+  color: #fff1cf;
+  font: 500 21px/1.35 var(--serif);
+  text-align: center;
+  min-height: 100svh;
+  isolation: isolate;
+  overflow: hidden;
+}
+.root :is(a, button):hover {
+  filter: brightness(1.17);
+}
+.root button:active {
+  transform: scale(0.97);
+}
+.root :is(a, button, input):focus-visible {
+  outline: 3px solid #ecac39;
+  outline-offset: 4px;
+}
+.cover,
+.film {
+  height: 100svh;
+  min-height: 420px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: center/100% 100% url("/convites/jamyle/seda.webp");
+}
+.frame {
+  position: absolute;
+  inset: clamp(10px, 2vw, 22px);
+  border: 1px solid #dca454;
+  outline: 1px solid #bd8540;
+  outline-offset: 5px;
+  pointer-events: none;
+  z-index: 2;
+}
+.frame i {
+  position: absolute;
+  width: 40px;
+  aspect-ratio: 1;
+  left: -1px;
+  top: -1px;
+  background:
+    linear-gradient(#f6cb79 0 0) 0 12px/26px 2px,
+    linear-gradient(#f6cb79 0 0) 12px 0/2px 26px,
+    linear-gradient(#f6cb79 0 0) 0 25px/14px 2px,
+    linear-gradient(#f6cb79 0 0) 25px 0/2px 14px;
+  background-repeat: no-repeat;
+}
+.frame i:nth-child(even) {
+  left: auto;
+  right: -1px;
+  scale: -1 1;
+}
+.frame i:nth-child(n + 3) {
+  top: auto;
+  bottom: -1px;
+  transform: scaleY(-1);
+}
+.light {
+  position: absolute;
+  width: min(23vw, 32svh);
+  top: -3%;
+  left: 8%;
+  filter: drop-shadow(0 0 24px #ffab3959) brightness(1.25);
+  animation: sway 7s ease-in-out infinite alternate;
+  transform-origin: top;
+}
+.light + .light {
+  left: auto;
+  right: 8%;
+  animation-delay: -5s;
+}
+.letter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 4svh;
+  padding-top: 5svh;
+}
+.title {
+  color: var(--gold);
+  line-height: 1;
+  font-size: min(18vw, 11svh);
+  text-align: center;
+}
+.title h1,
+.page section h2,
+.timer :global(.count strong) {
+  background: var(--metal);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 12px #e79e2429);
+}
+.title h1 {
+  letter-spacing: 0.065em;
+  margin: -0.08em -0.065em -0.18em 0;
+  padding: 0.08em 0 0.18em;
+  font-weight: 600;
+}
+.age {
+  font-size: 0.36em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.24em;
+  margin: 0.38em 0 0 0.24em;
+  gap: 0.6em;
+}
+.age i {
+  height: 1px;
+  width: 2.65em;
+  background: linear-gradient(90deg, transparent, #f2ba56);
+  position: relative;
+}
+.age i:after {
+  content: "";
+  background: #bd1020;
+  border: 1px solid #fc7032;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 0.31em;
+  height: 0.31em;
+  transform: translateY(-50%) rotate(45deg);
+  box-shadow: 0 0 10px #e4252d;
+}
+.age i:last-child {
+  transform: rotate(180deg);
+  margin-left: -0.24em;
+}
+.envelope {
+  width: min(78vw, 57svh);
+  box-shadow: 0 18px 27px #000b;
+  transition:
+    filter 0.35s,
+    scale 0.4s;
+}
+.envelope:hover {
+  scale: 1.026;
+}
+.envelope img {
+  width: 100%;
+}
+.gold,
+.outline,
+.hero nav a,
+.page button[aria-haspopup] :global(.btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 48px;
+  border-radius: 40px;
+  padding: 10px 22px;
+  font: 600 20px/1.15 var(--serif);
+  border: 1px solid #eeb356;
+  color: #ffe5aa;
+  background: #140900da;
+}
+.gold,
+.page button[aria-haspopup] :global(.btn) {
+  background: linear-gradient(#4a2709, #180a02 55%, #472504);
+  border: 2px solid #ffe4a1;
+  box-shadow:
+    inset 0 0 5px #ffbb3e,
+    0 0 6px #ffb52b,
+    0 0 25px #fc880048;
+  color: #ffeab4;
+}
+.cover .gold {
+  font-size: clamp(21px, 3.2svh, 27px);
+  width: min(70vw, 315px);
+  min-height: clamp(48px, 7svh, 64px);
+}
+@keyframes sway {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 2deg;
+  }
+}
+.film {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  min-height: 0;
+  z-index: 3;
+  overflow: hidden;
+}
+.film[data-phase="cover"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.film video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.film button {
+  position: absolute;
+  bottom: max(4%, env(safe-area-inset-bottom));
+  font-size: 16px;
+  min-height: 44px;
+  padding: 8px 18px;
+  background: #120803ba;
+}
+.film[data-phase="reveal"] {
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+  pointer-events: none;
+}
+.sound {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  z-index: 5;
+  background: #170906df;
+  border: 1px solid var(--gold);
+  padding: 12px;
+  border-radius: 30px;
+  font-size: 15px;
+}
+.page {
+  margin: auto;
+  width: min(100%, 640px);
+  position: relative;
+  outline: none;
+  padding: 0 clamp(20px, 6vw, 52px) 45px;
+}
+.page:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: center/100% 100% url("/convites/jamyle/seda.webp");
+  opacity: 0.56;
+}
+.page section {
+  padding: 36px 0;
+  position: relative;
+  scroll-margin-top: 26px;
+}
+.page section h2,
+.gift h3,
+.gifts h3 {
+  font: 600 clamp(32px, 7.8vw, 46px)/1.08 var(--serif);
+  margin: 12px auto 18px;
+  color: var(--gold);
+}
+.page p {
+  margin: 12px auto 18px;
+  max-width: 36ch;
+  text-wrap: balance;
+}
+.page .hero {
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding-block: 32px 28px;
+}
+.hero .title {
+  font-size: min(14vw, 8svh, 72px);
+}
+.portrait {
+  width: min(65vw, 32svh, 345px);
+  position: relative;
+  aspect-ratio: 444/478;
+  margin: 2svh auto 0;
+}
+.portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.portrait img:first-child {
+  clip-path: ellipse(40% 41% at 50% 52%);
+  object-fit: cover;
+  object-position: 50% 27%;
+}
+.page .hero > h2 {
+  background: #190b04;
+  color: #ffe1a5;
+  font: italic 500 clamp(20px, 5.5vw, 29px)/1 var(--serif);
+  margin: -1svh auto 2svh;
+  padding: 0.32em 1.15em 0.46em;
+  border: 1px solid #ffce78;
+  border-radius: 50% / 42%;
+  box-shadow:
+    0 0 13px #ff99004d,
+    inset 0 0 14px #c6732426;
+  position: relative;
+}
+.hero > h2:before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 3px dotted #ffe3a1;
+  border-radius: inherit;
+  filter: drop-shadow(0 0 3px #ff8e00);
+}
+.hero > h2 strong {
+  display: block;
+  text-transform: uppercase;
+  font: 600 1.65em/0.95 var(--serif);
+  letter-spacing: 0.04em;
+  background: var(--metal);
+  background-clip: text;
+  color: transparent;
+}
+.hero time {
+  font:
+    600 clamp(14px, 3.7vw, 18px) "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.025em;
+}
+.hero nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: min(100%, 430px);
+}
+.hero nav button,
+.hero nav p {
+  grid-column: 1/-1;
+}
+.page button[aria-haspopup] :global(.btn) {
+  width: 100%;
+  font-size: 22px;
+}
+.hero nav a {
+  padding: 9px 6px;
+  font-size: clamp(16px, 4.7vw, 20px);
+  border-radius: 12px;
+  gap: 6px;
+}
+.hero nav svg {
+  width: 19px;
+}
+.page dialog[aria-label] h2 {
+  color: #750b24;
+  background: none;
+  filter: none;
+}
+.page dialog {
+  font:
+    500 15px/1.5 "Manrope Variable",
+    sans-serif;
+  --green: #730c20;
+}
+.icon {
+  width: 88px;
+  margin: 0 auto;
+  filter: drop-shadow(0 4px 14px #ac531558);
+}
+.timer :global(.count span),
+.ticket,
+.gift,
+.gifts article {
+  background: #130a06ed;
+  border: 1px solid #d69745;
+  box-shadow: inset 0 0 20px #bd70131a;
+  color: #ffe9c4;
+}
+.timer :global(.count strong) {
+  font-size: clamp(30px, 8vw, 44px);
+}
+.dice {
+  position: absolute;
+  width: 64px;
+  right: -14px;
+  bottom: -8px;
+  rotate: 16deg;
+}
+.page .ticket {
+  margin: 42px auto 28px;
+  border-radius: 12px;
+  outline: 1px solid #b68743;
+  outline-offset: -7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.ticket figure {
+  width: 40%;
+  position: relative;
+}
+.ticket figure img {
+  width: 100%;
+}
+.ticket figcaption {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 600 clamp(18px, 6vw, 35px) var(--serif);
+  color: var(--gold);
+  letter-spacing: 0.08em;
+}
+.page .ticket h2 {
+  font-size: 30px;
+  margin: 0;
+}
+.ticket p {
+  margin: 6px auto;
+}
+.ticket a {
+  font-size: 17px;
+  padding: 6px 10px;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.gallery button {
+  border: 1px solid var(--gold);
+  padding: 4px;
+}
+.gallery button:nth-child(3n + 1) {
+  grid-column: 1/-1;
+}
+.gallery img,
+.gifts img {
+  width: 100%;
+  aspect-ratio: 3/2;
+  object-fit: cover;
+  object-position: center 28%;
+}
+.page .zoom {
+  background: #090401;
+  color: #ffe1a0;
+  width: min(92vw, 920px);
+  padding: 8px;
+}
+.zoom img {
+  width: 100%;
+  max-height: 70dvh;
+  object-fit: contain;
+}
+.zoom button,
+.gift button[aria-label] {
+  padding: 12px;
+}
+.zoom button[aria-label="Fechar"],
+.gift button[aria-label] {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  border-radius: 50%;
+  background: #120703de;
+}
+.page dialog::backdrop {
+  background: #050100e6;
+}
+.gifts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.gifts article {
+  padding: 12px;
+  border-radius: 12px;
+}
+.gifts h3,
+.gift h3 {
+  font-size: 27px;
+}
+.gifts img {
+  object-fit: contain;
+}
+.page .gift {
+  border-radius: 15px;
+  padding: 24px;
+  text-align: center;
+}
+.gift img {
+  width: 190px;
+  max-height: 220px;
+  object-fit: contain;
+  margin: auto;
+}
+.gift a,
+.gift .gold {
+  width: 100%;
+  margin: 6px auto;
+}
+.page footer {
+  font: 13px "Manrope Variable";
+  letter-spacing: 0.05em;
+}
+.page footer img {
+  margin-bottom: 12px;
+}
+@media (max-aspect-ratio: 4/5) {
+  .cover,
+  .page:before {
+    background-size: 108% 100%;
+  }
+  .light {
+    width: min(35vw, 21svh);
+    left: 3%;
+    top: 0;
+  }
+  .light + .light {
+    right: 3%;
+  }
+  .letter {
+    gap: 5svh;
+    padding-top: 5svh;
+  }
+  .cover .title {
+    font-size: min(18vw, 10svh);
+  }
+}
+@media (max-height: 550px) {
+  .letter {
+    gap: 3svh;
+    padding-top: 0;
+  }
+  .envelope {
+    width: 46svh;
+  }
+  .light {
+    width: 28svh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page section {
+    animation: rise 0.7s ease-out both;
+  }
+  @supports (animation-timeline: view()) {
+    .page section:not(.hero) {
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+  .icon {
+    animation: float 4s ease-in-out infinite alternate;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .light {
+    animation: none;
+  }
+  .film[data-phase="reveal"] {
+    transition: none;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes float {
+  to {
+    translate: 0 -5px;
+  }
+}
+
+.gift p,
+.page .gift h3 {
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cover:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse, #fff4bc 0 1px, transparent 2px) 6% 16%/137px
+        177px,
+      radial-gradient(ellipse, #f3b444 0 1px, transparent 1.6px) 0 0/87px 97px;
+    mask-image: linear-gradient(90deg, black, transparent 40% 60%, black);
+    animation: shimmer 9s linear infinite alternate;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position:
+      0 20px,
+      10px 0;
+    opacity: 0.25;
+  }
+  to {
+    background-position:
+      10px -40px,
+      0 -80px;
+    opacity: 0.84;
+  }
+}
