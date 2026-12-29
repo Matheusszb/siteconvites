@@ -2,7 +2,7 @@ import { z } from "zod";
 export const slug = "jamyle";
 export const initialPixKey = "21964792364";
 export const asset = (id: string) => "/convites/jamyle/" + id + ".webp";
-export const initialPhotos = ["foto1", "foto2", "foto3", "foto4", "foto5"];
+export const initialPhotos = ["foto2", "foto5"];
 const photo = z.string().regex(/^(foto[1-5]|[a-f0-9-]{36}\.(jpeg|webp|png))$/);
 const field = (max: number) =>
   z

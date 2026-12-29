@@ -10,7 +10,7 @@ test("Jamyle oferece cópia da chave e permite ocultar o Pix", () => {
   assert.equal(settings.parse({ pix: null }).pix, null);
   assert.equal(config.music, null);
   assert.deepEqual(config.gifts, []);
-  assert.equal(config.gallery.length, 5);
+  assert.deepEqual(config.gallery, ["foto2", "foto5"]);
 });
 test("Idade aceita zero e recusa campo vazio, negativos, frações e expoentes", () => {
   for (const value of ["0", "1", "15", "89"])
