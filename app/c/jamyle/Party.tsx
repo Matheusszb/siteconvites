@@ -339,19 +339,24 @@ export default function Party({
           data-phase={phase}
           aria-hidden={phase !== "film"}
         >
-          <video
-            ref={video}
-            src={intro + "abertura.mp4"}
-            poster={intro + "inicio.webp"}
-            preload="auto"
-            muted
-            playsInline
-            disablePictureInPicture
-            disableRemotePlayback
-            controls={false}
-            onEnded={finish}
-            onError={finish}
-          />
+          <div className={s.screen}>
+            <video
+              ref={video}
+              src={intro + "abertura.mp4"}
+              poster={intro + "inicio.webp"}
+              preload="auto"
+              muted
+              playsInline
+              disablePictureInPicture
+              disableRemotePlayback
+              controls={false}
+              onEnded={finish}
+              onError={finish}
+            />
+            <span className={s.seal} aria-hidden="true">
+              Jamyle
+            </span>
+          </div>
           {phase === "film" && (
             <button autoFocus className={s.outline} onClick={finish}>
               Pular abertura
