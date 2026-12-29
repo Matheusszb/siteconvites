@@ -7,7 +7,7 @@ import { media } from "./details";
 import s from "./nina.module.css";
 
 export default function Opening({ children }: { children: ReactNode }) {
-  const [phase, setPhase] = useState<"sealed" | "playing" | "open">("sealed");
+  const [phase, setPhase] = useState<"sealed" | "playing" | "blocked" | "open">("sealed");
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [finished, setFinished] = useState(false);
@@ -37,16 +37,18 @@ export default function Opening({ children }: { children: ReactNode }) {
     started.current = true;
     playMusic();
     const video = film.current;
-    if (
-      !video ||
-      video.error ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       enter();
       return;
     }
+    if (!video || video.error) {
+      setPhase("blocked");
+      return;
+    }
     setPhase("playing");
-    void playMedia(video).catch(enter);
+    void playMedia(video).catch(() =>
+      setPhase((current) => current === "playing" ? "blocked" : current),
+    );
     requestAnimationFrame(() => skip.current?.focus({ preventScroll: true }));
   }
 
@@ -73,26 +75,31 @@ export default function Opening({ children }: { children: ReactNode }) {
           <div className={s.frame}>
             <video
               ref={film}
-              src={media + "/abertura.mp4?v=2"}
+              src={media + "/abertura.mp4?v=3"}
               preload="auto"
               playsInline
               muted
-              poster={media + "/envelope.webp"}
+              poster={media + "/envelope.webp?v=3"}
               aria-hidden
               onEnded={enter}
               onError={enter}
             />
-            {phase === "sealed" && (
-              <button type="button" className={s.seal} onClick={open}>
+            {(phase === "sealed" || phase === "blocked") && (
+              <button
+                type="button"
+                className={s.seal}
+                onClick={phase === "blocked" ? enter : open}
+                autoFocus={phase === "blocked"}
+              >
                 <img
-                  src={media + "/envelope.webp"}
+                  src={media + "/envelope.webp?v=3"}
                   fetchPriority="high"
                   alt="Envelope branco com lacre azul da Nina"
                 />
                 <span className={s.pulse} />
                 <span className={s.touch}>
                   <Pointer size={18} strokeWidth={1.5} aria-hidden />
-                  Toque para abrir
+                  {phase === "blocked" ? "Abrir convite" : "Toque para abrir"}
                 </span>
               </button>
             )}

@@ -51,7 +51,7 @@
   position: fixed;
   inset: 0;
   z-index: 2;
-  background: #2459a3;
+  background: var(--paper);
   transition: opacity 0.75s ease;
 }
 .intro[inert] {
@@ -63,6 +63,7 @@
   position: fixed;
   inset: 0;
   z-index: -1;
+  opacity: 0.42;
   background:
     left top / calc(50% + 1px) 100% no-repeat url(/convites/nina/papel.webp),
     right top / 50% 100% no-repeat url(/convites/nina/papel.webp);
@@ -71,10 +72,39 @@
   position: relative;
   height: 100dvh;
   width: 56.25dvh;
+  max-width: 100%;
+  overflow: hidden;
   box-shadow:
-    0 0 60px #001d553b,
+    0 0 60px #30598233,
     0 0 0 4px white,
-    0 0 0 5px #164bb5;
+    0 0 0 5px var(--blue);
+}
+.frame::before,
+.frame::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  background: #fffaf3 url(/convites/nina/ramo.webp) center / contain no-repeat;
+  box-shadow: 0 0 0 2px #fffcf6, 0 0 0 3px var(--blue);
+}
+/* As marcas acompanham a altura do filme 9:16, mesmo com recorte lateral. */
+.frame::before {
+  inset: 0 auto auto 0;
+  width: 8.5dvh;
+  height: 8.5dvh;
+  background-size: 130%;
+  background-position: 45% 25%;
+  border-bottom-left-radius: 100%;
+  transform: scaleX(-1);
+}
+.frame::after {
+  inset: auto 0 0 auto;
+  width: 17dvh;
+  height: 6.5dvh;
+  border-top-left-radius: 100%;
+  background-size: 70% auto;
+  background-position: right 52%;
 }
 .frame video,
 .seal,
@@ -94,13 +124,13 @@
 }
 .pulse {
   position: absolute;
-  top: 56.25%;
+  top: 56.46%;
   left: 50%;
-  width: 21.5%;
+  width: 11.8dvh;
   aspect-ratio: 1;
   border-radius: 50%;
   translate: -50% -50%;
-  box-shadow: 0 0 0 1px #164bb566;
+  box-shadow: 0 0 0 1px #30598266;
   animation: pulse 2.4s ease-out infinite;
 }
 .touch,
@@ -113,7 +143,7 @@
   border-radius: 99px;
   background: #fffefb;
   box-shadow: 0 4px 18px #00275c30;
-  color: #092e77;
+  color: var(--ink);
   font: 650 1rem/1.5 "Manrope Variable", sans-serif;
 }
 .touch {
@@ -146,6 +176,12 @@
   bottom: max(18px, env(safe-area-inset-bottom));
   font-size: 13px;
   padding: 0 16px;
+}
+@media (max-aspect-ratio: 11/10) {
+  .skip {
+    right: 50%;
+    translate: 50% 0;
+  }
 }
 .scene {
   position: absolute;
@@ -417,10 +453,10 @@
 }
 @keyframes pulse {
   from {
-    box-shadow: 0 0 0 0 #164bb580;
+    box-shadow: 0 0 0 0 #30598280;
   }
   to {
-    box-shadow: 0 0 0 2dvh #164bb500;
+    box-shadow: 0 0 0 2dvh #30598200;
   }
 }
 @keyframes reveal {
