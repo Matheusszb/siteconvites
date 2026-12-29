@@ -5,9 +5,7 @@ import { slug } from "../settings";
 import { readSettings, publicMedia } from "../data";
 import Editor from "./Editor";
 
-export const dynamic = "force-dynamic";
-export const metadata = { title: "Painel de Jamyle" };
-export default async function Page() {
+export default async function Panel() {
   const { db } = await access(true);
   const { data, error } = await db
     .from("events")

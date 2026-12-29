@@ -7,6 +7,7 @@ import { asset, slug, base } from "./settings";
 import { readSettings, publicMedia } from "./data";
 import { payload } from "./pix";
 import Party from "./Party";
+import Panel from "./admin/Panel";
 
 export const metadata = {
   title: { absolute: "Jamyle • 15 anos | Uma noite em Las Vegas" },
@@ -19,9 +20,11 @@ export const metadata = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ preview?: string }>;
+  searchParams: Promise<{ preview?: string; painel?: string }>;
 }) {
-  const preview = (await searchParams).preview === "1";
+  const params = await searchParams;
+  if (params.painel === "1") return <Panel />;
+  const preview = params.preview === "1";
   if (!ready && process.env.NODE_ENV === "production") notFound();
   const e = ready ? await invitation(slug, preview) : null;
   const config = e

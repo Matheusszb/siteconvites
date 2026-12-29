@@ -35,6 +35,11 @@ const config: NextConfig = {
   },
   poweredByHeader: false,
   devIndicators: false,
+  async rewrites() {
+    return [
+      { source: "/c/jamyle/admin", destination: "/c/jamyle?painel=1" },
+    ];
+  },
   async headers() {
     return [
       {
