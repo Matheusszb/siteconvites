@@ -312,7 +312,7 @@ export default function Party({
         loop
         ref={audio}
         preload="metadata"
-        src={settings.music || intro + "musica.mp3"}
+        src={settings.music || intro + "musica.mp3?v=1aa6120d79"}
         onPlaying={() => {
           fail(false);
           play(true);
