@@ -24,6 +24,45 @@ function GiftPhoto({ gift }: { gift: Gift }) {
   );
 }
 
+export function PixKey({ label = "Chave Pix" }: { label?: string }) {
+  const [feedback, setFeedback] = useState<"copied" | "manual" | null>(null);
+  const manual = useRef<HTMLInputElement>(null);
+  const copyAttempt = useRef(0);
+
+  async function copy() {
+    const attempt = ++copyAttempt.current;
+    try {
+      await navigator.clipboard.writeText(wedding.pix);
+      if (attempt === copyAttempt.current) setFeedback("copied");
+    } catch {
+      if (attempt !== copyAttempt.current) return;
+      setFeedback("manual");
+      manual.current?.focus();
+      manual.current?.select();
+    }
+  }
+
+  return (
+    <>
+      <input
+        aria-label={label}
+        ref={manual}
+        readOnly
+        value={wedding.pix}
+        onFocus={(event) => event.currentTarget.select()}
+      />
+      <button type="button" className={s.primary} onClick={copy}>
+        <Copy size={16} aria-hidden="true" />
+        Copiar Pix
+      </button>
+      <div role="status" aria-atomic="true" className={s.giftFeedback}>
+        {feedback === "manual" && "Selecione a chave e copie manualmente."}
+        {feedback === "copied" && "Pix copiado!"}
+      </div>
+    </>
+  );
+}
+
 export default function GiftList({
   selected,
   onSelect,
@@ -33,11 +72,8 @@ export default function GiftList({
 }) {
   const [opened, setOpened] = useState(false);
   const [active, setActive] = useState<Gift | null>(null);
-  const [feedback, setFeedback] = useState<"copied" | "manual" | null>(null);
   const payment = useRef<HTMLDialogElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const manual = useRef<HTMLInputElement>(null);
-  const copyAttempt = useRef(0);
   useEffect(() => {
     function openList(event: MouseEvent) {
       if (
@@ -72,21 +108,6 @@ export default function GiftList({
   useEffect(() => {
     if (active) payment.current?.showModal();
   }, [active]);
-  useEffect(() => {
-    if (feedback === "manual") {
-      manual.current?.focus();
-      manual.current?.select();
-    }
-  }, [feedback]);
-  async function copy() {
-    const attempt = ++copyAttempt.current;
-    try {
-      await navigator.clipboard.writeText(wedding.pix);
-      if (attempt === copyAttempt.current) setFeedback("copied");
-    } catch {
-      if (attempt === copyAttempt.current) setFeedback("manual");
-    }
-  }
   return (
     <dialog
       ref={dialog}
@@ -167,8 +188,6 @@ export default function GiftList({
         }}
         onClose={(event) => {
           event.stopPropagation();
-          copyAttempt.current++;
-          setFeedback(null);
           setActive(null);
         }}
       >
@@ -186,22 +205,7 @@ export default function GiftList({
             <h3 id="payment-title">{active.name}</h3>
             <p className={s.giftValue}>{currency.format(active.value)}</p>
             <p>Copie a chave Pix e informe o valor no app do seu banco.</p>
-            <input
-              aria-label="Chave Pix"
-              ref={manual}
-              readOnly
-              value={wedding.pix}
-              onFocus={(event) => event.currentTarget.select()}
-            />
-            <button type="button" className={s.primary} onClick={copy}>
-              <Copy size={16} aria-hidden="true" />
-              Copiar Pix
-            </button>
-            <div role="status" aria-atomic="true" className={s.giftFeedback}>
-              {feedback === "manual" &&
-                "Selecione a chave acima e copie manualmente."}
-              {feedback === "copied" && "Pix copiado!"}
-            </div>
+            <PixKey />
             <label className={s.giftSelection}>
               <input
                 type="radio"

@@ -41,6 +41,15 @@ for (const width of [320, 390, 768, 1440]) {
       .press("Enter");
     await expect(page.locator("#couple-name")).toBeFocused({ timeout: 12000 });
     await expect(page.locator("[inert]")).toHaveCount(0);
+    await expect(page.getByLabel("Chave Pix dos noivos")).toHaveValue(
+      "64999954519",
+    );
+    await page.getByRole("button", { name: "Copiar Pix" }).click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-copied",
+      wedding.pix,
+    );
+    await expect(page.getByText("Pix copiado!", { exact: true })).toBeVisible();
     const giftTrigger = page.getByRole("link", {
       name: "Presentear noivos",
       exact: true,
@@ -51,7 +60,7 @@ for (const width of [320, 390, 768, 1440]) {
       exact: true,
     });
     await expect(giftList).toBeVisible();
-    await expect(giftList.getByRole("article")).toHaveCount(48);
+    await expect(giftList.getByRole("article")).toHaveCount(50);
     const cards = giftList.getByRole("article");
     const columns = await cards.evaluateAll(
       (items) =>
@@ -73,7 +82,9 @@ for (const width of [320, 390, 768, 1440]) {
         name: gift.name,
         exact: true,
       });
-      await expect(payment).toContainText(`R$ ${gift.value},00`);
+      await expect(payment).toContainText(
+        `R$ ${gift.value.toLocaleString("pt-BR")},00`,
+      );
       await expect(payment.getByLabel("Chave Pix")).toHaveValue(wedding.pix);
       await payment.getByRole("button", { name: "Copiar Pix" }).click();
       await expect(payment.getByRole("status")).toHaveText("Pix copiado!");
@@ -178,7 +189,9 @@ for (const width of [320, 390, 768, 1440]) {
     await giftList
       .getByRole("button", { name: /Presentear: Air fryer/ })
       .click();
-    await expect(page.getByLabel("Chave Pix")).toHaveValue(wedding.pix);
+    await expect(page.getByLabel("Chave Pix", { exact: true })).toHaveValue(
+      wedding.pix,
+    );
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
     await expect(

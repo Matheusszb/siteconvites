@@ -193,7 +193,7 @@ legend {
 }
 .ui input:not([type="checkbox"], [hidden]),
 .ui select,
-dialog input:not([hidden]) {
+dialog input:not([type="checkbox"], [hidden]) {
   background: white;
   width: 100%;
   border: 1px solid #c8cec5;

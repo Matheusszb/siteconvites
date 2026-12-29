@@ -5,7 +5,6 @@
   --pink: #d99aa6;
   --gold: #c6b780;
   --serif: "Libre Baskerville", Georgia, serif;
-  --script: "Mrs Saint Delafield", cursive;
   --rsvp-primary: var(--ink);
   --rsvp-accent: var(--gold);
   --green: var(--ink);
@@ -148,8 +147,7 @@
   font-size: 13px;
   padding: 0 16px;
 }
-.scene,
-.farewell img {
+.scene {
   position: absolute;
   inset: auto 0 0;
   z-index: -1;
@@ -169,7 +167,7 @@
   inset: 5cqw 5cqw 6cqw;
   border: 1px solid var(--blue);
   border-radius: 45cqw 45cqw 0 0;
-  padding-top: clamp(25cqw, calc(42svh - 38cqw), 34cqw);
+  padding-top: clamp(22cqw, calc(42svh - 38cqw), 34cqw);
   font-size: max(12px, 3.45cqw);
 }
 .sky::before {
@@ -181,7 +179,7 @@
 }
 .name {
   position: relative;
-  margin: 6cqw 0 3cqw;
+  margin: clamp(2cqw, calc(16svh - 23cqw), 5cqw) 0 1cqw;
 }
 .name span {
   position: absolute;
@@ -192,8 +190,14 @@
   opacity: 0.13;
   z-index: -1;
 }
-.name h1 {
-  font: 400 15.5cqw/1.35 var(--script);
+.fullName,
+.firstName {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+}
+.fullName {
+  width: 64cqw;
 }
 .age {
   font-size: 4.3cqw;
@@ -202,7 +206,7 @@
 }
 .sky time {
   display: block;
-  margin-top: 4cqw;
+  margin-top: 2.5cqw;
   font-size: 3.9cqw;
   letter-spacing: 0.16em;
 }
@@ -250,9 +254,16 @@
   margin-top: 7cqw;
   font-size: max(14px, 3.8cqw);
 }
-.sign span {
-  display: block;
-  font: 400 14cqw/1.4 var(--script);
+.sign .fullName {
+  width: 50cqw;
+  margin-top: 2cqw;
+}
+.firstName {
+  /* Recorta o primeiro nome seguindo o espaço entre o N e o G. */
+  width: 56cqw;
+  translate: -2.5cqw 0;
+  clip-path: polygon(30% 0, 100% 0, 100% 44.5%, 45% 44.5%, 44% 54%, 30% 54%);
+  margin-bottom: -14cqw;
 }
 .timer {
   padding: 9cqw 5cqw 12cqw;
@@ -381,7 +392,7 @@
   padding-top: 16cqw;
   padding-bottom: 9cqw;
 }
-.farewell img {
+.farewell .scene {
   aspect-ratio: 3/2;
   mask-image: linear-gradient(transparent, black 48%);
 }

@@ -37,7 +37,7 @@ import {
 import Opening from "./Opening";
 import Gallery from "./Gallery";
 import Response from "./Response";
-import GiftList from "./GiftList";
+import GiftList, { PixKey } from "./GiftList";
 import { type GiftChoice } from "@/lib/lucilia-gifts";
 import s from "./wedding.module.css";
 
@@ -290,6 +290,10 @@ export default function Invitation({
                 <a className={s.primary} href="#presenca">
                   Confirmar presença
                 </a>
+              </div>
+              <div className={s.heroPix}>
+                <h2>Presentear via Pix</h2>
+                <PixKey label="Chave Pix dos noivos" />
               </div>
             </div>
             <a

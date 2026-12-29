@@ -14,6 +14,7 @@ export const giftGroups = [
       ["Panela de pressão", 160],
       ["Escorredor de louças", 90],
       ["Kit de utensílios de cozinha", 100],
+      ["Fogão", 1680],
     ],
   },
   {
@@ -47,6 +48,7 @@ export const giftGroups = [
       ["Aspirador de pó", 300],
       ["Kit de organização", 90],
       ["Cesto organizador", 60],
+      ["Máquina de lavar roupa", 1850],
     ],
   },
   {

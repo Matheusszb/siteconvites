@@ -99,35 +99,49 @@ export async function client(_: Result, f: FormData): Promise<Result> {
       return { error: "Conta protegida." };
     if (
       direct !== usesUsername(old.email) ||
-      (direct && old.email !== data.email)
+      (direct && f.get("originalUsername") !== accessLabel(old.email))
     )
       return { error: "O identificador da conta mudou. Atualize a página." };
-    if (direct && password) {
+    const changedLogin = old.email !== data.email;
+    if (changedLogin || password) {
       const result = await root.auth.admin.updateUserById(String(id), {
-        password,
+        ...(changedLogin && { email: data.email, email_confirm: true }),
+        ...(password && { password }),
       });
-      if (result.error)
+      if (result.error) {
+        if (
+          direct &&
+          ["email_exists", "user_already_exists"].includes(
+            result.error.code ?? "",
+          )
+        )
+          return { error: "Esse usuário já existe. Escolha outro." };
+        if (changedLogin)
+          return {
+            error: direct
+              ? "Não foi possível alterar o usuário. Confira os dados de acesso."
+              : "Não foi possível alterar o e-mail de acesso.",
+          };
         return {
           error:
             "Não foi possível redefinir a senha. Escolha outra senha e tente novamente.",
         };
-    } else if (old.email !== data.email) {
-      const result = await root.auth.admin.updateUserById(String(id), {
-        email: data.email,
-        email_confirm: true,
-      });
-      if (result.error)
-        return { error: "Não foi possível alterar o e-mail de acesso." };
+      }
     }
     const result = await root
       .from("profiles")
       .update({ ...data, active: f.has("active") })
-      .eq("id", id);
+      .eq("id", id)
+      .eq("email", old.email)
+      .select("id")
+      .single();
     if (result.error)
       return {
-        error: password
-          ? "Senha alterada, mas houve uma falha ao atualizar o perfil."
-          : "Falha ao salvar. Confira o perfil no Supabase.",
+        error: changedLogin
+          ? "Acesso alterado, mas o perfil não foi atualizado. Confira a conta no Supabase."
+          : password
+            ? "Senha alterada, mas houve uma falha ao atualizar o perfil."
+            : "Falha ao salvar. Confira o perfil no Supabase.",
       };
   }
   revalidatePath("/admin", "layout");

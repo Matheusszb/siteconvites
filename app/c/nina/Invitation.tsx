@@ -1,5 +1,4 @@
 import "@fontsource/libre-baskerville/latin-400.css";
-import "@fontsource/mrs-saint-delafield/latin-400.css";
 import { ChevronDown, Navigation } from "lucide-react";
 import Countdown from "@/app/Countdown";
 import RSVP from "@/app/invitation/RSVP";
@@ -13,6 +12,18 @@ type Props = {
   preview: boolean;
   closed?: boolean;
 };
+
+function Name({ firstOnly = false }: { firstOnly?: boolean }) {
+  return (
+    <img
+      className={firstOnly ? s.firstName : s.fullName}
+      src={media + "/nome.webp"}
+      width={1636}
+      height={961}
+      alt={firstOnly ? "Nina" : event.hosts}
+    />
+  );
+}
 
 export default function Invitation({ row, preview, closed }: Props) {
   const info = presentation(row);
@@ -29,7 +40,7 @@ export default function Invitation({ row, preview, closed }: Props) {
           <p>Uma noite pra guardar na memória</p>
           <div className={s.name}>
             <span aria-hidden>XV</span>
-            <h1>{event.hosts}</h1>
+            <h1><Name /></h1>
           </div>
           <p className={s.age}>{event.kind.toUpperCase()}</p>
           <time dateTime={info.start}>27 | FEV | 27</time>
@@ -56,7 +67,7 @@ export default function Invitation({ row, preview, closed }: Props) {
           capítulos mais importantes da minha vida!
         </p>
         <p className={s.sign}>
-          Com carinho,<span>Nina</span>
+          Com carinho,<Name firstOnly />
         </p>
       </section>
 
@@ -115,13 +126,13 @@ export default function Invitation({ row, preview, closed }: Props) {
       </section>
 
       <footer className={s.farewell}>
-        <img src={media + "/mar.webp"} loading="lazy" alt="" />
+        <img className={s.scene} src={media + "/mar.webp"} loading="lazy" alt="" />
         <p>
           Espero você para dançarmos, celebrarmos e criarmos memórias
           inesquecíveis!
         </p>
         <p className={s.sign}>
-          Com carinho,<span>{event.hosts}</span>
+          Com carinho,<Name />
         </p>
         <a href="/" aria-label="MTS Arts Convites">
           MTS Arts <small>CONVITES</small>

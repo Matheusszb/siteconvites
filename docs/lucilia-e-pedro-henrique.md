@@ -24,7 +24,7 @@ Movimento da foto inicial e entradas suaves com Motion. Galeria em dialog nativo
 
 ## Lista de presentes
 
-Os botões e links existentes de presentes abrem um dialog nativo com os 48 itens e valores fornecidos, organizados em cinco categorias. O convite e seus botões mantêm o layout. `lib/lucilia-gifts.ts` centraliza o catálogo. Cada cartão permite escolher um presente e copiar exatamente `wedding.pix`, sem acrescentar valor ou transformar a chave. O retorno informa o valor a digitar no banco; falhas revelam a chave selecionável para cópia manual. Copiar não registra pagamento nem reserva itens.
+Logo abaixo de Confirmar presença, os convidados podem copiar a chave Pix e escolher o valor no aplicativo do banco. A lista de presentes reúne 50 itens em cinco categorias. `lib/lucilia-gifts.ts` centraliza o catálogo. Cada cartão permite escolher um presente e copiar exatamente `wedding.pix`, sem acrescentar valor ou transformar a chave. O retorno informa o valor a digitar no banco; falhas revelam a chave selecionável para cópia manual. Copiar não registra pagamento nem reserva itens.
 
 A escolha acompanha o formulário e pode ser alterada ali: vou presentear, já presenteei (informação do convidado), não vou presentear ou escolher depois. É opcional. O servidor valida o item pelo catálogo e grava a descrição junto da mensagem usando a RPC existente. Assim, aparece no painel e nas exportações de mensagem sem alterar o banco. A mensagem e a descrição respeitam juntas o limite de 1.000 caracteres. Clientes anteriores continuam válidos sem campos de presente. Nenhum presente é marcado como pago; não há verificação bancária nem bloqueio de cotas.
 
@@ -32,7 +32,7 @@ A escolha acompanha o formulário e pode ser alterada ali: vou presentear, já p
 
 Edite `app/c/lucilia-e-pedro-henrique/details.ts` para locais, WhatsApp dos responsáveis, música, lista externa, imagem QR Pix e prazo de resposta. Os campos ainda não fornecidos ficam vazios. O horário está configurado em `-03:00`, seguindo o fuso padrão do projeto; confirme o fuso do local antes de publicar.
 
-Os minimapas, os links do Google Maps e a rota da cerimônia à recepção usam o nome do local e a cidade em Catalão (GO). Coordenadas, quando preenchidas, têm prioridade. A chave Pix é `64999954519` e não é usada como WhatsApp. O botão de música aparece somente quando há arquivo configurado. O QR exige uma imagem válida fornecida pelos responsáveis, sem inventar recebedor. Presentes ficam acessíveis independentemente da resposta de presença.
+Os minimapas, os links do Google Maps e a rota da cerimônia à recepção usam o nome do local e a cidade em Catalão (GO). Coordenadas, quando preenchidas, têm prioridade. A chave Pix vem de wedding.pix e é independente do WhatsApp. O botão de música aparece somente quando há arquivo configurado. O QR exige uma imagem válida fornecida pelos responsáveis, sem inventar recebedor. Presentes ficam acessíveis independentemente da resposta de presença.
 
 O prazo em configuração controla o texto do convite. O prazo efetivo e a abertura das confirmações são controlados pelo cadastro do evento no painel; mantenha os dois sincronizados ao definir um prazo.
 

@@ -10,12 +10,17 @@ import { luciliaResponse } from "../lib/lucilia-response";
 import { readFileSync, existsSync } from "node:fs";
 import { gifts, giftGroups, luciliaNote } from "../lib/lucilia-gifts";
 
-test("os 48 presentes têm valores e identificadores próprios nas cinco categorias", () => {
-  assert.equal(gifts.length, 48);
-  assert.equal(new Set(gifts.map((gift) => gift.id)).size, 48);
+test("os 50 presentes têm valores e identificadores próprios nas cinco categorias", () => {
+  assert.equal(gifts.length, 50);
+  assert.equal(new Set(gifts.map((gift) => gift.id)).size, 50);
   assert.deepEqual(
     giftGroups.map((group) => group.items.length),
-    [12, 11, 12, 6, 7],
+    [13, 11, 13, 6, 7],
+  );
+  assert.equal(gifts.find((gift) => gift.name === "Fogão")?.value, 1680);
+  assert.equal(
+    gifts.find((gift) => gift.name === "Máquina de lavar roupa")?.value,
+    1850,
   );
   assert.equal(gifts.find((gift) => gift.name === "Air fryer")?.value, 400);
   assert.equal(

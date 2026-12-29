@@ -43,6 +43,13 @@ export default function ClientForm({ p }: { p?: Profile }) {
       )}
       {direct && (
         <>
+          {p && (
+            <input
+              type="hidden"
+              name="originalUsername"
+              value={accessLabel(p.email)}
+            />
+          )}
           <label>
             Usuário
             <input
@@ -55,15 +62,12 @@ export default function ClientForm({ p }: { p?: Profile }) {
               minLength={3}
               pattern={"[a-zA-Z0-9][a-zA-Z0-9_\\-]{2,31}"}
               placeholder="valeriaethiago"
-              readOnly={!!p}
               defaultValue={p ? accessLabel(p.email) : ""}
             />
-            {!p && (
-              <small>
-                Use de 3 a 32 letras sem acentos, números, hífen ou sublinhado.
-                Comece com uma letra ou número.
-              </small>
-            )}
+            <small>
+              Use de 3 a 32 letras sem acentos, números, hífen ou sublinhado.
+              Comece com uma letra ou número.
+            </small>
           </label>
           <Password
             fresh
