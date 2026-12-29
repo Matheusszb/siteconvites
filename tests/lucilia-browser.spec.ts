@@ -41,7 +41,8 @@ for (const width of [320, 390, 768, 1440]) {
       .press("Enter");
     await expect(page.locator("#couple-name")).toBeFocused({ timeout: 12000 });
     await expect(page.locator("[inert]")).toHaveCount(0);
-    await expect(page.getByLabel("Chave Pix dos noivos")).toHaveValue(
+    const giftsSection = page.locator("#presentes");
+    await expect(giftsSection.getByLabel("Chave Pix dos noivos")).toHaveValue(
       "64999954519",
     );
     await page.getByRole("button", { name: "Copiar Pix" }).click();

@@ -158,6 +158,10 @@ function Gifts({
             <Gift size={17} />
             Presentear noivos
           </a>
+          <div className={s.giftPix}>
+            <h3>Presentear via Pix</h3>
+            <PixKey label="Chave Pix dos noivos" />
+          </div>
         </div>
       </Reveal>
       <GiftList selected={selected} onSelect={onSelect} />
@@ -290,10 +294,6 @@ export default function Invitation({
                 <a className={s.primary} href="#presenca">
                   Confirmar presença
                 </a>
-              </div>
-              <div className={s.heroPix}>
-                <h2>Presentear via Pix</h2>
-                <PixKey label="Chave Pix dos noivos" />
               </div>
             </div>
             <a

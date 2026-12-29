@@ -185,42 +185,6 @@
   background: #556242;
   border-color: #556242;
 }
-.heroPix {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: min(100%, 310px);
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  text-align: center;
-  gap: 10px;
-  border-top: 1px solid var(--line);
-  padding-top: 18px;
-}
-.heroPix h2 {
-  grid-column: 1 / -1;
-  font: 600 28px/1.1 var(--type);
-}
-.heroPix input {
-  width: 100%;
-  min-width: 0;
-  text-align: center;
-  color: var(--navy);
-  font: 600 17px var(--plain);
-  background: transparent;
-  border: 0;
-  padding: 0;
-  height: 46px;
-}
-.heroPix .primary {
-  padding-inline: 16px;
-  gap: 7px;
-}
-.heroPix .giftFeedback {
-  grid-column: 1 / -1;
-  font: 600 13px/1.5 var(--plain);
-  margin: 0;
-}
 .outline {
   background: transparent;
   color: var(--navy);
@@ -641,6 +605,42 @@
 }
 .giftLayout .primary {
   margin-top: 28px;
+}
+.giftPix {
+  margin-top: 28px;
+  width: min(100%, 320px);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.giftPix h3 {
+  grid-column: 1 / -1;
+  font: 600 28px/1.1 var(--type);
+}
+.giftPix input {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  color: var(--navy);
+  font: 600 17px var(--plain);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  height: 46px;
+}
+.giftPix > .primary {
+  margin-top: 0;
+  padding-inline: 16px;
+  gap: 7px;
+}
+.giftPix .giftFeedback {
+  grid-column: 1 / -1;
+  font: 600 13px/1.5 var(--plain);
+  margin: 0;
 }
 .rsvp {
   background: var(--ivory) url("/convites/lucilia-e-pedro-henrique/papel.webp")
@@ -1906,6 +1906,9 @@
     width: 100%;
     max-width: 320px;
     margin-top: 25px;
+  }
+  .giftPix {
+    margin-inline: auto;
   }
   .rsvp {
     background-size: auto 100%;
