@@ -35,10 +35,9 @@ const config: NextConfig = {
   },
   poweredByHeader: false,
   devIndicators: false,
-  async rewrites() {
-    return [
-      { source: "/c/jamyle/admin", destination: "/c/jamyle?painel=1" },
-    ];
+  // A abertura é servida diretamente por public e não precisa acompanhar as funções.
+  outputFileTracingExcludes: {
+    "/*": ["./public/convites/jamyle/entrada/**/*"],
   },
   async headers() {
     return [
