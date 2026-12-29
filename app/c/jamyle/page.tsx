@@ -27,9 +27,10 @@ export default async function Page({
   const config = e
     ? publicMedia(await readSettings(e.id))
     : { ...base, gallery: base.gallery.map(asset) };
-  const qr = config.pix
-    ? await QRCode.toDataURL(payload(config.pix), { width: 360, margin: 4 })
-    : null;
+  const qr =
+    config.pix?.receiver && config.pix.city
+      ? await QRCode.toDataURL(payload(config.pix), { width: 360, margin: 4 })
+      : null;
   return (
     <Party
       settings={config}
@@ -37,8 +38,10 @@ export default async function Page({
       event={{
         id: e?.id || "",
         at: e?.starts_at || "2027-02-13T19:30:00-03:00",
-        venue: e?.venue || "A definir",
-        address: e?.address || "A definir",
+        venue: e?.venue || "Salão Casarão de Festas do Alcântara",
+        address:
+          e?.address ||
+          "Rua César Lates, 28 – Laranjal, São Gonçalo – RJ, CEP 24720-440",
         limit: e?.per_group || 20,
         closed: e ? !accepting(e) : false,
         preview: preview || !e,

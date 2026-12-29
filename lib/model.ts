@@ -57,6 +57,14 @@ export const group = z.object({
   tel: phone,
   request_key: z.uuid(),
 });
+export const guestAge = z.number().int().min(0).max(2147483647);
+export const ageInput = z
+  .string()
+  .trim()
+  .regex(/^\d+$/)
+  .transform(Number)
+  .pipe(guestAge);
+
 const field = (n: number) => z.string().trim().min(2).max(n);
 const instant = z
   .string()
@@ -117,6 +125,7 @@ export type Submission = {
   created_at: string;
 };
 export type Guest = {
+  age?: number | null;
   category?: "adult" | "child" | null;
   id: string;
   submission_id: string;

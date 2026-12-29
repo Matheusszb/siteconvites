@@ -51,6 +51,13 @@
   );
   transform: translateX(-145%) skewX(-26deg);
 }
+.ageWarning {
+  display: none;
+  color: #9e1525;
+}
+input:not(:placeholder-shown):invalid + .ageWarning {
+  display: block;
+}
 .dialog .submit:disabled[aria-busy="true"] {
   opacity: 0.9;
   cursor: progress;

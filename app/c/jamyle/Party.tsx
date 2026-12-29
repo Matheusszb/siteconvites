@@ -62,7 +62,6 @@ function Cover({ open }: { open: () => void }) {
     </div>
   );
 }
-// Os quatro clipes compartilham um MP4 contínuo, sem faixas de áudio.
 const intro = "/convites/jamyle/entrada/";
 
 function Gallery({ photos }: { photos: string[] }) {
@@ -128,6 +127,7 @@ function Gallery({ photos }: { photos: string[] }) {
 }
 function Gifts({ settings, qr }: { settings: Settings; qr: string | null }) {
   const { gifts, pix } = settings;
+  const key = pix?.key;
   const [gift, select] = useState<Settings["gifts"][number]>();
   const [message, set] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -141,9 +141,28 @@ function Gifts({ settings, qr }: { settings: Settings; qr: string | null }) {
     <section id="presentes">
       <img className={s.icon} src={asset("presente")} alt="" />
       <h2>Presentes</h2>
-      {!gifts.length && !pix && (
-        <p>Em breve, vou compartilhar minha lista de presentes aqui.</p>
-      )}
+      <dl className={s.suggestions}>
+        <div>
+          <dt>Acessórios</dt>
+          <dd>Prata</dd>
+        </div>
+        <div>
+          <dt>Livros</dt>
+          <dd>Terror e romance</dd>
+        </div>
+        <div>
+          <dt>Roupas</dt>
+          <dd>Short ou calça 38 · Blusa M</dd>
+        </div>
+        <div>
+          <dt>Sapato</dt>
+          <dd>38</dd>
+        </div>
+        <div>
+          <dt>Perfumes</dt>
+          <dd>Boticário e WePink</dd>
+        </div>
+      </dl>
       <div className={s.gifts}>
         {gifts.map((item, i) => (
           <article key={i}>
@@ -161,7 +180,7 @@ function Gifts({ settings, qr }: { settings: Settings; qr: string | null }) {
           </article>
         ))}
       </div>
-      {pix && (
+      {key && (
         <button className={s.gold} onClick={() => show()}>
           Presentear via Pix
         </button>
@@ -206,26 +225,33 @@ function Gifts({ settings, qr }: { settings: Settings; qr: string | null }) {
             </a>
           </>
         )}
-        {pix && qr && (
+        {key && (
           <>
             <h3>Pix</h3>
-            <img src={qr} alt="QR Code Pix" />
+            {pix && qr && (
+              <>
+                <img src={qr} alt="QR Code Pix" />
+                <p>
+                  {pix.receiver} • {pix.city}
+                </p>
+              </>
+            )}
             <p>
-              {pix.receiver} • {pix.city}
+              Chave Pix <strong className={s.pixKey}>{key}</strong>
             </p>
-            <p>{pix.key}</p>
             <button
               className={s.gold}
               onClick={async () => {
                 try {
-                  await navigator.clipboard.writeText(pix.key);
+                  await navigator.clipboard.writeText(key);
                   set("Chave copiada!");
                 } catch {
                   set("Selecione a chave acima para copiar.");
                 }
               }}
             >
-              {message ? <Check /> : <Copy />}Copiar chave
+              {message === "Chave copiada!" ? <Check /> : <Copy />} Copiar chave
+              Pix
             </button>
             <p role="status">{message}</p>
           </>
@@ -244,6 +270,7 @@ export default function Party({
   qr: string | null;
 }) {
   const [phase, change] = useState("cover"),
+    [portrait, showPortrait] = useState(false),
     [playing, play] = useState(false),
     [failed, fail] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
@@ -273,6 +300,10 @@ export default function Party({
   }
 
   useEffect(() => {
+    if (phase === "film" && portrait) {
+      const timer = window.setTimeout(finish, 3800);
+      return () => window.clearTimeout(timer);
+    }
     if (phase === "film") {
       const movie = video.current!;
       let lastTime = movie.currentTime;
@@ -293,7 +324,7 @@ export default function Party({
       const timer = window.setTimeout(() => change("party"), 650);
       return () => window.clearTimeout(timer);
     }
-  }, [phase]);
+  }, [phase, portrait]);
 
   const day = new Date(event.at);
   const date = day.toLocaleDateString("pt-BR", {
@@ -303,9 +334,9 @@ export default function Party({
   const hour = day
     .toLocaleTimeString("pt-BR", { timeZone: zone, timeStyle: "short" })
     .replace(":", "h");
-  const address = [event.venue, event.address]
-    .filter((v) => v && v !== "A definir")
-    .join(" • ");
+  const venue = event.venue === "A definir" ? "" : event.venue;
+  const address = event.address === "A definir" ? "" : event.address;
+  const place = [venue, address].filter(Boolean).join(", ");
   return (
     <main className={s.root}>
       <audio
@@ -342,7 +373,7 @@ export default function Party({
           <div className={s.screen}>
             <video
               ref={video}
-              src={intro + "abertura.mp4"}
+              src={intro + "abertura.mp4?v=letreiro"}
               poster={intro + "inicio.webp"}
               preload="auto"
               muted
@@ -350,12 +381,18 @@ export default function Party({
               disablePictureInPicture
               disableRemotePlayback
               controls={false}
-              onEnded={finish}
+              onEnded={() => showPortrait(true)}
               onError={finish}
             />
             <span className={s.seal} aria-hidden="true">
               Jamyle
             </span>
+            <img
+              data-show={portrait}
+              className={s.finalPhoto}
+              src={intro + "retrato.png"}
+              alt="Jamyle, 15 anos"
+            />
           </div>
           {phase === "film" && (
             <button autoFocus className={s.outline} onClick={finish}>
@@ -421,13 +458,14 @@ export default function Party({
             </figure>
             <div>
               <h2>Local da festa</h2>
+              {venue && <strong>{venue}</strong>}
               <p>{address || "Local a definir"}</p>
-              {address && (
+              {place && (
                 <a
                   className={s.outline}
                   href={
                     "https://www.google.com/maps/search/?api=1&query=" +
-                    encodeURIComponent(address)
+                    encodeURIComponent(place)
                   }
                   target="_blank"
                   rel="noreferrer"

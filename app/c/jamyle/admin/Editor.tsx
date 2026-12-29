@@ -270,6 +270,10 @@ export default function Editor({
             Mostrar Pix
           </label>
           <fieldset className="stack" disabled={!pix} hidden={!pix}>
+            <p>
+              Preencha recebedor e cidade para ativar o QR Code. Com apenas a
+              chave, os convidados podem copiá-la.
+            </p>
             <label>
               Chave Pix (telefone com +55 ou documento sem pontuação)
               <input name="key" required defaultValue={initial.pix?.key} />
@@ -279,7 +283,6 @@ export default function Editor({
               <input
                 name="receiver"
                 maxLength={25}
-                required
                 defaultValue={initial.pix?.receiver}
               />
             </label>
@@ -288,7 +291,6 @@ export default function Editor({
               <input
                 name="city"
                 maxLength={15}
-                required
                 defaultValue={initial.pix?.city}
               />
             </label>

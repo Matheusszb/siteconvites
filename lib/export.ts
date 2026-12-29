@@ -2,6 +2,7 @@ import { beachSlug } from "./beach";
 export async function exportList(type: string, slug: string, body: string[][]) {
   const head = [
     "Nome",
+    ...(slug === "jamyle" ? ["Idade"] : []),
     "Responsável",
     "Telefone",
     "Status",

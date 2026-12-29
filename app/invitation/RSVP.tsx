@@ -1,7 +1,7 @@
 "use client";
 import { Modal, Phone } from "../forms";
 import { useState, useRef, useEffect, useId } from "react";
-import { group } from "@/lib/model";
+import { ageInput, group } from "@/lib/model";
 import { submit, type Confirmation } from "./submit";
 import { LoaderCircle, Minus, Plus, X } from "lucide-react";
 import Receipt from "./Receipt";
@@ -49,6 +49,8 @@ export function Challenge({ attempt }: { attempt: number }) {
     </>
   );
 }
+const guestFields = group.pick({ names: true, tel: true });
+const agesInForm = ageInput.array().min(1).max(200);
 function Fields({
   manual = false,
   limit,
@@ -59,6 +61,9 @@ function Fields({
   closed,
   onSaved,
 }: Props & { onSaved?: (result: Confirmation) => void }) {
+  const jamyle = slug === "jamyle";
+  const formRef = useRef<HTMLFormElement>(null);
+  const [complete, setComplete] = useState(false);
   const [n, count] = useState(1),
     [invalid, setInvalid] = useState<number | "tel" | null>(null),
     [error, setError] = useState(""),
@@ -70,6 +75,21 @@ function Fields({
   const receipt = useRef<HTMLDivElement>(null);
   const alert = useRef<HTMLParagraphElement>(null);
   const errorId = useId();
+  function validateGuests(form: HTMLFormElement) {
+    const fields = new FormData(form);
+    const ages = fields.getAll("age");
+    setComplete(
+      ages.length === n &&
+        agesInForm.safeParse(ages).success &&
+        guestFields.safeParse({
+          names: fields.getAll("guest"),
+          tel: fields.get("phone"),
+        }).success,
+    );
+  }
+  useEffect(() => {
+    if (jamyle && formRef.current) validateGuests(formRef.current);
+  }, [n, jamyle]);
   function clearError() {
     setInvalid(null);
     setError("");
@@ -133,6 +153,13 @@ function Fields({
       );
     }
     setInvalid(null);
+    const ages = jamyle
+      ? agesInForm.safeParse(f.getAll("age")).data
+      : undefined;
+    if (jamyle && ages?.length !== n)
+      return setError(
+        "Informe a idade de todos em anos completos, incluindo as crianças.",
+      );
     if (preview)
       return setError("Prévia sem gravação. Nenhuma confirmação foi enviada.");
     const token = String(f.get("cf-turnstile-response") || "");
@@ -148,6 +175,7 @@ function Fields({
     try {
       const result = await submit({
         ...parsed.data,
+        ages,
         manual,
         id,
         slug,
@@ -184,7 +212,11 @@ function Fields({
       className="stack"
       noValidate
       onSubmit={send}
-      onInput={clearError}
+      ref={formRef}
+      onInput={(ev) => {
+        clearError();
+        if (jamyle) validateGuests(ev.currentTarget);
+      }}
     >
       <fieldset disabled={busy} className="stack">
         <legend>
@@ -194,6 +226,12 @@ function Fields({
               ? "Quantas pessoas irão comparecer ao casamento, incluindo você?"
               : "Quantas pessoas irão comparecer ao evento, incluindo você?"}
         </legend>
+        {jamyle && (
+          <small>
+            Inclua as crianças na contagem. Para bebês com menos de um ano,
+            informe 0.
+          </small>
+        )}
         <div className="step">
           <button
             type="button"
@@ -237,6 +275,28 @@ function Fields({
                 maxLength={120}
               />
             </label>
+            {jamyle && (
+              <label>
+                {i
+                  ? "Idade do acompanhante " + i
+                  : manual
+                    ? "Idade do responsável"
+                    : "Sua idade"}{" "}
+                (anos)
+                <input
+                  name="age"
+                  inputMode="numeric"
+                  type="text"
+                  placeholder="Anos completos"
+                  pattern="[0-9]+"
+                  required
+                  autoComplete="off"
+                />
+                <small className={s.ageWarning}>
+                  Informe uma idade inteira a partir de 0.
+                </small>
+              </label>
+            )}
             {invalid === i && warning}
           </div>
         ))}
@@ -268,7 +328,7 @@ function Fields({
         )}
         <button
           className={manual ? "btn" : "btn " + s.submit}
-          disabled={busy || closed}
+          disabled={busy || closed || (jamyle && !complete)}
           aria-busy={busy}
           aria-live="polite"
         >

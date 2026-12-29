@@ -1,14 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { payload } from "../app/c/jamyle/pix";
+import { ageInput } from "../lib/model";
 import { settings } from "../app/c/jamyle/settings";
 
-test("Jamyle inicia sem Pix, música ou presentes publicados", () => {
+test("Jamyle oferece cópia da chave e permite ocultar o Pix", () => {
   const config = settings.parse({});
-  assert.equal(config.pix, null);
+  assert.equal(config.pix?.key, "21964792364");
+  assert.equal(settings.parse({ pix: null }).pix, null);
   assert.equal(config.music, null);
   assert.deepEqual(config.gifts, []);
   assert.equal(config.gallery.length, 5);
+});
+test("Idade aceita zero e recusa campo vazio, negativos, frações e expoentes", () => {
+  for (const value of ["0", "1", "15", "89"])
+    assert.equal(ageInput.parse(value), Number(value));
+  for (const value of ["", " ", "-1", "1.5", "2,1", "1e2", "abc", null])
+    assert(!ageInput.safeParse(value).success);
 });
 test("Pix estático sem valor fixo, com campos EMV e CRC16", () => {
   const pix = { key: "teste@example.org", receiver: "Téste", city: "Rio" };

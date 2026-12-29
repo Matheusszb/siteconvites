@@ -1,5 +1,6 @@
 import { z } from "zod";
 export const slug = "jamyle";
+export const initialPixKey = "21964792364";
 export const asset = (id: string) => "/convites/jamyle/" + id + ".webp";
 export const initialPhotos = ["foto1", "foto2", "foto3", "foto4", "foto5"];
 const photo = z.string().regex(/^(foto[1-5]|[a-f0-9-]{36}\.(jpeg|webp|png))$/);
@@ -41,11 +42,14 @@ export const settings = z.object({
         .regex(
           /^(?:\d{11}|\d{14}|\+55\d{10,11}|[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}|[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})$/,
         ),
-      receiver: field(25).regex(/[a-zA-Z]/),
-      city: location,
+      receiver: field(25)
+        .regex(/[a-zA-Z]/)
+        .or(z.literal("")),
+      city: location.or(z.literal("")),
     })
+    .refine(({ receiver, city }) => Boolean(receiver) === Boolean(city))
     .nullable()
-    .default(null),
+    .default({ key: initialPixKey, receiver: "", city: "" }),
 });
 export type Settings = z.infer<typeof settings>;
 export type Pix = NonNullable<Settings["pix"]>;

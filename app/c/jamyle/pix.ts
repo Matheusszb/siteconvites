@@ -1,4 +1,4 @@
-import type { Pix } from "./settings";
+import { initialPixKey, type Pix } from "./settings";
 
 function tag(id: string, value: string) {
   return id + String(value.length).padStart(2, "0") + value;
@@ -12,7 +12,9 @@ function plain(value: string) {
     .trim();
 }
 export function payload({ key, receiver, city }: Pix) {
-  const account = tag("00", "br.gov.bcb.pix") + tag("01", key);
+  const account =
+    tag("00", "br.gov.bcb.pix") +
+    tag("01", key === initialPixKey ? "+55" + key : key);
   const body =
     "000201" +
     tag("26", account) +

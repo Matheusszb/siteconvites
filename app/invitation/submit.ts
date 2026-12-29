@@ -2,7 +2,7 @@
 import { ready, eventById, service } from "@/lib/db";
 import { available } from "@/lib/registry";
 import { slug as externalWedding } from "@/app/c/ana-laura-e-joao-victor/details";
-import { EventRow, group, site } from "@/lib/model";
+import { EventRow, group, guestAge, site } from "@/lib/model";
 import { publicRequestKey } from "@/lib/rsvp-key";
 import { whatsapp } from "@/lib/whatsapp";
 import { arrivals, answers, beachSlug } from "@/lib/beach";
@@ -67,6 +67,7 @@ export async function submit(
   const parsed = group
     .extend({
       manual: z.boolean(),
+      ages: z.array(guestAge).max(200).optional(),
       id: z.uuid(),
       slug: z.string().max(90),
       token: z.string(),
@@ -76,6 +77,9 @@ export async function submit(
   if (!parsed.success || !ready)
     return { error: "Revise os dados informados e tente novamente." };
   const { manual, id, slug, names, tel, token, request_key } = parsed.data;
+  const ages = slug === "jamyle" ? parsed.data.ages : undefined;
+  if (slug === "jamyle" && ages?.length !== names.length)
+    return { error: "Preencha a idade de todos os convidados." };
   if (slug === externalWedding)
     return {
       error: "As presenças deste casamento são confirmadas pelo Casar.com.",
@@ -130,7 +134,9 @@ export async function submit(
           : "record_wedding_group"
         : extra
           ? "record_beach_group"
-          : "record_group",
+          : ages
+            ? "record_jamyle_group"
+            : "record_group",
     {
       eid: id,
       names,
@@ -146,7 +152,9 @@ export async function submit(
           ? { attending: response.attendance, note: response.message }
           : extra
             ? { arrival_choice: extra.arrival, prediction: extra.guess || null }
-            : { slug_check: slug, actor }),
+            : ages
+              ? { ages, actor }
+              : { slug_check: slug, actor }),
     },
   );
   if (error?.message === "conflict")
@@ -164,7 +172,13 @@ export async function submit(
             : "Não foi possível confirmar a gravação. Tente novamente com os mesmos dados.",
     };
   if (manual) revalidatePath("/painel", "layout");
-  let url = manual ? undefined : whatsapp(e as EventRow, names, tel);
+  const guests = ages
+    ? names.map(
+        (name, i) =>
+          name + " (" + ages[i] + (ages[i] === 1 ? " ano)" : " anos)"),
+      )
+    : names;
+  let url = manual ? undefined : whatsapp(e as EventRow, guests, tel);
   if (luciliaAnswer) {
     const destination = e.whatsapp || lucilia.whatsapp;
     url = destination

@@ -610,6 +610,41 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
     ),
     /permission denied/,
   );
+  await sql("reset role");
+  await sql(readFileSync("supabase/seeds/jamyle.sql", "utf8"));
+  await sql(
+    "update events set starts_at=now()+interval '2 days', deadline=now()+interval '1 day' where slug='jamyle'",
+  );
+  const jamyle = await scalar("select id from events where slug='jamyle'");
+  const key15 = crypto.randomUUID();
+  const record = (ages: string) =>
+    sql(
+      `select record_jamyle_group('${jamyle}',array['Ana Teste','Bia Teste'],'11988887777','${key15}',array[${ages}])`,
+    );
+  await sql("set role anon");
+  await assert.rejects(record("35,0"), /permission denied/);
+  await sql("reset role;set role service_role");
+  for (const ages of ["35", "35,-1", "35,null"])
+    await assert.rejects(record(ages), /invalid_age/);
+  await record("35,0");
+  await record("35,0");
+  await assert.rejects(record("35,1"), /conflict/);
+  await sql("reset role");
+  const jamyleId = await scalar(
+    `select id from guests where event_id='${jamyle}' and position=2`,
+  );
+  const readAge = () => scalar(`select age from guests where id='${jamyleId}'`);
+  assert.equal(await readAge(), 0);
+  const editAge = `select edit_jamyle_guest('${jamyle}','${jamyleId}','Bia Teste','11988887777',5)`;
+  await as(b);
+  await assert.rejects(sql(editAge), /denied/);
+  await as(a);
+  await sql(editAge);
+  assert.equal(await readAge(), 5);
+  assert.equal(
+    await scalar(`select count(*) from guests where event_id='${jamyle}'`),
+    2,
+  );
 });
 
 test("Casamento, fuso de Brasília, agenda e WhatsApp opcional", () => {

@@ -1,6 +1,6 @@
 "use server";
 import { eventById, service } from "@/lib/db";
-import { name, phone, Result } from "@/lib/model";
+import { ageInput, name, phone, Result } from "@/lib/model";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { answers, beachSlug } from "@/lib/beach";
@@ -66,11 +66,18 @@ export async function manage(_: Result, f: FormData): Promise<Result> {
   const parsed = z.object({ name, phone }).safeParse(Object.fromEntries(f));
   if (op === "edit" && !parsed.success)
     return { error: "Confira o nome e o telefone com DDD." };
-  const { error } = await db.rpc("manage_guest", {
+  const age =
+    op === "edit" && event.slug === "jamyle"
+      ? ageInput.safeParse(f.get("age"))
+      : null;
+  if (age && !age.success && f.get("age") !== "")
+    return { error: "Informe uma idade inteira a partir de zero." };
+  const { error } = await db.rpc(age ? "edit_jamyle_guest" : "manage_guest", {
     eid: event.id,
     gid,
-    op,
-    present: f.get("present") === "true",
+    ...(age
+      ? { years: age.data ?? null }
+      : { op, present: f.get("present") === "true" }),
     full_name: parsed.data?.name ?? null,
     tel: parsed.data?.phone ?? null,
   });

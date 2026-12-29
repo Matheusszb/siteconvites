@@ -20,9 +20,13 @@ export default function List({
     [filter, choose] = useState(""),
     [error, warn] = useState("");
   const groups = new Map(list.map((r) => [r.id, r]));
+  const jamyle = event.slug === "jamyle";
   const beach = event.slug === beachSlug;
   const lucilia = event.slug === "lucilia-e-pedro-henrique";
-  const wedding = event.slug === "gleidson-e-irene" || lucilia || event.slug === "iara-e-john";
+  const wedding =
+    event.slug === "gleidson-e-irene" ||
+    lucilia ||
+    event.slug === "iara-e-john";
   const [arrival, setArrival] = useState("");
   const filtered = guests
     .filter(
@@ -50,6 +54,7 @@ export default function List({
           const r = groups.get(g.submission_id);
           return [
             g.name,
+            ...(jamyle ? [String(g.age ?? "Não informada")] : []),
             r?.contact || "",
             mask(r?.phone || ""),
             g.status === "confirmed" ? "Confirmado" : "Cancelado",
@@ -121,19 +126,20 @@ export default function List({
       </div>
       <div className="actions">
         <RSVP manual slug={event.slug} limit={event.per_group} id={event.id} />
-        {(beach || lucilia ? ["PDF", "CSV", "XLSX"] : ["PDF", "XLSX"]).map(
-          (t) => (
-            <button
-              disabled={!filtered.length}
-              key={t}
-              className="btn light"
-              onClick={() => download(t)}
-            >
-              <Download />
-              Exportar {t}
-            </button>
-          ),
-        )}
+        {(beach || lucilia || event.slug === "felipe-e-mirella"
+          ? ["PDF", "CSV", "XLSX"]
+          : ["PDF", "XLSX"]
+        ).map((t) => (
+          <button
+            disabled={!filtered.length}
+            key={t}
+            className="btn light"
+            onClick={() => download(t)}
+          >
+            <Download />
+            Exportar {t}
+          </button>
+        ))}
       </div>
       {error && <p role="alert">{error}</p>}
       <section className="box">
@@ -176,6 +182,14 @@ export default function List({
             <article key={g.id} className="row">
               <div>
                 <h3>{g.name}</h3>
+                {jamyle && (
+                  <p>
+                    Idade:{" "}
+                    {g.age == null
+                      ? "não informada"
+                      : g.age + (g.age === 1 ? " ano" : " anos")}
+                  </p>
+                )}
                 {lucilia && (
                   <p>
                     {g.category === "child"
@@ -233,6 +247,19 @@ export default function List({
                       Nome completo
                       <input required name="name" defaultValue={g.name} />
                     </label>
+                    {jamyle && (
+                      <label>
+                        Idade em anos
+                        <input
+                          name="age"
+                          inputMode="numeric"
+                          pattern="[0-9]+"
+                          required={g.age != null}
+                          defaultValue={g.age ?? ""}
+                          placeholder="Não informada"
+                        />
+                      </label>
+                    )}
                     <Phone label="Telefone do grupo" value={r?.phone} />
                   </Form>
                   {lucilia && (
