@@ -347,7 +347,9 @@
   margin: auto;
   z-index: 1;
   outline: 1px solid #f5ce89;
-  box-shadow: 0 0 0 3px #291403, 0 0 0 4px #ae752e;
+  box-shadow:
+    0 0 0 3px #291403,
+    0 0 0 4px #ae752e;
 }
 .page .hero > h2 {
   background: #190b04;
@@ -391,9 +393,14 @@
   gap: 14px;
   width: min(100%, 430px);
 }
-.hero nav button,
-.hero nav p {
-  grid-column: 1/-1;
+.hero nav .dressLink {
+  grid-column: 1 / -1;
+  border-radius: 40px;
+  color: #fff1bf;
+  background: linear-gradient(#4a260b, #180c03 60%, #472504);
+  box-shadow:
+    inset 0 0 6px #ffb33888,
+    0 0 16px #ffbf4233;
 }
 .page button[aria-haspopup] :global(.btn) {
   width: 100%;
@@ -481,6 +488,110 @@
 .ticket a {
   font-size: 17px;
   padding: 6px 10px;
+}
+.page .dressCode {
+  padding: 32px clamp(23px, 6vw, 52px);
+  margin: 42px auto 0;
+  scroll-margin-top: 58px;
+  border: 2px solid #f4b653;
+  border-radius: 32px;
+  color: #fff6e0;
+  background:
+    radial-gradient(ellipse at 50% 36%, #65200b5e, transparent 62%),
+    linear-gradient(145deg, #1f0a04, #080401 46%, #190704);
+  box-shadow:
+    0 0 6px #ffba33ae,
+    0 0 28px #ff9f2430,
+    inset 0 0 22px #a951155c;
+}
+.dressCode::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+  border: 3px dotted #ffdf8e;
+  border-radius: 24px;
+  outline: 1px solid #935520;
+  outline-offset: -6px;
+  filter: drop-shadow(0 0 4px #ffa329);
+}
+.page .dressCode h2 {
+  font-size: clamp(26px, 7vw, 39px);
+  letter-spacing: 0.09em;
+  margin: 0;
+}
+.dressCode h2 span {
+  font-size: 0.72em;
+  vertical-align: 0.08em;
+  color: var(--gold);
+}
+.dressCode img {
+  width: clamp(92px, 26vw, 126px);
+  height: auto;
+  margin: 16px auto 10px;
+  filter: drop-shadow(0 0 16px #ffc16735);
+}
+.dressCode h3 {
+  font: italic 500 clamp(27px, 7vw, 37px)/1.1 var(--serif);
+  color: #ffe1a4;
+}
+.dressCode p {
+  font:
+    500 clamp(16px, 3.8vw, 18px)/1.6 "Manrope Variable",
+    sans-serif;
+  margin: 12px auto 20px;
+}
+.dressCode strong {
+  font-weight: 750;
+}
+.swatches {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+}
+.swatches span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff483b, #cf0714 60%, #700509);
+}
+.swatches span + span {
+  background: linear-gradient(
+    135deg,
+    #898e98,
+    #fafafa 32%,
+    #a4aaba 63%,
+    #dadddf
+  );
+}
+.swatches svg {
+  width: 100%;
+  height: 100%;
+  color: #fff8ee;
+  stroke-width: 1.85;
+  filter: drop-shadow(0 1px 2px #180300ac);
+}
+.swatches span + span svg {
+  color: #3d3032;
+  filter: none;
+}
+.page .rsvp {
+  padding: 24px 0 36px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dressCode::before {
+    animation: marqueeLights 3s ease-in-out infinite alternate;
+  }
+  @keyframes marqueeLights {
+    from {
+      opacity: 0.68;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 .gallery {
   display: grid;

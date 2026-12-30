@@ -12,7 +12,7 @@ import Party from "./Party";
 const shareTitle = "Jamyle • 15 anos | Uma noite em Las Vegas";
 const shareDescription =
   "Uma noite inesquecível está chegando. Quero celebrar meus 15 anos com você!";
-const cover = site + "/convites/" + slug + "/capa-las-vegas.jpg";
+const cover = site + "/convites/" + slug + "/capa-las-vegas.jpg?v=letreiro-15";
 
 export const metadata = {
   title: { absolute: shareTitle },
@@ -30,7 +30,7 @@ export const metadata = {
         type: "image/jpeg",
         width: 1200,
         height: 630,
-        alt: "Jamyle, 15 anos • Uma noite em Las Vegas",
+        alt: "Letreiro dourado de Las Vegas com o nome Jamyle e 15 anos",
       },
     ],
   },

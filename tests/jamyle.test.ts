@@ -13,7 +13,7 @@ test("Jamyle tem uma capa no painel e permite a leitura da prévia pelo WhatsApp
   const card = invitationEntries([event]).find((item) => item.event === event);
   assert.equal(card?.design.cover, "/convites/jamyle/modelo.webp");
   const path = invitationSharePath(event.slug);
-  assert.equal(path, "/c/jamyle?v=las-vegas");
+  assert.equal(path, "/c/jamyle?v=letreiro-15");
   const rules = robots().rules;
   assert(Array.isArray(rules));
   const rule = rules.find((r) => r.userAgent.includes("WhatsApp"));

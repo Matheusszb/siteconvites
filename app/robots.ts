@@ -14,6 +14,7 @@ export default function robots() {
           `/c/${nina.slug}$`,
           invitationSharePath(nina.slug) + "$",
           "/c/jamyle$",
+          "/c/jamyle?v=las-vegas$",
           invitationSharePath("jamyle") + "$",
         ],
         disallow,

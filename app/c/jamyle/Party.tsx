@@ -13,6 +13,8 @@ import {
   Copy,
   Check,
   MessageCircle,
+  Ban,
+  Shirt,
 } from "lucide-react";
 import RSVP from "@/app/invitation/RSVP";
 import Countdown from "@/app/Countdown";
@@ -25,6 +27,34 @@ import {
   type Details,
 } from "./settings";
 import s from "./party.module.css";
+
+function DressCode() {
+  return (
+    <section
+      id="dress-code"
+      className={s.dressCode}
+      aria-labelledby="dress-title"
+    >
+      <h2 id="dress-title">
+        <span aria-hidden="true">✨</span> DRESS CODE
+      </h2>
+      <img src={asset("traje")} width={257} height={330} alt="" />
+      <h3>Traje Esporte Fino</h3>
+      <p>
+        Pedimos gentilmente que os convidados não utilizem roupas nas cores{" "}
+        <strong>vermelho e prata</strong>.
+      </p>
+      <div className={s.swatches} aria-hidden="true">
+        <span>
+          <Ban />
+        </span>
+        <span>
+          <Ban />
+        </span>
+      </div>
+    </section>
+  );
+}
 
 function Title() {
   return (
@@ -432,15 +462,6 @@ export default function Party({
               com você!
             </p>
             <nav>
-              <RSVP
-                id={event.id}
-                slug={slug}
-                limit={event.limit}
-                preview={event.preview}
-                closed={event.closed}
-                autoOpenWhatsApp={false}
-              />
-              {event.closed && <p>Confirmações encerradas</p>}
               <a href="#local">
                 <MapPin />
                 Local da festa
@@ -448,6 +469,10 @@ export default function Party({
               <a href="#presentes">
                 <Gift />
                 Presentes
+              </a>
+              <a className={s.dressLink} href="#dress-code">
+                <Shirt />
+                Dress Code
               </a>
             </nav>
           </section>
@@ -486,10 +511,8 @@ export default function Party({
               )}
             </div>
           </section>
-          <img className={s.icon} src={asset("naipes")} alt="" />
-          {!!settings.gallery.length && <Gallery photos={settings.gallery} />}
-          <section>
-            <img className={s.icon} src={asset("cartas")} alt="" />
+          <DressCode />
+          <section className={s.rsvp}>
             <h2>Confirme sua presença</h2>
             {event.closed ? (
               <p>Confirmações encerradas</p>
@@ -503,6 +526,9 @@ export default function Party({
               />
             )}
           </section>
+          <img className={s.icon} src={asset("naipes")} alt="" />
+          {!!settings.gallery.length && <Gallery photos={settings.gallery} />}
+          <img className={s.icon} src={asset("cartas")} alt="" />
           <Gifts settings={settings} qr={qr} />
           <footer>
             <img className={s.icon} src={asset("monograma")} alt="J15" />

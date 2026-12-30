@@ -3,7 +3,7 @@ import { event as nina } from "@/app/c/nina/details";
 
 export function invitationSharePath(slug: string) {
   const path = "/c/" + slug;
-  if (slug === "jamyle") return revisedSharePath(path, "las-vegas");
+  if (slug === "jamyle") return revisedSharePath(path, "letreiro-15");
   if (slug === nina.slug) return revisedSharePath(path, "15anos");
   return slug === lucilia.slug ? `${path}?v=${lucilia.revision}` : path;
 }
