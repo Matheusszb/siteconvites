@@ -2,18 +2,44 @@ import { ready } from "@/lib/db";
 import { invitation } from "@/app/invitation/public";
 import { accepting, site } from "@/lib/model";
 import { notFound } from "next/navigation";
+import { invitationSharePath } from "@/lib/invitation-share";
 import QRCode from "qrcode";
 import { asset, slug, base } from "./settings";
 import { readSettings, publicMedia } from "./data";
 import { payload } from "./pix";
 import Party from "./Party";
 
+const shareTitle = "Jamyle • 15 anos | Uma noite em Las Vegas";
+const shareDescription =
+  "Uma noite inesquecível está chegando. Quero celebrar meus 15 anos com você!";
+const cover = site + "/convites/" + slug + "/capa-las-vegas.jpg";
+
 export const metadata = {
-  title: { absolute: "Jamyle • 15 anos | Uma noite em Las Vegas" },
-  description:
-    "Uma noite inesquecível está chegando. Quero celebrar meus 15 anos com você!",
+  title: { absolute: shareTitle },
+  description: shareDescription,
   alternates: { canonical: site + "/c/" + slug },
-  openGraph: { title: "Jamyle • 15 anos", images: [asset("letreiro")] },
+  openGraph: {
+    title: shareTitle,
+    description: shareDescription,
+    url: site + invitationSharePath(slug),
+    type: "website",
+    locale: "pt_BR",
+    images: [
+      {
+        url: cover,
+        type: "image/jpeg",
+        width: 1200,
+        height: 630,
+        alt: "Jamyle, 15 anos • Uma noite em Las Vegas",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: shareTitle,
+    description: shareDescription,
+    images: [cover],
+  },
 };
 
 export default async function Page({

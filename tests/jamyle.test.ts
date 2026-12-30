@@ -3,6 +3,22 @@ import assert from "node:assert/strict";
 import { payload } from "../app/c/jamyle/pix";
 import { ageInput } from "../lib/model";
 import { settings } from "../app/c/jamyle/settings";
+import { invitationEntries } from "../lib/admin-invitations";
+import { invitationSharePath } from "../lib/invitation-share";
+import type { EventRow } from "../lib/model";
+import robots from "../app/robots";
+
+test("Jamyle tem uma capa no painel e permite a leitura da prévia pelo WhatsApp", () => {
+  const event = { slug: "jamyle", title: "Jamyle" } as EventRow;
+  const card = invitationEntries([event]).find((item) => item.event === event);
+  assert.equal(card?.design.cover, "/convites/jamyle/modelo.webp");
+  const path = invitationSharePath(event.slug);
+  assert.equal(path, "/c/jamyle?v=las-vegas");
+  const rules = robots().rules;
+  assert(Array.isArray(rules));
+  const rule = rules.find((r) => r.userAgent.includes("WhatsApp"));
+  assert(rule?.allow?.includes(path + "$"));
+});
 
 test("Jamyle oferece cópia da chave e permite ocultar o Pix", () => {
   const config = settings.parse({});

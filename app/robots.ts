@@ -9,7 +9,13 @@ export default function robots() {
       { userAgent: "*", allow: "/", disallow },
       {
         userAgent: ["WhatsApp", "facebookexternalhit"],
-        allow: ["/", `/c/${nina.slug}$`, invitationSharePath(nina.slug) + "$"],
+        allow: [
+          "/",
+          `/c/${nina.slug}$`,
+          invitationSharePath(nina.slug) + "$",
+          "/c/jamyle$",
+          invitationSharePath("jamyle") + "$",
+        ],
         disallow,
       },
     ],
