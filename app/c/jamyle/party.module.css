@@ -327,7 +327,7 @@
   font-size: min(14vw, 8svh, 72px);
 }
 .portrait {
-  width: min(65vw, 32svh, 345px);
+  width: min(82vw, 39svh, 412px);
   position: relative;
   aspect-ratio: 444/478;
   margin: 2svh auto 0;
@@ -340,9 +340,14 @@
   object-fit: contain;
 }
 .portrait img:first-child {
-  clip-path: ellipse(40% 41% at 50% 52%);
-  object-fit: cover;
-  object-position: 50% 27%;
+  inset: 19% 0 auto;
+  height: 64%;
+  width: auto;
+  max-width: 46%;
+  margin: auto;
+  z-index: 1;
+  outline: 1px solid #f5ce89;
+  box-shadow: 0 0 0 3px #291403, 0 0 0 4px #ae752e;
 }
 .page .hero > h2 {
   background: #190b04;

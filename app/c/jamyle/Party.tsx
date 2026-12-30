@@ -17,7 +17,13 @@ import {
 import RSVP from "@/app/invitation/RSVP";
 import Countdown from "@/app/Countdown";
 import { zone } from "@/lib/model";
-import { asset, slug, type Settings, type Details } from "./settings";
+import {
+  asset,
+  initialPhotos,
+  slug,
+  type Settings,
+  type Details,
+} from "./settings";
 import s from "./party.module.css";
 
 function Title() {
@@ -334,6 +340,11 @@ export default function Party({
   const hour = day
     .toLocaleTimeString("pt-BR", { timeZone: zone, timeStyle: "short" })
     .replace(":", "h");
+  const [cover] = settings.gallery;
+  const portraitPhoto =
+    !cover || cover === asset(initialPhotos[0])
+      ? intro + "retrato-0439.webp"
+      : cover;
   const venue = event.venue === "A definir" ? "" : event.venue;
   const address = event.address === "A definir" ? "" : event.address;
   const place = [venue, address].filter(Boolean).join(", ");
@@ -407,7 +418,7 @@ export default function Party({
           <section className={s.hero}>
             <Title />
             <div className={s.portrait}>
-              <img src={settings.gallery[0] || asset("baile")} alt="Jamyle" />
+              <img src={portraitPhoto} alt="Jamyle" />
               <img src={asset("moldura")} alt="" />
             </div>
             <h2>
