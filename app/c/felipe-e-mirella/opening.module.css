@@ -1,0 +1,67 @@
+﻿body:has(.opening) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  height: 100dvh;
+  background: #0d0c0c url("/images/felipe-e-mirella/papel.webp");
+  display: grid;
+  touch-action: manipulation;
+}
+.opening video {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  object-fit: contain;
+  object-position: center top;
+  pointer-events: none;
+  box-shadow: inset 0 0 48px #0006;
+}
+.unseal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+.unseal:focus-visible {
+  outline: 2px solid #d4af78;
+  outline-offset: -6px;
+}
+.skip {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  top: max(14px, env(safe-area-inset-top));
+  background: #100c0de6;
+  color: #ffebca;
+  border: 1px solid #d4af78;
+  border-radius: 25px;
+  min-height: 44px;
+  padding-inline: 18px;
+  font:
+    600 13px "Manrope Variable",
+    sans-serif;
+}
+@media (min-aspect-ratio: 1/1) {
+  .opening video {
+    object-position: center;
+  }
+}
+@media (max-aspect-ratio: 1/2) {
+  .skip {
+    inset: auto 0 max(18px, env(safe-area-inset-bottom));
+    width: fit-content;
+    margin: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .opening {
+    transition: opacity 0.4s ease-out;
+  }
+  .opening[data-fading="true"] {
+    opacity: 0;
+  }
+}

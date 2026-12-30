@@ -1,0 +1,12 @@
+# Felipe & Mirella
+
+A prévia local abre em `/c/felipe-e-mirella` com `npm run dev` sem credenciais. Com Supabase, use a prévia pelo painel administrativo. Em produção, `/previa/felipe-e-mirella` exige uma conta administradora. Prévia sem gravação. O toque no envelope reproduz `public/convites/felipe-e-mirella/abertura.mp4` com som. A capa usa o primeiro quadro do vídeo em `public/images/felipe-e-mirella/capa.webp`.
+
+## Configuração e publicação
+
+1. Use Node.js 24, `npm ci` e o projeto Next.js na raiz. Na Vercel, configure as variáveis de `.env.example` para o ambiente correspondente. Use a URL do site em `NEXT_PUBLIC_SITE_URL`, URL e chave publicável do Supabase e a chave secreta somente no servidor. Configure Turnstile com o domínio da publicação e as duas chaves para permitir o envio do formulário.
+2. Em um banco novo, aplique `supabase/migrations` em ordem com o CLI do Supabase. A plataforma já cria `events`, `event_members`, `rsvp_submissions` e `guests`, com RLS e registro transacional. Em uma instalação existente, aplique apenas as migrações pendentes. Em `supabase/seeds/felipe-e-mirella.sql`, preencha opcionalmente `contato` com o WhatsApp dos noivos (55, DDD e número, somente dígitos). Execute o SQL no editor do projeto. Ele cria um rascunho, preservando cadastros existentes. Também é possível cadastrar pelo painel usando o mesmo slug.
+3. A data confirmada em `details.ts` e no cadastro do evento deve coincidir. O convite usa 03 de abril de 2027, 16h30, no fuso de São Paulo.
+4. Em `/admin/convites`, vincule as contas dos noivos ao evento, revise data, prazo, limite de pessoas por grupo e WhatsApp. Teste em prévia e só então ative o convite e abra as confirmações. Após a gravação, o convidado poderá enviar o comprovante pelo WhatsApp. O painel com login fica em `/c/felipe-e-mirella/admin`. A busca filtra a lista e as exportações. Remova o filtro antes de exportar a lista inteira.
+5. Configure `FM_PIX_KEY`, `FM_PIX_RECEIVER` (titular) e `FM_PIX_BANK` (banco) no servidor. O convidado copia a chave e informa o valor do presente no aplicativo do banco.
+6. Salve a música autorizada em `public/convites/felipe-e-mirella/musica.mp3` e refaça o build para habilitar o controle de reprodução. Os textos, arquivos e valores estão em `app/c/felipe-e-mirella/details.ts`. Para conferir a publicação localmente, use `npm run build` e `npm start` com as mesmas variáveis da Vercel.

@@ -1,3 +1,4 @@
+import { slug as felipeSlug, wedding as felipe } from "@/app/c/felipe-e-mirella/details";
 import type { EventRow } from "./model";
 import { event as moises } from "@/convites/aniversariomoises/config";
 import { slug as wedding, proof } from "@/app/c/valeria-e-thiago/details";
@@ -24,6 +25,12 @@ export type InvitationDesign = {
   dateLabel?: string;
 };
 export const invitationDesigns: InvitationDesign[] = [
+  {
+    slug: felipeSlug,
+    title: felipe.couple,
+    dateLabel: felipe.day + " \u00b7 " + felipe.time,
+    cover: `/convites/${felipeSlug}/modelo.webp`,
+  },
   {
     slug: "iara-e-john",
     title: "Iara & John",
