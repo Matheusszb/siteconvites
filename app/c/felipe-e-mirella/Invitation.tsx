@@ -114,23 +114,41 @@ function Music({ src }: { src: string }) {
     </>
   );
 }
+const initialGiftCount = 12;
+
 function Gifts({ pix }: Pick<Props, "pix">) {
   const modal = useRef<HTMLDialogElement>(null);
+  const firstExtra = useRef<HTMLButtonElement>(null);
+  const [expanded, setExpanded] = useState(false);
   const [selected, select] = useState(gifts[0]);
   const [message, report] = useState("");
+  const shown = expanded ? gifts : gifts.slice(0, initialGiftCount);
+  useEffect(() => {
+    if (expanded) firstExtra.current?.focus({ preventScroll: true });
+  }, [expanded]);
   return (
     <section id="presentes" className={s.giftSection}>
       <Art name="laco" className={s.bow} />
       <h2>Presentes para os noivos</h2>
       <p>Escolha uma contribuição divertida para nossa vida de casados!</p>
-      <div className={s.gifts}>
-        {gifts.map((g) => (
+      <div id="lista-presentes" className={s.gifts}>
+        {shown.map((g, index) => (
           <article key={g.name}>
-            <Image unoptimized width={420} height={420} src={g.src} alt="" />
+            <Image
+              unoptimized
+              loading="lazy"
+              width={420}
+              height={420}
+              src={g.src}
+              alt=""
+            />
             <h3>{g.name}</h3>
             <p>{g.description}</p>
             <strong>{price.format(g.value)}</strong>
             <button
+              ref={index === initialGiftCount ? firstExtra : undefined}
+              aria-haspopup="dialog"
+              aria-label={"Presentear: " + g.name}
               className={s.action}
               onClick={() => {
                 select(g);
@@ -144,6 +162,17 @@ function Gifts({ pix }: Pick<Props, "pix">) {
           </article>
         ))}
       </div>
+      {shown.length < gifts.length && (
+        <button
+          type="button"
+          className={s.outline + " " + s.moreGifts}
+          aria-controls="lista-presentes"
+          onClick={() => setExpanded(true)}
+        >
+          Ver mais presentes
+          <ChevronsDown size={18} aria-hidden />
+        </button>
+      )}
       <dialog
         ref={modal}
         aria-labelledby="gift-title"

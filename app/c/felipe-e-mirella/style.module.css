@@ -440,7 +440,7 @@
 }
 .gifts {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
   margin: 55px auto 0;
   max-width: 1160px;
@@ -454,15 +454,19 @@
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 12px 24px #0007;
-  padding: 0 14px 22px;
+  padding-bottom: 22px;
+  overflow-wrap: anywhere;
 }
 .gifts img {
-  width: calc(100% + 28px);
-  max-width: none;
+  width: 100%;
+  padding-block: 4%;
   aspect-ratio: 1.28;
   object-fit: contain;
   background: white;
   filter: sepia(0.16) brightness(0.95);
+}
+.gifts :is(h3, p) {
+  padding-inline: 14px;
 }
 .gifts h3,
 .pix h2 {
@@ -484,6 +488,10 @@
 .gifts button {
   font-size: 11px;
   padding: 12px 18px;
+}
+.moreGifts {
+  margin: 38px auto 0;
+  gap: 12px;
 }
 .closing div > img {
   width: 150px;
@@ -558,7 +566,7 @@
     gap: 2%;
   }
   .gifts {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     max-width: 680px;
   }
   .upper {
@@ -701,11 +709,13 @@
     margin-top: 34px;
   }
   .gifts article {
-    padding: 0 9px 16px;
+    padding-bottom: 16px;
   }
   .gifts img {
-    width: calc(100% + 18px);
     aspect-ratio: 1.05;
+  }
+  .gifts :is(h3, p) {
+    padding-inline: 9px;
   }
   .gifts h3 {
     font-size: 22px;
@@ -725,7 +735,14 @@
 }
 @media (max-width: 354px) {
   .gifts {
-    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .gifts button {
+    padding-inline: 8px;
+    letter-spacing: 0.03em;
+  }
+  .gifts h3 {
+    font-size: 20px;
   }
   .header {
     gap: 2px;
