@@ -1,3 +1,4 @@
+import WeddingTabs from "../presentes/Tabs";
 import { eventById, rows } from "@/lib/db";
 import List from "./List";
 import { Live } from "../../../../Live";
@@ -16,6 +17,7 @@ export default async function Guests({
   return (
     <>
       <Link href={"/painel/eventos/" + e.id}>← {e.title}</Link>
+      <WeddingTabs event={e} />
       <h1>Convidados</h1>
       {e.slug==="iara-e-john" && <Link href="/c/iara-e-john/admin">Gerenciar presentes e fotos</Link>}
       <Live

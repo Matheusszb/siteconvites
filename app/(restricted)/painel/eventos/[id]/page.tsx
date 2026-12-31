@@ -1,3 +1,4 @@
+import WeddingTabs from "./presentes/Tabs";
 import { eventById, rows } from "@/lib/db";
 import { date } from "@/lib/model";
 import { available } from "@/lib/registry";
@@ -60,6 +61,7 @@ export default async function EventPage({
       {admin && (
         <Link href={"/admin/convites/" + e.id}>Configurar convite</Link>
       )}
+      <WeddingTabs event={e} />
       <Live latest={data?.id || ""} />
       <Countdown at={e.starts_at} />
       <Stats

@@ -6,6 +6,7 @@ import { accepting, site } from "@/lib/model";
 import { invitation } from "@/app/invitation/public";
 import { folder, slug, wedding, startsAt } from "./details";
 import Invitation from "./Invitation";
+import { publicGifts } from "./gift-data";
 
 const title = wedding.couple + " | Nosso casamento";
 export const metadata = {
@@ -37,6 +38,7 @@ export async function renderWedding(privatePreview = false, preview = false) {
     : null;
   return (
     <Invitation
+      initialList={await publicGifts(event?.id)}
       music={music}
       venuePhoto={folder + wedding.venuePhoto}
       pix={key ? { key, receiver, bank } : null}

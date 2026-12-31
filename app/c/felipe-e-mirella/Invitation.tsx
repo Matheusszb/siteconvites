@@ -17,11 +17,15 @@ import {
 import { useEffect, useRef, useState } from "react";
 import RSVP from "@/app/invitation/RSVP";
 import { playMedia, useOpeningGuard } from "@/app/invitation/playback";
-import { folder, slug, wedding, gifts, price, maps, startsAt } from "./details";
+import { folder, slug, wedding, price, maps, startsAt } from "./details";
 import s from "./style.module.css";
+import type { PublicList } from "./catalog";
+import { GiftArt } from "./GiftArt";
+import { useGifts } from "./useGifts";
 import intro from "./opening.module.css";
 
 type Props = {
+  initialList: PublicList;
   music: string | null;
   venuePhoto: string;
   rsvp: { id: string; limit: number; preview: boolean; closed: boolean };
@@ -116,12 +120,21 @@ function Music({ src }: { src: string }) {
 }
 const initialGiftCount = 12;
 
-function Gifts({ pix }: Pick<Props, "pix">) {
+function Gifts({
+  pix,
+  initialList,
+  live,
+}: Pick<Props, "pix" | "initialList"> & { live: boolean }) {
+  const gifts = useGifts(initialList, live);
   const modal = useRef<HTMLDialogElement>(null);
   const firstExtra = useRef<HTMLButtonElement>(null);
   const [expanded, setExpanded] = useState(false);
-  const [selected, select] = useState(gifts[0]);
+  const [selectedId, select] = useState("");
+  const selected = gifts.find((g) => g.id === selectedId);
   const [message, report] = useState("");
+  useEffect(() => {
+    if (!selected) modal.current?.close();
+  }, [selected]);
   const shown = expanded ? gifts : gifts.slice(0, initialGiftCount);
   useEffect(() => {
     if (expanded) firstExtra.current?.focus({ preventScroll: true });
@@ -129,19 +142,28 @@ function Gifts({ pix }: Pick<Props, "pix">) {
   return (
     <section id="presentes" className={s.giftSection}>
       <Art name="laco" className={s.bow} />
-      <h2>Presentes para os noivos</h2>
-      <p>Escolha uma contribuição divertida para nossa vida de casados!</p>
+      <header className={s.giftIntro}>
+        <h2>
+          A gente já tem a mansão.<em>Agora falta o resto.</em>
+        </h2>
+        <p>
+          A obra está quase pronta, os três filhos já estão em casa e o que
+          falta é o resto: sofá, piscina, churrasqueira e, acima de tudo,
+          paciência. Escolha uma cota, entre na brincadeira e mande o Pix com
+          uma piada no comprovante. A gente ri e agradece!
+        </p>
+      </header>
+      {!gifts.length && (
+        <p className={s.emptyGifts}>
+          Os noivos estão preparando a lista de presentes.
+        </p>
+      )}
       <div id="lista-presentes" className={s.gifts}>
         {shown.map((g, index) => (
-          <article key={g.name}>
-            <Image
-              unoptimized
-              loading="lazy"
-              width={420}
-              height={420}
-              src={g.src}
-              alt=""
-            />
+          <article key={g.id} className={g.icon ? s.quota : undefined}>
+            <div className={g.src ? s.product : s.vignette}>
+              <GiftArt gift={g} />
+            </div>
             <h3>{g.name}</h3>
             <p>{g.description}</p>
             <strong>{price.format(g.value)}</strong>
@@ -151,7 +173,7 @@ function Gifts({ pix }: Pick<Props, "pix">) {
               aria-label={"Presentear: " + g.name}
               className={s.action}
               onClick={() => {
-                select(g);
+                select(g.id);
                 report("");
                 modal.current?.showModal();
               }}
@@ -178,7 +200,10 @@ function Gifts({ pix }: Pick<Props, "pix">) {
         aria-labelledby="gift-title"
         closedby="any"
         className={s.pix}
-        onClose={() => report("")}
+        onClose={() => {
+          report("");
+          select("");
+        }}
       >
         <button
           className="close"
@@ -187,34 +212,40 @@ function Gifts({ pix }: Pick<Props, "pix">) {
         >
           <X />
         </button>
-        <Image unoptimized width={108} height={108} src={selected.src} alt="" />
-        <h2 id="gift-title">{selected.name}</h2>
-        <strong>{price.format(selected.value)}</strong>
-        {pix ? (
+        {selected && (
           <>
-            {pix.receiver && <p>Titular: {pix.receiver}</p>}
-            {pix.bank && <p>{pix.bank}</p>}
-            <p>Chave Pix</p>
-            <code>{pix.key}</code>
-            <p>Informe o valor do presente no aplicativo do seu banco.</p>
-            <button
-              className={s.action}
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(pix.key);
-                  report("Chave Pix copiada!");
-                } catch {
-                  report("Selecione a chave acima e copie manualmente.");
-                }
-              }}
-            >
-              <Copy size={16} />
-              Copiar chave Pix
-            </button>
-            <p role="status">{message}</p>
+            <div className={s.modalArt}>
+              <GiftArt gift={selected} size={108} />
+            </div>
+            <h2 id="gift-title">{selected.name}</h2>
+            <strong>{price.format(selected.value)}</strong>
+            {pix ? (
+              <>
+                {pix.receiver && <p>Titular: {pix.receiver}</p>}
+                {pix.bank && <p>{pix.bank}</p>}
+                <p>Chave Pix</p>
+                <code>{pix.key}</code>
+                <p>Informe o valor do presente no aplicativo do seu banco.</p>
+                <button
+                  className={s.action}
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(pix.key);
+                      report("Chave Pix copiada!");
+                    } catch {
+                      report("Selecione a chave acima e copie manualmente.");
+                    }
+                  }}
+                >
+                  <Copy size={16} />
+                  Copiar chave Pix
+                </button>
+                <p role="status">{message}</p>
+              </>
+            ) : (
+              <p>Os noivos vão disponibilizar a chave Pix em breve.</p>
+            )}
           </>
-        ) : (
-          <p>Os noivos vão disponibilizar a chave Pix em breve.</p>
         )}
       </dialog>
     </section>
@@ -286,7 +317,13 @@ function Opening({ finish }: { finish: () => void }) {
   );
 }
 
-export default function Invitation({ pix, rsvp, music, venuePhoto }: Props) {
+export default function Invitation({
+  initialList,
+  pix,
+  rsvp,
+  music,
+  venuePhoto,
+}: Props) {
   const [opened, setOpened] = useState(false);
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -411,7 +448,11 @@ export default function Invitation({ pix, rsvp, music, venuePhoto }: Props) {
             <Calendar />
           </div>
         </section>
-        <Gifts pix={pix} />
+        <Gifts
+          pix={pix}
+          initialList={initialList}
+          live={!!rsvp.id && !rsvp.preview && opened}
+        />
         <section className={s.closing}>
           <Image
             unoptimized

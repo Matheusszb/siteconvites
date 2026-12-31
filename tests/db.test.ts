@@ -67,6 +67,10 @@ test("PostgreSQL, migrações, transações e RLS", async (t) => {
     );
   await sql(`create role anon;create role authenticated;create role service_role bypassrls;
  create schema storage;
+ create table storage.objects (bucket_id text,name text);
+ alter table storage.objects enable row level security;
+ grant usage on schema storage to authenticated;
+ grant insert on storage.objects to authenticated;
  create table storage.buckets(id text primary key,name text,public boolean,allowed_mime_types text[],file_size_limit bigint);
  create schema auth;create table auth.users(id uuid primary key);
  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
